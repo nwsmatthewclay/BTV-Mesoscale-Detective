@@ -1,6 +1,9 @@
 name: Acquire BTV Tornado IEM LSR Archive
 
 on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
   workflow_dispatch:
     inputs:
       wfo:
