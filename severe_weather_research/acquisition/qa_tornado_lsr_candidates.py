@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-TORNADO_RE = re.compile(r"\\b(tornado|tornadic|funnel cloud|twister)\\b", re.I)
+TORNADO_RE = re.compile(r"\b(tornado|tornadic|funnel cloud|twister)\b", re.I)
 TEXT_COLS = ["VALID", "TYPETEXT", "LAT", "LON", "MAG", "WFO", "TYPECODE",
              "CITY", "COUNTY", "STATE", "SOURCE", "REMARK", "UGC", "UGCNAME", "QUALIFIER"]
 
@@ -46,7 +46,7 @@ def main() -> None:
     reports["VALID_DATE_UTC"] = reports["VALID_UTC"].dt.tz_convert(None).dt.normalize()
     reports["TYPETEXT"] = reports["TYPETEXT"].fillna("").astype(str)
     reports["REMARK"] = reports["REMARK"].fillna("").astype(str)
-    reports["EXPLICIT_TORNADO_TYPE"] = reports["TYPETEXT"].str.contains(r"\\bTORNADO\\b", case=False, regex=True)
+    reports["EXPLICIT_TORNADO_TYPE"] = reports["TYPETEXT"].str.contains(r"\bTORNADO\b", case=False, regex=True)
     reports["TORNADO_MENTION_IN_REMARK"] = reports["REMARK"].str.contains(TORNADO_RE, na=False)
 
     candidates = reports[reports["EXPLICIT_TORNADO_TYPE"] | reports["TORNADO_MENTION_IN_REMARK"]].copy()
