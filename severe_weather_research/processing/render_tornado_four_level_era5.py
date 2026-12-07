@@ -46,9 +46,11 @@ def main():
             values = vt.values.astype("datetime64[ns]")
             if np.isnat(values).all():
                 raise ValueError("valid_time contains no usable timestamps")
-            delta = np.abs(values - target)
-            delta = np.where(np.isnat(values), np.timedelta64("NaT"), delta)
-            flat_index = int(np.nanargmin(delta))
+            delta = np.abs(values - target).astype("timedelta64[ns]").astype("int64")
+            delta = np.where(np.isnat(values), np.iinfo(np.int64).max, delta)
+            flat_index = int(np.argmin(delta))
+            if delta.reshape(-1)[flat_index] == np.iinfo(np.int64).max:
+                raise ValueError("valid_time contains no usable timestamps")
             selected = np.unravel_index(flat_index, delta.shape)
             for dim, index in zip(vt.dims, selected):
                 ds = ds.isel({dim: int(index)})
