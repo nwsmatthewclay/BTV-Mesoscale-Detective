@@ -42,7 +42,9 @@ def main() -> None:
         frame["SOURCE_FILE"] = path.name
         frames.append(frame)
     reports = pd.concat(frames, ignore_index=True, sort=False)
-    reports["VALID_UTC"] = pd.to_datetime(reports["VALID"], errors="coerce", utc=True)
+    # IEM's VALID values are compact YYYYMMDDHHMM strings, not Unix timestamps.
+    valid_text = reports["VALID"].astype("string").str.replace(r"\\.0$", "", regex=True).str.strip()
+    reports["VALID_UTC"] = pd.to_datetime(valid_text, format="%Y%m%d%H%M", errors="coerce", utc=True)
     reports["VALID_DATE_UTC"] = reports["VALID_UTC"].dt.tz_convert(None).dt.normalize()
     reports["TYPETEXT"] = reports["TYPETEXT"].fillna("").astype(str)
     reports["REMARK"] = reports["REMARK"].fillna("").astype(str)
