@@ -50,7 +50,7 @@ jobs:
           python severe_weather_research/acquisition/download_iem_tornado_lsrs.py \
             --cases severe_weather_research/acquisition/tornado_event_days.csv \
             --out tornado_lsr_output/raw \
-            --wfo "${{ inputs.wfo }}"
+            --wfo "${{ inputs.wfo || 'BTV' }}"
       
       - name: Upload raw reports and acquisition manifest
         if: always()
