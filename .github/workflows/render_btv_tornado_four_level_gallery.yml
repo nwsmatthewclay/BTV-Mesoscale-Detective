@@ -1,0 +1,98 @@
+name: Render BTV Tornado Four-Level ERA5 Gallery
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/btv004-first-era5-map
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  render-tornado-gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download recovered ERA5 archive
+        uses: actions/download-artifact@v4
+        with:
+          name: btv-era5-first-five
+          run-id: 45783596790
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: era5_artifact
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy xarray cfgrib eccodes matplotlib cartopy metpy
+
+      - name: Verify all four case inputs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          cases = {
+              "BTV014": "2004-06-09",
+              "BTV025": "2008-07-18",
+              "BTV004": "2012-05-29",
+              "BTV026": "2022-07-18",
+          }
+          for case, date in cases.items():
+              path = Path("era5_artifact") / "raw" / case / date / "pressure_levels_full.grib"
+              assert path.is_file() and path.stat().st_size > 1000, f"Missing/empty: {path}"
+              with path.open("rb") as f:
+                  assert f.read(4) == b"GRIB", f"Invalid GRIB: {path}"
+              print(f"{case} {date}: {path.stat().st_size:,} bytes")
+          PY
+
+      - name: Compile renderer
+        run: python -m py_compile severe_weather_research/processing/render_tornado_four_level_era5.py
+
+      - name: Render four tornado cases at 18Z
+        run: |
+          set -euo pipefail
+          mkdir -p tornado_gallery
+          declare -A dates
+          dates[BTV014]=2004-06-09
+          dates[BTV025]=2008-07-18
+          dates[BTV004]=2012-05-29
+          dates[BTV026]=2022-07-18
+          for case in BTV014 BTV025 BTV004 BTV026; do
+            date=${dates[$case]}
+            input="era5_artifact/raw/$case/$date/pressure_levels_full.grib"
+            python severe_weather_research/processing/render_tornado_four_level_era5.py "$input" \
+              --case-id "$case" --valid-time "${date}T18:00" \
+              --output "tornado_gallery/${case}_${date}_18Z_four_levels.png"
+          done
+
+      - name: Write gallery notes
+        run: |
+          cat > tornado_gallery/README.txt <<'EOF'
+          BTV TORNADO FOUR-LEVEL ERA5 PILOT GALLERY
+          Four cases already represented in the recovered ERA5 archive:
+          BTV014 2004-06-09
+          BTV025 2008-07-18
+          BTV004 2012-05-29
+          BTV026 2022-07-18
+          Each image contains 200, 500, 850, and 925 hPa panels.
+          All use an 18 UTC daily snapshot. They are NOT aligned to individual tornado report times.
+          The recovered ERA5 grid is a BTV-area subset, not a full Northeast domain.
+          Derived fields are calculated from the archived ERA5 winds/temperature/RH.
+          EOF
+
+      - name: Upload tornado map gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: BTV-tornado-four-level-ERA5-gallery
+          path: tornado_gallery/
+          if-no-files-found: error
+          retention-days: 30
