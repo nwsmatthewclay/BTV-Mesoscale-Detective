@@ -39,12 +39,26 @@ def main():
     target = np.datetime64(args.valid_time)
     if "valid_time" in ds.coords:
         vt = ds["valid_time"]
-        if vt.ndim == 0:
-            pass
-        elif "time" in vt.dims:
-            ds = ds.isel(time=int(np.nanargmin(np.abs(vt.values.astype("datetime64[ns]") - target))))
-        else:
-            raise ValueError(f"Unsupported valid_time dimensions: {vt.dims}")
+        if vt.ndim:
+            # valid_time may be indexed by time alone or by a combination of
+            # time/step dimensions. Find the closest timestamp over the full
+            # coordinate array, then select every dimension used by it.
+            values = vt.values.astype("datetime64[ns]")
+            if np.isnat(values).all():
+                raise ValueError("valid_time contains no usable timestamps")
+            delta = np.abs(values - target)
+            delta = np.where(np.isnat(values), np.timedelta64("NaT"), delta)
+            flat_index = int(np.nanargmin(delta))
+            selected = np.unravel_index(flat_index, delta.shape)
+            for dim, index in zip(vt.dims, selected):
+                ds = ds.isel({dim: int(index)})
+            chosen = np.asarray(ds["valid_time"].values).astype("datetime64[ns]").reshape(-1)[0]
+            offset_minutes = abs((chosen - target) / np.timedelta64(1, "m"))
+            if offset_minutes > 90:
+                raise ValueError(
+                    f"Nearest valid_time {chosen} is {offset_minutes:.0f} minutes "
+                    f"from requested {target}"
+                )
     elif "time" in ds.coords:
         ds = ds.sel(time=target, method="nearest")
     else:
