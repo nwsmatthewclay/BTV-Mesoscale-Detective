@@ -1,0 +1,69 @@
+name: Acquire and QA BTV Tornado IEM LSR Archive
+
+on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+  workflow_dispatch:
+    inputs:
+      wfo:
+        description: NWS Weather Forecast Office identifier
+        required: true
+        default: BTV
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  acquire-and-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pandas requests
+
+      - name: Validate case list
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          path = Path("severe_weather_research/acquisition/tornado_event_days.csv")
+          with path.open(newline="", encoding="utf-8") as stream:
+              rows = list(csv.DictReader(stream))
+          assert len(rows) == 17, f"Expected 17 event days, found {len(rows)}"
+          assert len({row["EVENT_DAY_ID"] for row in rows}) == 17
+          print(f"Validated {len(rows)} independent tornado event days")
+          PY
+
+      - name: Download monthly IEM LSR CSVs
+        run: |
+          python severe_weather_research/acquisition/download_iem_tornado_lsrs.py \
+            --cases severe_weather_research/acquisition/tornado_event_days.csv \
+            --out tornado_lsr_output/raw \
+            --wfo "${{ inputs.wfo || 'BTV' }}"
+
+      - name: Build report-level candidate crosswalk
+        run: |
+          python severe_weather_research/acquisition/qa_tornado_lsr_candidates.py \
+            --cases severe_weather_research/acquisition/tornado_event_days.csv \
+            --raw tornado_lsr_output/raw \
+            --out tornado_lsr_output/qa
+
+      - name: Upload raw reports, manifests, and QA tables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BTV-tornado-IEM-LSR-QA-${{ github.run_number }}
+          path: tornado_lsr_output/
+          if-no-files-found: warn
+          retention-days: 90
