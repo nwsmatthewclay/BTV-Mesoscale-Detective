@@ -1,4 +1,4 @@
-name: Acquire BTV Tornado IEM LSR Archive
+name: Acquire and QA BTV Tornado IEM LSR Archive
 
 on:
   push:
@@ -16,9 +16,9 @@ permissions:
   contents: read
 
 jobs:
-  acquire-tornado-lsrs:
+  acquire-and-qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,12 +51,19 @@ jobs:
             --cases severe_weather_research/acquisition/tornado_event_days.csv \
             --out tornado_lsr_output/raw \
             --wfo "${{ inputs.wfo || 'BTV' }}"
-      
-      - name: Upload raw reports and acquisition manifest
+
+      - name: Build report-level candidate crosswalk
+        run: |
+          python severe_weather_research/acquisition/qa_tornado_lsr_candidates.py \
+            --cases severe_weather_research/acquisition/tornado_event_days.csv \
+            --raw tornado_lsr_output/raw \
+            --out tornado_lsr_output/qa
+
+      - name: Upload raw reports, manifests, and QA tables
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BTV-tornado-IEM-LSR-${{ github.run_number }}
+          name: BTV-tornado-IEM-LSR-QA-${{ github.run_number }}
           path: tornado_lsr_output/
           if-no-files-found: warn
           retention-days: 90
