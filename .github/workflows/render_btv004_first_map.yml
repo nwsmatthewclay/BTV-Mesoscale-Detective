@@ -1,0 +1,73 @@
+name: Render BTV004 First Historical Analog Map
+
+on:
+  workflow_dispatch:
+    inputs:
+      valid_time:
+        description: 'ERA5 valid time in UTC (ISO format)'
+        required: true
+        default: '2012-05-29T19:00'
+        type: string
+  push:
+    branches:
+      - feature/btv004-first-era5-map
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download original ERA5 acquisition artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: btv-era5-first-five
+          run-id: 45783596790
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: era5_artifact
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install map dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy xarray cfgrib eccodes matplotlib cartopy metpy
+
+      - name: Verify source GRIB
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('era5_artifact/raw/BTV004/2012-05-29/pressure_levels_full.grib')
+          assert p.exists(), f'Missing source file: {p}'
+          assert p.stat().st_size == 3681840, f'Unexpected file size: {p.stat().st_size}'
+          with p.open('rb') as f:
+              assert f.read(4) == b'GRIB', 'Invalid GRIB signature'
+          print(f'Validated {p}: {p.stat().st_size:,} bytes')
+          PY
+
+      - name: Compile renderer
+        run: python -m py_compile phase1_map_prototype/render_era5_500mb_panel.py
+
+      - name: Render 500-hPa analysis
+        run: |
+          python phase1_map_prototype/render_era5_500mb_panel.py \
+            era5_artifact/raw/BTV004/2012-05-29/pressure_levels_full.grib \
+            --valid-time '2012-05-29T19:00' \
+            --output BTV004_20120529_19Z_500mb.png
+
+      - name: Upload first map
+        uses: actions/upload-artifact@v4
+        with:
+          name: BTV004-first-historical-analog-map
+          path: BTV004_20120529_19Z_500mb.png
+          if-no-files-found: error
+          retention-days: 30
