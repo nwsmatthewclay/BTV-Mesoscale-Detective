@@ -100,9 +100,9 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 - A secondary NOAA-derived county tornado-history index lists an F0 tornado in Franklin County at 6:05 PM EDT (22:05 UTC).
 - Franklin County is within the BTV CWA, but an official NWS BTV survey/PNS and exact coordinates have not yet been located in this audit. Keep provisional, not fully verified.
 
-### July 8, 2004 — report-classification quarantine
-- The original event catalog flags this date as a tornado day, but a secondary archive's purported Vermont tornado rows are actually 0.88-inch hail reports in Grand Isle/Alburgh and Chazy.
-- No official NWS tornado survey has been found in this pass. Do not include this day in the verified tornado cohort until the original source data and Storm Data record establish that a tornado occurred.
+### July 8, 2004 — Mooers, New York (include; track details provisional)
+- The June 2025 NWS BTV Beekmantown tornado review retrospectively confirms a prior Clinton County tornado near Mooers on July 8, 2004.
+- Include the event day in the working BTV cohort based on that official NWS confirmation. The original survey/PNS, occurrence time, coordinates, rating and track dimensions have not yet been retrieved; keep those fields blank rather than borrowing unrelated hail-report locations or times.
 
 ### June 5, 2010 — Craftsbury, Vermont (include)
 - A contemporaneous BTV local storm report records a survey-confirmed EF0–EF1 tornado near Craftsbury, Orleans County, with an approximate 18:30 UTC report/survey time and a discontinuous damage path.
@@ -119,7 +119,7 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 - Raw catalog candidates: 17 historical event days through 2025, plus 2 in 2026.
 - Removed from BTV-only acquisition: July 21, 2003 (southern VT / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
 - No remaining dates are quarantined from the current 16-day working manifest. July 8, 2004 Mooers and August 11, 2024 Pikes Corner are included based on official NWS BTV confirmation.
-- Current ERA5 manifest: 15 days, including confirmed July 8, 2004 Mooers, June 1, 2004 Burke/Constable, and August 11, 2024 Pikes Corner; August 3, 2010 is supported by NOAA-derived county records pending retrieval of the original survey. The August 3 case includes August 4 UTC for its late-evening local occurrence.
+- Current ERA5 manifest: 16 days, including confirmed July 8, 2004 Mooers, June 1, 2004 Burke/Constable, and August 11, 2024 Pikes Corner; August 3, 2010 is supported by NOAA-derived county records pending retrieval of the original survey. The August 3 case includes August 4 UTC for its late-evening local occurrence.
 - Do not call the cohort final: source verification remains incomplete for June 1, 2004, August 3, 2010, and the remaining later historical cases.
 
 
