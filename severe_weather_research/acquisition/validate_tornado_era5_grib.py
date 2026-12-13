@@ -7,7 +7,7 @@ from pathlib import Path
 
 LEVELS=[1000,975,950,925,900,875,850,825,800,775,750,700,650,600,550,500,450,400,350,300,250,200,150,100,70,50,30,20,10]
 PRESSURE={"z","t","u","v","r"}
-SINGLE={"2t","2d","10u","10v","msl","sp","tp"}
+SINGLE={"2t","2d","10u","10v","msl","sp","tp","z"}
 
 def read_messages(path, new_from_file, get, release):
     result=[]
@@ -61,7 +61,7 @@ def main():
         if hours!=list(range(24)): errors.append(f"{rel}: expected valid hours 00-23 UTC, found {hours}")
         if len(dates)!=1: errors.append(f"{rel}: expected one valid date, found {dates}")
         if kind=="pressure" and levels!=sorted(LEVELS): errors.append(f"{rel}: pressure level mismatch {levels}")
-        expected_count=3480 if kind=="pressure" else 168 if kind=="single" else -1
+        expected_count=3480 if kind=="pressure" else 192 if kind=="single" else -1
         if len(msgs)!=expected_count: errors.append(f"{rel}: expected {expected_count} messages, found {len(msgs)}")
         if row["Ni"] is None or row["Nj"] is None: errors.append(f"{rel}: missing grid dimensions")
     if len(files)!=36: errors.append(f"Expected 36 GRIB files, found {len(files)}")
@@ -77,6 +77,7 @@ def main():
     summary={"status":"pass" if not errors else "fail","files_found":len(files),"files_decoded":len(rows),
       "case_utc_date_groups":len(groups),"grib_messages_decoded":total,"expected_pressure_levels_hpa":LEVELS,
       "expected_pressure_short_names":sorted(PRESSURE),"expected_single_level_short_names":sorted(SINGLE),
+      "expected_single_level_messages_per_file":192,
       "expected_valid_hours_utc":list(range(24)),
       "grid":{k:rows[0][k] for k in gridkeys} if rows else None,"errors":errors,
       "scientific_note":"Structural GRIB inventory only; does not assess meteorological plausibility or calculate diagnostics."}
