@@ -151,3 +151,19 @@ ERA5 grid extraction.
 - Each point is intended for both nearest-gridpoint extraction and a 3x3
   neighborhood sensitivity calculation. The manifest does not claim those
   ERA5 values have already been extracted.
+
+
+## 11. Terrain-aware height reconstruction
+
+The ERA5 single-level request includes surface geopotential (GRIB shortName
+`z`, units m2 s-2). Convert it to surface geopotential height by dividing by
+standard gravity (9.80665 m s-2). Convert pressure-level geopotential to
+geopotential height using the same constant. For each grid point and hour,
+subtract surface geopotential height from pressure-level geopotential height
+to obtain height above model terrain. Mask pressure levels below the local
+surface pressure before interpolation or parcel calculations. Do not use a
+fixed 1000-hPa level as the surface in elevated terrain. Retain the surface
+pressure and surface geopotential alongside every reconstructed profile.
+
+This is a model-grid terrain reference, not surveyed elevation at a tornado
+track. Nearest-gridpoint and 3x3-neighborhood results must remain distinct.
