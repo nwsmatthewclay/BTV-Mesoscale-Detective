@@ -24,7 +24,17 @@ OUT = HERE.parent / "data" / "metadata" / "tornado_cohort_integrity_audit.json"
 
 def read_csv(path: Path):
     with path.open(newline="", encoding="utf-8-sig") as stream:
-        return list(csv.DictReader(stream))
+        reader = csv.reader(stream)
+        headers = next(reader, [])
+        records = []
+        for line_number, values in enumerate(reader, start=2):
+            if len(values) != len(headers):
+                raise ValueError(
+                    f"{path.name}:{line_number}: {len(values)} columns; "
+                    f"expected {len(headers)}"
+                )
+            records.append(dict(zip(headers, values)))
+        return records
 
 
 def parse_utc(value: str):
