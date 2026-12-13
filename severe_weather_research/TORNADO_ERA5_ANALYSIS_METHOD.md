@@ -98,18 +98,24 @@ The first implementation should prioritize robust profile reconstruction and tra
 
 ## 9. Sampling-plan implementation
 
-The first automated processing stage is implemented in
+The automated metadata stage is implemented in
 `acquisition/prepare_tornado_era5_samples.py`. It normalizes the historical
-and 2026 track-register schemas into one track table and writes a track-hour
-sampling plan. It does not read GRIB files or calculate meteorological
-parameters.
+and 2026 track-register schemas, preserves explicit timing evidence, and
+writes both a track-hour plan and a deduplicated event-day composite plan. It
+does not read GRIB files or calculate meteorological parameters.
 
-- Tracks with a complete reported occurrence window receive the nearest ERA5
-  hour to the window midpoint plus the three preceding and one following
+- `verified_occurrence_window`, `approximate_occurrence_window`, and
+  `approximate_occurrence_time` use the nearest ERA5 hour to the occurrence
+  window midpoint or time anchor, plus the three preceding and one following
   hourly analyses.
-- Tracks without a complete occurrence window receive the full inclusive UTC
-  day window(s) from the manifest and remain explicitly marked
-  `event_day_only` or `incomplete_occurrence_window`.
+- `radar_context_only` and `report_time_only` are not treated as occurrence
+  times; these tracks receive the full inclusive UTC day window(s) from the
+  manifest.
+- `event_day_only` tracks also receive the full manifest UTC day window(s).
+- The track-hour plan preserves every track-level sample. The event-day plan
+  deduplicates overlapping event-day/hour rows and assigns each event day a
+  total composite weight of 1.0, so multi-track days do not receive extra
+  weight.
 - A complete set of published start/end coordinates is required for
   track-centered spatial sampling. Partial or absent coordinates are retained
   as metadata but are not silently converted to a guessed point.
