@@ -8,7 +8,7 @@ Keep three distinct units separate:
 
 - **Candidate report dates:** the IEM LSR acquisition manifest contains 17 historical candidate dates and 21 catalog reports. It is intentionally broader than the final BTV ERA5 cohort so candidate reports can be cross-walked and rejected when they fall outside the CWA or do not verify as tornadoes.
 - **Independent event days:** the current working ERA5 manifest contains 16 BTV-CWA event days after excluding the three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019). The two 2026 event days are included.
-- **Individual tornado tracks:** the current track registers contain 17 track records across those 16 event days. Multiple tracks on one day remain separate track records but do not create additional independent synoptic cases.
+- **Individual tornado tracks:** the current track registers contain 20 track records across those 16 event days. Multiple tracks on one day remain separate track records but do not create additional independent synoptic cases.
 
 The cohort remains provisional. The June 1, 2004 and August 3, 2010 cases still need primary-source detail checks; the July 8, 2004 Mooers case is included based on the retrospective confirmation in the official NWS BTV June 2025 review, while its original survey details remain unresolved.
 
