@@ -32,6 +32,8 @@ jobs:
         run: python severe_weather_research/acquisition/audit_tornado_cohort.py
       - name: Build track-normalized sampling plan
         run: python severe_weather_research/acquisition/prepare_tornado_era5_samples.py
+      - name: Build conservative spatial sample-point manifest
+        run: python severe_weather_research/acquisition/build_tornado_spatial_samples.py
       - name: Run sampling-plan regression tests
         run: python -m unittest discover -s severe_weather_research/tests -v
       - name: Upload sampling plan
@@ -44,4 +46,6 @@ jobs:
             severe_weather_research/data/metadata/tornado_era5_sampling_plan.csv
             severe_weather_research/data/metadata/tornado_era5_event_day_sampling_plan.csv
             severe_weather_research/data/metadata/tornado_sampling_plan_summary.json
+            severe_weather_research/data/metadata/tornado_era5_spatial_sample_points.csv
+            severe_weather_research/data/metadata/tornado_spatial_sampling_summary.json
           retention-days: 30
