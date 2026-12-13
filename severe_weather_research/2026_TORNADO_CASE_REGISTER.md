@@ -5,7 +5,7 @@ Status: working research register; not a final climatological analysis.
 
 ## Scope and counting rules
 
-The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 15 event days after removing three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019) and holding August 11, 2024 pending official confirmation. July 8, 2004 has been restored after official NWS BTV confirmation of the Mooers F0 tornado. June 1, 2004 and August 3, 2010 remain provisional pending primary-source confirmation. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
+The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 16 event days after removing three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019). The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR; August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
 
 A case enters the verified-track subset only when supported by an NWS damage survey or official NWS public information statement. IEM LSR rows remain candidate reports until cross-checked; LSR report/valid time may be delayed from actual occurrence time.
 
@@ -118,8 +118,8 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 
 - Raw catalog candidates: 17 historical event days through 2025, plus 2 in 2026.
 - Removed from BTV-only acquisition: July 21, 2003 (southern VT / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
-- Quarantined: August 11, 2024 Pikes Corner candidate pending official confirmation. July 8, 2004 is restored as a confirmed Mooers tornado based on the NWS BTV 2025 review.
-- Current ERA5 manifest: 15 days, including confirmed July 8, 2004 Mooers and provisional June 1, 2004 and August 3, 2010 candidates. The August 3 case includes August 4 UTC for its late-evening local occurrence.
+- No remaining dates are quarantined from the current 16-day working manifest. July 8, 2004 Mooers and August 11, 2024 Pikes Corner are included based on official NWS BTV confirmation.
+- Current ERA5 manifest: 15 days, including confirmed July 8, 2004 Mooers, June 1, 2004 Burke/Constable, and August 11, 2024 Pikes Corner; August 3, 2010 is supported by NOAA-derived county records pending retrieval of the original survey. The August 3 case includes August 4 UTC for its late-evening local occurrence.
 - Do not call the cohort final: source verification remains incomplete for June 1, 2004, August 3, 2010, and the remaining later historical cases.
 
 
@@ -141,9 +141,9 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 - NWS BTV Advanced Skywarn training material identifies an EF0 tornado with estimated 85 mph winds, tracking from Benson to Hortonia across Warrior Lakes.
 - Exact start/end times, coordinates, path length and maximum width are not stated in the extracted training material. Keep these fields blank pending the original PNS/survey.
 
-### August 11, 2024 — Pikes Corner, New York (quarantined candidate)
+### August 11, 2024 — Pikes Corner, New York (confirmed EF-U)
 - IEM archive candidates include a broadcast-media EF0 row and a separate funnel-cloud/possible-tornado row in Pikes Corner, St. Lawrence County.
-- No official NWS BTV survey/PNS confirming a tornado on this date was located in this pass. This date is held out of the ERA5 manifest and verified cohort pending official confirmation; do not convert the IEM candidates into a confirmed track.
+- Official NWS BTV PNS confirms a brief tornado based on photos and videos relayed by local broadcast media. A ground survey was not possible because the area was not conducive to survey and there was no structural damage. NWS assigned EF-U (unknown), with preliminary peak wind 65 mph, path 0.25 mi, width 10 yd, and a one-minute duration. Start 44.275409/-75.514383 at 18:18 UTC; end 44.278382/-75.511889 at 18:19 UTC. Retain EF-U; do not relabel EF0.
 
 ### June 10, 2025 — Beekmantown, New York EF0
 - Official NWS BTV review and PNS confirm an EF0 tornado around 3:38–3:40 PM EDT (19:38–19:40 UTC).
@@ -160,3 +160,10 @@ The earlier quarantine of July 8, 2004 was incorrect. The official NWS BTV June 
 - July 8, 2004 Mooers NY: confirmed event, but exact track metadata still missing.
 - July 13, 2023 Benson–Hortonia: confirmed event, but exact track metadata still missing.
 - Remaining early historical dates and the 2026 June 18 PDF need additional source-level review.
+
+
+## June 1, 2004 — Burke/Constable, Franklin County NY
+The official NWS BTV LSR lists a tornado spotted on the Burke/Constable town line at 6:00 PM EDT (22:00 UTC). NOAA-derived county tornado summaries report an F0 path of 0.1 mi and 10 yd width. No surveyed start/end coordinates are available in the sources retrieved so far. The case is now included as a confirmed tornado event day.
+
+## August 3, 2010 — Caledonia County VT
+NOAA-derived county tornado-history summaries identify one EF0 tornado on August 3, 2010, with touchdown at 9:35 PM EDT, path length 0.14 mi and width 50 yd. This converts to 01:35 UTC August 4, and the manifest correctly spans both UTC dates. The original NWS survey/Storm Data text and exact town/coordinates remain to be retrieved; retain moderate confidence in the track metadata.
