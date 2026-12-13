@@ -167,3 +167,12 @@ The official NWS BTV LSR lists a tornado spotted on the Burke/Constable town lin
 
 ## August 3, 2010 — Caledonia County VT
 NOAA-derived county tornado-history summaries identify one EF0 tornado on August 3, 2010, with touchdown at 9:35 PM EDT, path length 0.14 mi and width 50 yd. This converts to 01:35 UTC August 4, and the manifest correctly spans both UTC dates. The original NWS survey/Storm Data text and exact town/coordinates remain to be retrieved; retain moderate confidence in the track metadata.
+
+
+## Cohort review correction — August 11, 2024
+
+The earlier quarantine decision was too conservative. The official NWS BTV PNS, distributed August 13, 2024, explicitly confirms a brief tornado at Pikes Corner based on photos and videos. A ground survey was not feasible because there was no structural damage and the location was not conducive to survey. NWS assigned EF-U (unknown), not EF0. The PNS reports preliminary 65 mph peak wind, 0.25-mi path, 10-yd width, and a one-minute duration, with start/end coordinates 44.275409/-75.514383 and 44.278382/-75.511889. The event is now included in the working cohort with EF-U retained as published.
+
+## Cohort review correction — June 1, 2004
+
+The official BTV storm report lists a tornado spotted on the Burke/Constable town line at 6:00 PM EDT (22:00 UTC). NOAA-derived county records list an F0 path of 0.1 mi by 10 yd. This is included as one tornado event day; no start/end track coordinates were available in the retrieved source material.
