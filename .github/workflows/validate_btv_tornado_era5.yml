@@ -5,6 +5,7 @@ on:
     branches:
       - feature/btv-tornado-lsr-acquisition
     paths:
+      - .github/workflows/validate_btv_tornado_era5.yml
   workflow_run:
     workflows: ["Acquire BTV Tornado ERA5 Cohort"]
     types: [completed]
@@ -21,7 +22,7 @@ permissions:
 
 jobs:
   validate:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,6 +35,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "run_id=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            echo "run_id=49158824050" >> "$GITHUB_OUTPUT"
           else
             echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
           fi
