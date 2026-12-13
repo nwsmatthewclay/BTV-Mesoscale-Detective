@@ -64,3 +64,33 @@ ERA5 is for the synoptic/mesoscale environment, not tornado-scale circulation.
 5. Secondary sources as leads only.
 
 Keep track-level extraction separate from event-day weighting. Do not treat the original all-hazard catalog time/location bounds as tornado-specific. Historical entries with unresolved geographic inclusion or identity remain provisional.
+
+
+## Historical cases verified in the current audit pass
+
+These cases have official WFO BTV event reviews and should be represented as track-level records, while keeping the independent event day as the composite sampling unit.
+
+### July 21, 2003 — southern Vermont tornado (exclude from BTV-only cohort)
+- NWS Albany's historical account documents a long-track tornado beginning near North Pownal, continuing through Bennington, and ending near Stratton Pond in western Windham County.
+- The documented track is in Bennington/Windham Counties, which are outside the BTV CWA. Exclude from the BTV-only tornado cohort; retain in a Vermont-wide or WFO ALY comparison set.
+- This is a strong match to the 2003-07-21 catalog date, but retain the report-to-track crosswalk as an explicit audit item until original source records are reconciled.
+
+### July 18, 2008 — North Cambridge, Vermont (include; two touchdowns)
+- Official NWS BTV review confirms two brief tornado touchdowns: an initial EF0 near North Cambridge Road and a second EF1 near a Route 108 farmstead.
+- The NWS review gives a shared eyewitness event window of 3:27–3:35 PM EDT (19:27–19:35 UTC). The second touchdown was associated with damage approaching 100 mph; the first was estimated near 80 mph.
+- The survey narrative describes a broader 6–7 mi damage corridor that includes straight-line wind damage; do not assign that full corridor to the tornado tracks.
+- Two track-level rows have been added to `acquisition/tornado_tracks_historical_verified.csv`. Exact track endpoints and separate touchdown times still require transcription from the survey map/PNS.
+
+### May 9, 2009 — Washington, Vermont (include)
+- Official NWS BTV review confirms an EF1 tornado near Washington in Orange County, developing around 21 UTC and tracking southeast through the village.
+- Approximate path length 0.5 mi; strongest width several hundred yards; estimated winds 90–100 mph.
+- The time is an approximate event-development time, not a precise start/end interval. Retrieve the linked PNS and digitize track endpoints before treating it as a precise point-time match.
+
+### July 16, 2009 — Williamstown area, Vermont (include)
+- Official NWS BTV review confirms an EF0 tornado several miles south of Williamstown, with estimated maximum winds 55–75 mph.
+- The review's radar discussion shows the tornadic circulation strengthening around 23:00–23:05 UTC; this is a provisional radar window, not yet a survey-confirmed touchdown interval.
+- The same event produced a separate record hail-producing supercell near Westford. Keep hazard-specific track and report matching separate.
+- Retrieve the linked PNS and digitize the tornado track before finalizing time/location.
+
+### Current cohort caution
+The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008 and May/July 2009 cases are confirmed BTV-CWA tornado cases. The remaining 2004, 2010, 2021, 2022, 2023, 2024 and 2025 historical dates still require the same source-level review. The cohort remains provisional.
