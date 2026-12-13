@@ -1,0 +1,63 @@
+name: Validate BTV Tornado ERA5 GRIB Cohort
+
+on:
+  workflow_run:
+    workflows: ["Acquire BTV Tornado ERA5 Cohort"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID containing the btv-tornado-era5-cohort artifact"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  validate:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/btv-tornado-lsr-acquisition
+      - name: Set artifact source run
+        id: source
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_id=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download ERA5 acquisition artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: btv-tornado-era5-cohort
+          path: era5_artifact
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ecCodes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libeccodes0
+          python -m pip install --upgrade pip eccodes
+      - name: Inventory and validate GRIB messages
+        run: |
+          python severe_weather_research/acquisition/validate_tornado_era5_grib.py \
+            --data-root era5_artifact/raw/era5_tornado \
+            --output-dir era5_validation
+      - name: Upload GRIB inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-tornado-era5-grib-validation
+          path: era5_validation/
+          retention-days: 30
+          if-no-files-found: warn
