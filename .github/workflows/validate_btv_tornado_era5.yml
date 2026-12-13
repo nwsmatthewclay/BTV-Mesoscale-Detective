@@ -1,6 +1,12 @@
 name: Validate BTV Tornado ERA5 GRIB Cohort
 
 on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - "severe_weather_research/acquisition/validate_tornado_era5_grib.py"
+      - ".github/workflows/validate_btv_tornado_era5.yml"
   workflow_run:
     workflows: ["Acquire BTV Tornado ERA5 Cohort"]
     types: [completed]
@@ -30,8 +36,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "run_id=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
             echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_id=49149500510" >> "$GITHUB_OUTPUT"
           fi
       - name: Download ERA5 acquisition artifact
         uses: actions/download-artifact@v4
