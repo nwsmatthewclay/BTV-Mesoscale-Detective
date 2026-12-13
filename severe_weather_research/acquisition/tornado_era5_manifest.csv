@@ -1,16 +1,12 @@
 case_id,event_date_local,start_date_utc,end_date_utc,description
-BTV-TOR-20030721,2003-07-21,2003-07-21,2003-07-21,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20040601,2004-06-01,2004-06-01,2004-06-01,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20040609,2004-06-09,2004-06-09,2004-06-09,Historical tornado event day; exact track timing pending verification
-BTV-TOR-20040708,2004-07-08,2004-07-08,2004-07-08,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20080718,2008-07-18,2008-07-18,2008-07-18,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20090509,2009-05-09,2009-05-09,2009-05-09,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20090716,2009-07-16,2009-07-16,2009-07-16,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20100605,2010-06-05,2010-06-05,2010-06-05,Historical tornado event day; exact track timing pending verification
 BTV-TOR-20100803,2010-08-03,2010-08-03,2010-08-04,Caledonia County EF0 candidate; provisional 21:35 EDT occurrence crosses into Aug 4 UTC; official source verification pending
-BTV-TOR-20110726,2011-07-26,2011-07-26,2011-07-26,Historical tornado event day; geographic inclusion and track identity pending verification
 BTV-TOR-20120529,2012-05-29,2012-05-29,2012-05-29,Historical tornado event day; exact track timing pending verification
-BTV-TOR-20190821,2019-08-21,2019-08-21,2019-08-21,Historical tornado event day; track identity and geographic inclusion pending verification
 BTV-TOR-20210326,2021-03-26,2021-03-26,2021-03-26,Historical tornado event day; NWS survey time available for refinement
 BTV-TOR-20220718,2022-07-18,2022-07-18,2022-07-18,Historical tornado event day; multiple tracks, exact track windows pending refinement
 BTV-TOR-20230713,2023-07-13,2023-07-13,2023-07-13,Historical tornado event day; exact track timing pending verification
