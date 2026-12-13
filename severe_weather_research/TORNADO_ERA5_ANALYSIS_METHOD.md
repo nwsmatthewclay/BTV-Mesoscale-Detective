@@ -95,3 +95,32 @@ Each derived row must include:
 - missing/quality flags
 
 The first implementation should prioritize robust profile reconstruction and transparent QA over a large parameter count.
+
+## 9. Sampling-plan implementation
+
+The first automated processing stage is implemented in
+`acquisition/prepare_tornado_era5_samples.py`. It normalizes the historical
+and 2026 track-register schemas into one track table and writes a track-hour
+sampling plan. It does not read GRIB files or calculate meteorological
+parameters.
+
+- Tracks with a complete reported occurrence window receive the nearest ERA5
+  hour to the window midpoint plus the three preceding and one following
+  hourly analyses.
+- Tracks without a complete occurrence window receive the full inclusive UTC
+  day window(s) from the manifest and remain explicitly marked
+  `event_day_only` or `incomplete_occurrence_window`.
+- A complete set of published start/end coordinates is required for
+  track-centered spatial sampling. Partial or absent coordinates are retained
+  as metadata but are not silently converted to a guessed point.
+- The normalized track table preserves source URL, notes, confidence, timing
+  status, and coordinate status.
+- Track-hour rows are not independent samples. Any later composite must first
+  reduce to one event-day contribution, as specified above.
+
+The GitHub Actions workflow
+`.github/workflows/build_btv_tornado_sampling_plan.yml` runs the structural
+cohort audit, builds the normalized tables, and uploads them as an artifact.
+A queued workflow is not considered a successful validation; inspect its
+conclusion and artifact before advancing to GRIB-derived calculations.
+
