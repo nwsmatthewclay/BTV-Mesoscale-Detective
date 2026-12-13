@@ -5,7 +5,9 @@ on:
   pull_request:
     paths:
       - "severe_weather_research/acquisition/**"
+      - ".github/workflows/audit_btv_tornado_cohort.yml"
       - "severe_weather_research/2026_TORNADO_CASE_REGISTER.md"
+      - ".github/workflows/audit_btv_tornado_cohort.yml"
   push:
     branches:
       - "feature/btv-tornado-lsr-acquisition"
