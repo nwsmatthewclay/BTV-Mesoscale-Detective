@@ -12,8 +12,8 @@ Status: methods specification for the first reproducible tornado-environment ext
 ## 2. Temporal sampling
 
 - Use UTC throughout calculations and output.
-- For tracks with verified occurrence windows, extract the ERA5 hourly analysis nearest the track midpoint and retain the preceding 3 hours and following 1 hour as a short evolution window.
-- If only an approximate radar/LSR time exists, label it as an anchor with its confidence/source type; do not present it as a survey-confirmed touchdown time.
+- For tracks with verified or explicitly approximate occurrence windows/times, extract the ERA5 hourly analysis nearest the window midpoint or time anchor and retain the preceding 3 hours and following 1 hour as a short evolution window.
+- Radar-circulation timestamps and LSR/report timestamps are context/report times, not occurrence-time anchors. Unless an independent source establishes an approximate occurrence time, retain the full manifest UTC day(s) for these cases.
 - If track timing is unknown, retain the full event-day hourly series and flag the case as event-day-only. Do not invent a representative hour.
 - For local-evening events crossing UTC midnight, the manifest must include both UTC dates (already handled for April 16, 2026 and August 3, 2010).
 
