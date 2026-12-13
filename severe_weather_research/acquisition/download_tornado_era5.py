@@ -34,6 +34,7 @@ SINGLE_VARIABLES = [
     "2m_temperature", "2m_dewpoint_temperature",
     "10m_u_component_of_wind", "10m_v_component_of_wind",
     "mean_sea_level_pressure", "surface_pressure", "total_precipitation",
+    "geopotential",  # surface geopotential for terrain-aware AGL heights
 ]
 
 
