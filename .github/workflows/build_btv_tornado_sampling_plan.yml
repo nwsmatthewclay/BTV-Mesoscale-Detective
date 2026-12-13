@@ -1,0 +1,42 @@
+name: Build BTV Tornado ERA5 Sampling Plan
+
+on:
+  pull_request:
+    paths:
+      - "severe_weather_research/acquisition/**"
+      - ".github/workflows/build_btv_tornado_sampling_plan.yml"
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - "severe_weather_research/acquisition/**"
+      - ".github/workflows/build_btv_tornado_sampling_plan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate cohort
+        run: python severe_weather_research/acquisition/audit_tornado_cohort.py
+      - name: Build track-normalized sampling plan
+        run: python severe_weather_research/acquisition/prepare_tornado_era5_samples.py
+      - name: Upload sampling plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-tornado-era5-sampling-plan
+          path: |
+            severe_weather_research/data/metadata/tornado_cohort_integrity_audit.json
+            severe_weather_research/data/metadata/tornado_tracks_normalized.csv
+            severe_weather_research/data/metadata/tornado_era5_sampling_plan.csv
+            severe_weather_research/data/metadata/tornado_sampling_plan_summary.json
+          retention-days: 30
