@@ -11,6 +11,7 @@ on:
       - feature/btv-tornado-lsr-acquisition
     paths:
       - "severe_weather_research/acquisition/**"
+      - "severe_weather_research/tests/**"
       - ".github/workflows/build_btv_tornado_sampling_plan.yml"
   workflow_dispatch:
 
