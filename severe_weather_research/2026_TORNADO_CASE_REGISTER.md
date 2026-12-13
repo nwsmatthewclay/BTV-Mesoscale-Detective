@@ -94,3 +94,21 @@ These cases have official WFO BTV event reviews and should be represented as tra
 
 ### Current cohort caution
 The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008 and May/July 2009 cases are confirmed BTV-CWA tornado cases. The remaining 2004, 2010, 2021, 2022, 2023, 2024 and 2025 historical dates still require the same source-level review. The cohort remains provisional.
+
+
+### June 1, 2004 — Franklin County, New York (provisional include)
+- A secondary NOAA-derived county tornado-history index lists an F0 tornado in Franklin County at 6:05 PM EDT (22:05 UTC).
+- Franklin County is within the BTV CWA, but an official NWS BTV survey/PNS and exact coordinates have not yet been located in this audit. Keep provisional, not fully verified.
+
+### July 8, 2004 — report-classification quarantine
+- The original event catalog flags this date as a tornado day, but a secondary archive's purported Vermont tornado rows are actually 0.88-inch hail reports in Grand Isle/Alburgh and Chazy.
+- No official NWS tornado survey has been found in this pass. Do not include this day in the verified tornado cohort until the original source data and Storm Data record establish that a tornado occurred.
+
+### June 5, 2010 — Craftsbury, Vermont (include)
+- A contemporaneous BTV local storm report records a survey-confirmed EF0–EF1 tornado near Craftsbury, Orleans County, with an approximate 18:30 UTC report/survey time and a discontinuous damage path.
+- The IEM candidate row gives a location near 2 WSW Craftsbury (44.62 N, 72.41 W). Treat this as a report location, not a verified track endpoint. Exact endpoints and path length still need the original PNS/survey.
+
+### August 3, 2010 — Caledonia County, Vermont (provisional include; UTC rollover)
+- A secondary county tornado-history index identifies an EF0 tornado in Caledonia County with a local touchdown time of 9:35 PM EDT August 3.
+- That converts to 01:35 UTC August 4. The ERA5 manifest has been extended through August 4 UTC to avoid dropping the event hour.
+- Exact town, coordinates, and original official NWS/Storm Data survey remain to be verified. Keep provisional until that source check is complete.
