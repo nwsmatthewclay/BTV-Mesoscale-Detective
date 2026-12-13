@@ -1,0 +1,97 @@
+# BTV Tornado ERA5 Analysis Method
+
+Status: methods specification for the first reproducible tornado-environment extraction. No composites are calculated by this document.
+
+## 1. Sampling units
+
+- Primary independent sample: one tornado event day / synoptic episode.
+- Secondary unit: individual surveyed tornado track.
+- Multiple tracks on one day (June 9, 2004; July 18, 2008; July 18, 2022; June 18, 2026) remain separate in the track table but contribute one primary event-day weight.
+- Preserve both track-level and event-day-level outputs. Never let a multi-track day contribute more weight to the event-day mean simply because it had more touchdowns.
+
+## 2. Temporal sampling
+
+- Use UTC throughout calculations and output.
+- For tracks with verified occurrence windows, extract the ERA5 hourly analysis nearest the track midpoint and retain the preceding 3 hours and following 1 hour as a short evolution window.
+- If only an approximate radar/LSR time exists, label it as an anchor with its confidence/source type; do not present it as a survey-confirmed touchdown time.
+- If track timing is unknown, retain the full event-day hourly series and flag the case as event-day-only. Do not invent a representative hour.
+- For local-evening events crossing UTC midnight, the manifest must include both UTC dates (already handled for April 16, 2026 and August 3, 2010).
+
+## 3. Spatial sampling
+
+ERA5 is a 0.25-degree global reanalysis and cannot resolve tornado-scale circulations or damage paths.
+
+For each track with coordinates:
+1. Preserve the published start/end coordinates and their source/confidence.
+2. Sample the nearest ERA5 grid point to the track midpoint.
+3. Also calculate a 3x3-gridpoint neighborhood mean centered on that midpoint as a representativeness/sensitivity check.
+4. Where both endpoints are known, sample the nearest grid point to each endpoint and retain the track midpoint result.
+5. Do not substitute county centroids or guessed points when coordinates are absent. Such cases remain event-day-only until georeferencing is completed.
+
+For event-day composites, first average track samples within each event day; then average event days. This prevents multi-track days from receiving extra weight.
+
+## 4. Derived environmental parameters
+
+Calculate from the hourly pressure-level profiles and single-level surface fields. Use MetPy thermodynamic/kinematic routines where appropriate and record package versions.
+
+| Parameter | Definition / method | Unit |
+|---|---|---|
+| SBCAPE / SBCIN | Surface parcel, parcel profile from lowest valid model level | J kg-1 |
+| MLCAPE / MLCIN | Mixed-layer parcel, lowest 100 hPa mass-weighted mean | J kg-1 |
+| MUCAPE | Most unstable parcel in lowest 300 hPa | J kg-1 |
+| LCL | Lifted condensation level of surface and mixed-layer parcels; retain both | m AGL |
+| DCAPE | Downdraft CAPE using a documented downdraft parcel selection method | J kg-1 |
+| 0-1 km SRH | Storm-relative helicity in lowest 1 km AGL; storm motion method explicitly recorded | m2 s-2 |
+| 0-6 km bulk shear | Vector wind difference surface to 6 km AGL | kt |
+| 0-1 km bulk shear | Vector wind difference surface to 1 km AGL | kt |
+| 0-3 km lapse rate | Environmental temperature decrease divided by layer depth | C km-1 |
+| 700-500 hPa lapse rate | Environmental temperature decrease divided by layer depth | C km-1 |
+| PWAT | Pressure-integrated water vapor from surface to top valid pressure level | mm |
+| 0-6 km mean wind | Mass/height-weighted vector mean | kt |
+| MSLP | ERA5 mean sea-level pressure | hPa |
+| 2-m temperature/dewpoint | ERA5 single-level fields | C |
+
+Do not infer surface-based parcels from a fixed 1000-hPa level when surface pressure is below that level. Interpolate profiles in height above ground using geopotential and surface geopotential/pressure consistently. Mask below-ground pressure levels.
+
+## 5. Storm motion and SRH
+
+- Primary storm motion: Bunkers right-moving supercell motion calculated from the ERA5 wind profile.
+- Sensitivity output: SRH using a documented observed/radar motion if available for a case.
+- For low-topped/QLCS cases where a supercell motion assumption may be inappropriate, retain the primary metric but flag the storm-mode mismatch; do not silently reinterpret it.
+- Keep storm-motion vector and method in the derived output.
+
+## 6. Composite products
+
+Produce:
+1. Per-track hourly table.
+2. Per-event-day hourly table (track values averaged within day where appropriate).
+3. Event-day-weighted mean and median profiles/parameters.
+4. Interquartile range and sample count for every parameter.
+5. Case-by-case distribution plots; do not publish only a single mean sounding.
+6. Seasonal/regime stratifications only where sample size supports them.
+7. Sensitivity comparison: nearest grid point versus 3x3 neighborhood mean.
+
+Every plotted parameter must include the valid sample count. Missing values are not zero. Do not use linear interpolation across long missing profile gaps without flagging it.
+
+## 7. Scientific limitations
+
+- ERA5 characterizes synoptic and mesoscale environments, not tornado vortices, storm-scale rotation, or damage intensity.
+- A tornado report is not necessarily a discrete supercell; several cases are QLCS, low-CAPE/high-shear, or low-topped convective events.
+- Means may conceal distinct regimes. Use distributions and case studies to show variability.
+- Association is not causation. No parameter or composite index is a deterministic tornado predictor.
+- Keep NWS survey facts, ERA5-derived diagnostics, and analyst interpretation clearly separated.
+
+## 8. Reproducibility metadata
+
+Each derived row must include:
+- case ID, event date, track ID (nullable for event-day-only cases)
+- UTC valid time
+- grid sampling method and grid coordinates
+- source file names
+- parameter calculation version / code commit
+- storm motion vector and method
+- timing confidence and source
+- coordinate confidence and source
+- missing/quality flags
+
+The first implementation should prioritize robust profile reconstruction and transparent QA over a large parameter count.
