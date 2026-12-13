@@ -1,0 +1,35 @@
+name: Acquire BTV Tornado ERA5 Cohort
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CDS API client
+        run: python -m pip install --upgrade pip cdsapi
+      - name: Acquire hourly ERA5
+        env:
+          CDS_API_KEY: ${{ secrets.CDS_API_KEY }}
+        run: python severe_weather_research/acquisition/download_tornado_era5.py
+      - name: Upload raw ERA5 and acquisition log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-tornado-era5-cohort
+          path: |
+            severe_weather_research/data/raw/era5_tornado/
+            severe_weather_research/data/metadata/tornado_era5_acquisition_log.csv
+          retention-days: 30
+          if-no-files-found: warn
