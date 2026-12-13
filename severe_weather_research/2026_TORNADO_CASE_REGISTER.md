@@ -5,7 +5,7 @@ Status: working research register; not a final climatological analysis.
 
 ## Scope and counting rules
 
-The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 15 event days after removing three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019) and quarantining July 8, 2004 pending report-type verification. Two remaining historical cases (June 1, 2004 and August 3, 2010) are provisional pending primary-source confirmation. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
+The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 15 event days after removing three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019) and holding August 11, 2024 pending official confirmation. July 8, 2004 has been restored after official NWS BTV confirmation of the Mooers F0 tornado. June 1, 2004 and August 3, 2010 remain provisional pending primary-source confirmation. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
 
 A case enters the verified-track subset only when supported by an NWS damage survey or official NWS public information statement. IEM LSR rows remain candidate reports until cross-checked; LSR report/valid time may be delayed from actual occurrence time.
 
@@ -118,6 +118,45 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 
 - Raw catalog candidates: 17 historical event days through 2025, plus 2 in 2026.
 - Removed from BTV-only acquisition: July 21, 2003 (southern VT / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
-- Quarantined: July 8, 2004, because the apparent Vermont “tornado” entries located so far are hail reports and no official tornado survey has been found.
-- Current ERA5 manifest: 15 days, including provisional June 1, 2004 and August 3, 2010 candidates. The August 3 case includes August 4 UTC for its late-evening local occurrence.
+- Quarantined: August 11, 2024 Pikes Corner candidate pending official confirmation. July 8, 2004 is restored as a confirmed Mooers tornado based on the NWS BTV 2025 review.
+- Current ERA5 manifest: 15 days, including confirmed July 8, 2004 Mooers and provisional June 1, 2004 and August 3, 2010 candidates. The August 3 case includes August 4 UTC for its late-evening local occurrence.
 - Do not call the cohort final: source verification remains incomplete for June 1, 2004, August 3, 2010, and the remaining later historical cases.
+
+
+## Additional historical cases reviewed — 2021 through 2025
+
+### March 26, 2021 — Middlebury, Vermont EF1
+- Official NWS BTV analysis documents a brief EF1 tornado near Painter Road, on the ground approximately 1:40–1:41 PM EDT (17:40–17:41 UTC).
+- Estimated maximum wind 110 mph; path approximately 0.6 mi; maximum width 75 yd.
+- Survey narrative: start 1.4 mi northeast of Middlebury at the end of Juniper Lane; end 2.0 mi northeast of Middlebury north of Painter Road. The article text does not provide numeric start/end coordinates, so these remain blank in the track table.
+- The event analysis describes a low-CAPE/high-shear setting, with SBCAPE likely below 1000 J/kg, 60–80 kt surface-6-km shear and roughly 200 m²/s² 0–1-km SRH from SPC mesoanalysis. These are published event diagnostics, not ERA5 calculations.
+
+### July 18, 2022 — Addison and Waltham/Vergennes, Vermont (two tracks)
+- Official NWS survey/PNS confirms two separate tornado touchdowns from one long-track rotating shower. Treat as two tracks but one independent event day.
+- Addison EF1: 90 mph, 1.0 mi path, 50 yd width, 22:50–22:52 UTC; start 44.0828/-73.3069, end 44.0939/-73.2966.
+- Waltham/Vergennes EF0: 70 mph, 0.7 mi path, 25 yd width, 22:55–22:57 UTC; start 44.1319/-73.2723, end 44.1388/-73.2624. NWS notes the second track's locations were estimated from video and radar.
+- The official review characterizes the parent storm as a low-topped rotating shower in a very moist environment with limited instability.
+
+### July 13, 2023 — Benson to Hortonia, Vermont EF0
+- NWS BTV Advanced Skywarn training material identifies an EF0 tornado with estimated 85 mph winds, tracking from Benson to Hortonia across Warrior Lakes.
+- Exact start/end times, coordinates, path length and maximum width are not stated in the extracted training material. Keep these fields blank pending the original PNS/survey.
+
+### August 11, 2024 — Pikes Corner, New York (quarantined candidate)
+- IEM archive candidates include a broadcast-media EF0 row and a separate funnel-cloud/possible-tornado row in Pikes Corner, St. Lawrence County.
+- No official NWS BTV survey/PNS confirming a tornado on this date was located in this pass. This date is held out of the ERA5 manifest and verified cohort pending official confirmation; do not convert the IEM candidates into a confirmed track.
+
+### June 10, 2025 — Beekmantown, New York EF0
+- Official NWS BTV review and PNS confirm an EF0 tornado around 3:38–3:40 PM EDT (19:38–19:40 UTC).
+- Estimated peak wind 65–75 mph; path approximately 0.5 mi; maximum width 100 yd.
+- Preliminary PNS start point 44.763/-73.497 on the west side of Durand Road; end point 44.767/-73.488 north of Route 22. NWS explicitly cautions that these preliminary points may be refined.
+
+## Important correction — July 8, 2004
+The earlier quarantine of July 8, 2004 was incorrect. The official NWS BTV June 2025 Beekmantown review explicitly identifies the previous confirmed tornado in Clinton County as the F0 that struck Mooers on July 8, 2004. Restore this date to the BTV tornado cohort and ERA5 manifest. The 2004 event's exact time, coordinates and survey details still need retrieval from the original PNS/Storm Data record.
+
+## Current open cohort questions
+- June 1, 2004 Franklin County NY: provisional pending primary NWS/NOAA confirmation.
+- August 3, 2010 Caledonia County VT: provisional pending primary NWS/NOAA confirmation.
+- August 11, 2024 Pikes Corner NY: quarantined pending official confirmation.
+- July 8, 2004 Mooers NY: confirmed event, but exact track metadata still missing.
+- July 13, 2023 Benson–Hortonia: confirmed event, but exact track metadata still missing.
+- Remaining early historical dates and the 2026 June 18 PDF need additional source-level review.
