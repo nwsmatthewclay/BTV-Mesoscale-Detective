@@ -75,6 +75,12 @@ def main() -> int:
             all_tracks.append(row)
 
     ids = set()
+    time_basis_counts = {}
+    allowed_time_bases = {
+        "verified_occurrence_window", "approximate_occurrence_window",
+        "approximate_occurrence_time", "radar_context_only",
+        "report_time_only", "event_day_only",
+    }
     for row in all_tracks:
         track_id = row.get("case_id") or row.get("track_id") or "<missing-id>"
         if track_id in ids:
@@ -93,6 +99,15 @@ def main() -> int:
         start_day, end_day, _ = manifest_by_date[local_day]
         start_value = row.get("occurrence_start_utc") or row.get("start_time_utc") or ""
         end_value = row.get("occurrence_end_utc") or row.get("end_time_utc") or ""
+        time_basis = (row.get("time_basis") or "").strip()
+        if time_basis not in allowed_time_bases:
+            errors.append(f"{track_id}: missing or unknown time_basis {time_basis!r}")
+        else:
+            time_basis_counts[time_basis] = time_basis_counts.get(time_basis, 0) + 1
+            if time_basis in {"verified_occurrence_window", "approximate_occurrence_window"} and not (start_value and end_value):
+                errors.append(f"{track_id}: {time_basis} requires both start and end times")
+            if time_basis == "approximate_occurrence_time" and not (start_value or end_value):
+                errors.append(f"{track_id}: approximate_occurrence_time requires a time")
         for label, value in (("start", start_value), ("end", end_value)):
             if value:
                 try:
@@ -104,8 +119,14 @@ def main() -> int:
                         )
                 except Exception as exc:
                     errors.append(f"{track_id}: invalid {label} UTC time: {exc}")
-        if not start_value or not end_value:
-            warnings.append(f"{track_id}: incomplete occurrence time")
+        if start_value and end_value:
+            try:
+                if parse_utc(end_value) < parse_utc(start_value):
+                    errors.append(f"{track_id}: occurrence end precedes start")
+            except Exception:
+                pass
+        elif not (start_value or end_value):
+            warnings.append(f"{track_id}: no occurrence-time anchor; full event-day sampling applies")
 
         lat_fields = ("start_lat", "start_lon", "end_lat", "end_lon")
         values = [row.get(key, "").strip() for key in lat_fields]
@@ -125,6 +146,7 @@ def main() -> int:
         "manifest_event_days": len(manifest_rows),
         "track_records": len(all_tracks),
         "unique_track_ids": len(ids),
+        "time_basis_counts": time_basis_counts,
         "errors": errors,
         "warnings": warnings,
         "scope": "structural integrity only; does not verify event truth or meteorological validity",
