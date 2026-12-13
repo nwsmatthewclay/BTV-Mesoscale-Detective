@@ -1,0 +1,17 @@
+case_id,event_date_local,start_date_utc,end_date_utc,description
+BTV-TOR-20040601,2004-06-01,2004-06-01,2004-06-01,Burke/Constable F0; BTV LSR at 22:00 UTC; NOAA-derived path 0.1 mi x 10 yd
+BTV-TOR-20040609,2004-06-09,2004-06-09,2004-06-09,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20080718,2008-07-18,2008-07-18,2008-07-18,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20090509,2009-05-09,2009-05-09,2009-05-09,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20090716,2009-07-16,2009-07-16,2009-07-16,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20100605,2010-06-05,2010-06-05,2010-06-05,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20100803,2010-08-03,2010-08-03,2010-08-04,Caledonia County EF0; 21:35 EDT Aug 3 (01:35 UTC Aug 4); 0.14 mi x 50 yd; original survey pending
+BTV-TOR-20120529,2012-05-29,2012-05-29,2012-05-29,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20210326,2021-03-26,2021-03-26,2021-03-26,Historical tornado event day; NWS survey time available for refinement
+BTV-TOR-20220718,2022-07-18,2022-07-18,2022-07-18,Historical tornado event day; multiple tracks; exact track windows pending refinement
+BTV-TOR-20230713,2023-07-13,2023-07-13,2023-07-13,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20250610,2025-06-10,2025-06-10,2025-06-10,Historical tornado event day; exact track timing pending verification
+BTV-TOR-20260416,2026-04-16,2026-04-16,2026-04-17,Williamstown EF1; local evening event crosses UTC date boundary
+BTV-TOR-20260618,2026-06-18,2026-06-18,2026-06-18,Two EF1 tornado tracks; event-day weighted as one synoptic case
+BTV-TOR-20040708,2004-07-08,2004-07-08,2004-07-08,Mooers NY Clinton County F0 confirmed by NWS BTV 2025 review; original survey timing and coordinates pending
+BTV-TOR-20240811,2024-08-11,2024-08-11,2024-08-11,Pikes Corner NY EF-U tornado confirmed by official NWS BTV PNS; 18:18-18:19 UTC
