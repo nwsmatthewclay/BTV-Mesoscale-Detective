@@ -5,7 +5,7 @@ Status: working research register; not a final climatological analysis.
 
 ## Scope and counting rules
 
-The modern tornado cohort previously contained 17 candidate event days through 2025. Add April 16 and June 18, 2026 as two additional event days, for a working cohort of 19 days. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
+The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 15 event days after removing three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019) and quarantining July 8, 2004 pending report-type verification. Two remaining historical cases (June 1, 2004 and August 3, 2010) are provisional pending primary-source confirmation. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
 
 A case enters the verified-track subset only when supported by an NWS damage survey or official NWS public information statement. IEM LSR rows remain candidate reports until cross-checked; LSR report/valid time may be delayed from actual occurrence time.
 
@@ -112,3 +112,12 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 - A secondary county tornado-history index identifies an EF0 tornado in Caledonia County with a local touchdown time of 9:35 PM EDT August 3.
 - That converts to 01:35 UTC August 4. The ERA5 manifest has been extended through August 4 UTC to avoid dropping the event hour.
 - Exact town, coordinates, and original official NWS/Storm Data survey remain to be verified. Keep provisional until that source check is complete.
+
+
+## Cohort status after this audit pass
+
+- Raw catalog candidates: 17 historical event days through 2025, plus 2 in 2026.
+- Removed from BTV-only acquisition: July 21, 2003 (southern VT / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
+- Quarantined: July 8, 2004, because the apparent Vermont “tornado” entries located so far are hail reports and no official tornado survey has been found.
+- Current ERA5 manifest: 15 days, including provisional June 1, 2004 and August 3, 2010 candidates. The August 3 case includes August 4 UTC for its late-evening local occurrence.
+- Do not call the cohort final: source verification remains incomplete for June 1, 2004, August 3, 2010, and the remaining later historical cases.
