@@ -24,6 +24,7 @@ OUT = ROOT / "data" / "metadata"
 PLAN = OUT / "tornado_era5_sampling_plan.csv"
 NORMALIZED = OUT / "tornado_tracks_normalized.csv"
 SUMMARY = OUT / "tornado_sampling_plan_summary.json"
+EVENT_DAY_PLAN = OUT / "tornado_era5_event_day_sampling_plan.csv"
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
@@ -63,6 +64,41 @@ def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
         writer.writerows(rows)
 
 
+def build_event_day_composite_plan(track_plan: list[dict]) -> list[dict]:
+    """Deduplicate track-hour rows and give every event day equal total weight."""
+    grouped: dict[tuple[str, str], dict] = {}
+    for row in track_plan:
+        key = (row["event_day_id"], row["valid_time_utc"])
+        item = grouped.setdefault(key, {
+            "case_id": row["case_id"], "event_day_id": row["event_day_id"],
+            "event_date_local": row["event_date_local"], "valid_time_utc": row["valid_time_utc"],
+            "track_ids": set(), "time_bases": set(), "temporal_methods": set(),
+        })
+        item["track_ids"].add(row["track_id"])
+        item["time_bases"].add(row["time_basis"])
+        item["temporal_methods"].add(row["temporal_method"])
+
+    samples_per_day: dict[str, int] = {}
+    for event_day_id, _ in grouped:
+        samples_per_day[event_day_id] = samples_per_day.get(event_day_id, 0) + 1
+
+    result = []
+    for (event_day_id, _), item in sorted(grouped.items()):
+        track_ids = sorted(item["track_ids"])
+        sample_count = samples_per_day[event_day_id]
+        result.append({
+            "case_id": item["case_id"], "event_day_id": event_day_id,
+            "event_date_local": item["event_date_local"], "valid_time_utc": item["valid_time_utc"],
+            "contributing_track_ids": ";".join(track_ids),
+            "contributing_track_count": len(track_ids),
+            "time_bases": ";".join(sorted(item["time_bases"])),
+            "temporal_methods": ";".join(sorted(item["temporal_methods"])),
+            "event_day_sample_count": sample_count,
+            "composite_weight": round(1.0 / sample_count, 10),
+        })
+    return result
+
+
 def main() -> int:
     manifest_rows = read_rows(MANIFEST)
     manifest = {}
@@ -89,6 +125,18 @@ def main() -> int:
             end = parse_time(first(source, "occurrence_end_utc", "end_time_utc"))
             if start and end and end < start:
                 raise ValueError(f"{track_id}: occurrence end precedes start")
+            time_basis = first(source, "time_basis") or "event_day_only"
+            allowed_time_bases = {
+                "verified_occurrence_window", "approximate_occurrence_window",
+                "approximate_occurrence_time", "radar_context_only",
+                "report_time_only", "event_day_only",
+            }
+            if time_basis not in allowed_time_bases:
+                raise ValueError(f"{track_id}: unknown time_basis {time_basis!r}")
+            if time_basis in {"verified_occurrence_window", "approximate_occurrence_window"} and not (start and end):
+                raise ValueError(f"{track_id}: {time_basis} requires start and end times")
+            if time_basis == "approximate_occurrence_time" and not (start or end):
+                raise ValueError(f"{track_id}: approximate_occurrence_time requires a time")
             lat0 = first(source, "start_lat")
             lon0 = first(source, "start_lon")
             lat1 = first(source, "end_lat")
@@ -108,12 +156,7 @@ def main() -> int:
                         raise ValueError(f"{track_id}: {label} out of range")
             else:
                 coord_status = "no_track_coordinates"
-            if start and end:
-                timing_status = "reported_occurrence_window"
-            elif start or end:
-                timing_status = "incomplete_occurrence_window"
-            else:
-                timing_status = "event_day_only"
+            timing_status = time_basis
             confidence = first(source, "time_location_confidence", "confidence") or "unspecified"
             tracks.append({
                 "track_id": track_id,
@@ -131,6 +174,7 @@ def main() -> int:
                 "end_lat": lat1 if coords_complete else "",
                 "end_lon": lon1 if coords_complete else "",
                 "timing_status": timing_status,
+                "time_basis": time_basis,
                 "coordinate_status": coord_status,
                 "source_confidence": confidence,
                 "source_url": first(source, "source", "source_url"),
@@ -143,16 +187,18 @@ def main() -> int:
         manifest_row = manifest[event_day]
         utc_start = date.fromisoformat(manifest_row["start_date_utc"])
         utc_end = date.fromisoformat(manifest_row["end_date_utc"])
-        if track["timing_status"] == "reported_occurrence_window":
-            midpoint = parse_time(track["occurrence_start_utc"]) + (
-                parse_time(track["occurrence_end_utc"]) -
-                parse_time(track["occurrence_start_utc"])
-            ) / 2
-            nearest = midpoint.replace(minute=0, second=0, microsecond=0)
-            if midpoint.minute >= 30:
+        if track["time_basis"] in {
+            "verified_occurrence_window", "approximate_occurrence_window",
+            "approximate_occurrence_time",
+        }:
+            start_time = parse_time(track["occurrence_start_utc"])
+            end_time = parse_time(track["occurrence_end_utc"])
+            anchor = start_time + (end_time - start_time) / 2 if start_time and end_time else (start_time or end_time)
+            nearest = anchor.replace(minute=0, second=0, microsecond=0)
+            if anchor.minute >= 30:
                 nearest += timedelta(hours=1)
             hours = [nearest + timedelta(hours=h) for h in range(-3, 2)]
-            temporal_method = "nearest_hour_to_reported_window_midpoint_minus3_plus1"
+            temporal_method = f"{track['time_basis']}_nearest_hour_minus3_plus1"
         else:
             hours = []
             current = datetime.combine(utc_start, datetime.min.time(), tzinfo=timezone.utc)
@@ -160,7 +206,7 @@ def main() -> int:
             while current <= final:
                 hours.extend(current + timedelta(hours=h) for h in range(24))
                 current += timedelta(days=1)
-            temporal_method = "full_manifest_utc_day_event_day_only"
+            temporal_method = f"full_manifest_utc_day_{track['time_basis']}"
         for valid in hours:
             if not utc_start <= valid.date() <= utc_end:
                 continue
@@ -172,6 +218,7 @@ def main() -> int:
                 "valid_time_utc": valid.isoformat().replace("+00:00", "Z"),
                 "temporal_method": temporal_method,
                 "timing_status": track["timing_status"],
+                "time_basis": track["time_basis"],
                 "coordinate_status": track["coordinate_status"],
                 "start_lat": track["start_lat"],
                 "start_lon": track["start_lon"],
@@ -183,17 +230,31 @@ def main() -> int:
 
     # Avoid repeated timestamps where multiple tracks on one event day overlap;
     # track-level rows are retained, and downstream event-day weighting is explicit.
+    event_day_plan = build_event_day_composite_plan(plan)
     normalized_fields = list(tracks[0].keys()) if tracks else []
     plan_fields = list(plan[0].keys()) if plan else []
+    event_day_fields = list(event_day_plan[0].keys()) if event_day_plan else []
     write_csv(NORMALIZED, tracks, normalized_fields)
     write_csv(PLAN, plan, plan_fields)
+    write_csv(EVENT_DAY_PLAN, event_day_plan, event_day_fields)
+
+    basis_counts = {}
+    for track in tracks:
+        basis_counts[track["time_basis"]] = basis_counts.get(track["time_basis"], 0) + 1
+    event_day_weight_sums = {}
+    for row in event_day_plan:
+        event_day_weight_sums[row["event_day_id"]] = event_day_weight_sums.get(row["event_day_id"], 0.0) + row["composite_weight"]
 
     summary = {
         "manifest_event_days": len(manifest_rows),
         "normalized_tracks": len(tracks),
         "sampling_plan_rows": len(plan),
-        "tracks_with_reported_time_window": sum(t["timing_status"] == "reported_occurrence_window" for t in tracks),
-        "event_day_only_tracks": sum(t["timing_status"] != "reported_occurrence_window" for t in tracks),
+        "event_day_composite_rows": len(event_day_plan),
+        "event_days_in_composite_plan": len(event_day_weight_sums),
+        "tracks_by_time_basis": basis_counts,
+        "tracks_using_time_anchored_sampling": sum(t["time_basis"] in {"verified_occurrence_window", "approximate_occurrence_window", "approximate_occurrence_time"} for t in tracks),
+        "tracks_using_full_event_day_sampling": sum(t["time_basis"] in {"radar_context_only", "report_time_only", "event_day_only"} for t in tracks),
+        "event_day_composite_weight_sums": {k: round(v, 8) for k, v in sorted(event_day_weight_sums.items())},
         "tracks_with_complete_endpoints": sum(t["coordinate_status"] == "published_endpoints" for t in tracks),
         "tracks_without_complete_endpoints": sum(t["coordinate_status"] != "published_endpoints" for t in tracks),
         "unique_event_days_in_track_register": len({t["event_date_local"] for t in tracks}),
