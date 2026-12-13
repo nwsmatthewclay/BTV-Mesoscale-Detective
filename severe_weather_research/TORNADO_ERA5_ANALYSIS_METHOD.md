@@ -130,3 +130,24 @@ cohort audit, builds the normalized tables, and uploads them as an artifact.
 A queued workflow is not considered a successful validation; inspect its
 conclusion and artifact before advancing to GRIB-derived calculations.
 
+
+
+## 10. Spatial sample-point manifest
+
+The automated spatial metadata stage is implemented in
+`acquisition/build_tornado_spatial_samples.py`. It consumes only the
+normalized track register and creates a separate point manifest for the later
+ERA5 grid extraction.
+
+- Tracks with distinct published start/end coordinates receive start,
+  arithmetic midpoint, and end sample points.
+- Tracks whose published start/end coordinates are identical after rounding
+  receive one `reported_point`; they are not interpreted as a resolved
+  zero-length track line. This specifically protects the West Glover 2012
+  rounded coordinate record from false geometric precision.
+- Tracks with absent or partial endpoint coordinates receive no guessed
+  spatial points. Their temporal samples can still be retained for
+  event-day/regional analysis.
+- Each point is intended for both nearest-gridpoint extraction and a 3x3
+  neighborhood sensitivity calculation. The manifest does not claim those
+  ERA5 values have already been extracted.
