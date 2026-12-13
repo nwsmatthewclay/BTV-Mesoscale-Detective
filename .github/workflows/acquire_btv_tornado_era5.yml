@@ -2,6 +2,17 @@ name: Acquire BTV Tornado ERA5 Cohort
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - "severe_weather_research/acquisition/tornado_era5_manifest.csv"
+      - "severe_weather_research/acquisition/download_tornado_era5.py"
+      - ".github/workflows/acquire_btv_tornado_era5.yml"
+
+concurrency:
+  group: btv-tornado-era5-acquisition
+  cancel-in-progress: false
 
 permissions:
   contents: read
