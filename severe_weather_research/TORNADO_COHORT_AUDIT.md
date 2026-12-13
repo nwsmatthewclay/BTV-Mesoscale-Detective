@@ -8,6 +8,18 @@ The source event-day catalog is a starting index, not a fully verified BTV-CWA t
 
 ## Confirmed exclusions from the BTV-only cohort
 
+### July 21, 2003 — Pownal to Bennington and western Windham County, Vermont
+
+The historical event account describes a long-track tornado beginning in Pownal, continuing northeast through Bennington, and extending into western Windham County. NWS Burlington's service area excludes Bennington and Windham Counties; the documented track is therefore outside the BTV CWA and belongs in a Vermont-wide / regional comparison set, not the BTV-only cohort.
+
+Secondary geographic documentation: https://anrweb.vt.gov/PubDocs/DEC/FoF/Production/PDFs/LocalHazardMitigationPlan_Bennington_Uploaded_2021_07_16_at_2_46_38PM.pdf
+
+BTV service-area reference: https://www.weather.gov/media/btv/Skywarn/AdvancedSkywarnRadarSatellite.pdf
+
+**Decision:** Exclude from the BTV-only ERA5 manifest. Preserve the event in the regional severe-weather history. Reconcile the original tornado report/track crosswalk before using it in any regional comparison.
+
+## Confirmed exclusions from the BTV-only cohort
+
 ### July 26, 2011 — Kirkland, Oneida County, New York
 
 NWS Binghamton documents **two separate EF0 tornado tracks** near Kirkland:
@@ -54,9 +66,9 @@ The storm-report table contains a Richville tornado report at 4:45 PM EDT, 44.42
 ## Cohort accounting implications
 
 - Original historical event-day list: 17 dates through 2025.
-- Two dates above (July 26, 2011 and August 21, 2019) are confirmed out-of-CWA and should be removed from the BTV-only cohort.
+- Three dates are excluded from the BTV-only cohort: July 21, 2003 (southern Vermont / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
 - The two 2026 Vermont event days remain included: April 16 (Williamstown) and June 18 (two tracks, one synoptic event day).
-- This yields a **provisional 17 BTV-eligible event days** after these two exclusions and the two 2026 additions, before additional review of the remaining historical dates.
+- The current working ERA5 manifest therefore contains **16 BTV-CWA event days**. It remains provisional pending source-level checks of the included historical cases.
 - Track count is not equal to event-day count. Track multiplicity must be preserved separately.
 
 ## Remaining audit priorities
