@@ -1,0 +1,76 @@
+name: Render First Five BTV ERA5 500-hPa Map Gallery
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/btv004-first-era5-map
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  render-gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download recovered ERA5 case archive
+        uses: actions/download-artifact@v4
+        with:
+          name: btv-era5-first-five
+          run-id: 45783596790
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: era5_artifact
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install map dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy xarray cfgrib eccodes matplotlib cartopy metpy
+
+      - name: Render five event maps at a common 18 UTC snapshot
+        run: |
+          set -euo pipefail
+          mkdir -p map_gallery
+          declare -A dates
+          dates[BTV001]=2011-05-26
+          dates[BTV002]=2008-06-10
+          dates[BTV003]=2010-07-21
+          dates[BTV004]=2012-05-29
+          dates[BTV005]=2011-07-06
+          for case in BTV001 BTV002 BTV003 BTV004 BTV005; do
+            date=${dates[$case]}
+            input="era5_artifact/raw/$case/$date/pressure_levels_full.grib"
+            test -s "$input"
+            python phase1_map_prototype/render_era5_500mb_panel.py "$input" \
+              --valid-time "${date}T18:00" \
+              --output "map_gallery/${case}_${date}_18Z_500mb.png"
+          done
+
+      - name: Write gallery metadata
+        run: |
+          cat > map_gallery/README.txt <<'EOF'
+          BTV FIRST-FIVE ERA5 500-hPa MAP GALLERY
+          All panels use the same 18 UTC daily snapshot for comparability.
+          These are synoptic snapshots, not yet aligned to individual report times.
+          Cases: BTV001 (2011-05-26), BTV002 (2008-06-10), BTV003 (2010-07-21),
+          BTV004 (2012-05-29), BTV005 (2011-07-06).
+          Data: recovered ERA5 pressure-level GRIB. The original pilot grid is BTV-focused.
+          Do not interpret these five selected cases as a statistically representative composite.
+          EOF
+
+      - name: Upload map gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: BTV-first-five-500mb-map-gallery
+          path: map_gallery/
+          if-no-files-found: error
+          retention-days: 30
