@@ -135,7 +135,9 @@ def main():
                              "u_wind_ms": uw, "v_wind_ms": vw,
                              "height_source": "ERA5_pressure_level_geopotential"})
             prof = pd.DataFrame(rows)
-            prof = prof[(prof.pressure_hpa > 0) & (prof.height_m_agl >= 0)].copy()
+            # Keep thermodynamic pressure levels even when geopotential height
+            # is absent; only the kinematic wind subset requires a height.
+            prof = prof[(prof.pressure_hpa > 0) & (prof.height_m_agl.isna() | (prof.height_m_agl >= 0))].copy()
             prof = prof.sort_values("pressure_hpa", ascending=False).drop_duplicates("pressure_hpa")
             wind = prof.dropna(subset=["height_m_agl", "u_wind_ms", "v_wind_ms"]).sort_values("height_m_agl")
             z = wind.height_m_agl.to_numpy(float)
