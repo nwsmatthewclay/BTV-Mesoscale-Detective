@@ -9,7 +9,7 @@ The first reproducible ERA5 diagnostic pass now completes successfully for the c
 
 - 16 independent event days in the working BTV cohort.
 - 20 track records across those event days.
-- 6 track records currently represented in the spatial sample archive.
+- 10 track records currently represented in the spatial sample archive across 9 event days.
 - 5 event days represented in the diagnostic output.
 - 28 primary track-hour diagnostic rows and 224 separate 3x3-neighborhood sensitivity rows.
 - Zero calculation errors; all core thermodynamic and kinematic fields had 100% valid coverage in the primary rows.
@@ -52,7 +52,7 @@ These contrasts support retaining multiple environment regimes in the analysis. 
 
 ## Data and cohort limitations
 
-1. **Spatial coverage is incomplete.** The spatial sample manifest contains 16 points: five start/midpoint/end sets from tracks with distinct published endpoint pairs, plus one reported point where the published coordinates coincide after rounding. Fourteen of the 20 track records currently lack complete endpoint pairs; many have no spatial sample point.
+1. **Spatial coverage is incomplete.** The expanded spatial sample manifest contains 24 points across 10 tracks and 9 event days: seven distinct endpoint triplets, one coincident-rounded endpoint pair represented by a single point, and two explicitly sourced report-location-only points. Ten of the 20 track records still have no spatial sample points.
 2. **Only five of 16 event days are represented** in the current ERA5 diagnostic output. The other 11 must not be treated as zero or silently included in a composite.
 3. **Timing quality varies.** The cohort includes verified occurrence windows, approximate occurrence windows/times, radar-context-only times, report-time-only records, and event-day-only records. Radar/report timestamps are not equivalent to tornado touchdown times.
 4. **Cohort verification is not complete.** The structural audit passes with 20 unique track IDs and no integrity errors, but it explicitly warns that this is not event-truth validation. The IEM LSR crosswalk found 15 candidates (13 explicit tornado-type rows) across the 17-date candidate archive; all event-day matches remain review items because IEM is incomplete and report time can differ from occurrence time.
