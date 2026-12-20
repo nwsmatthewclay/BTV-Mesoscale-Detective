@@ -132,10 +132,10 @@ jobs:
             --output-dir igra_era5_match
       - name: Compare observed and reanalysis vertical profiles
         run: |
-          python severe_weather_research/acquisition/compare_igra_era5_vertical_profiles.py \\
-            --manifest severe_weather_research/acquisition/igra_era5_station_match_manifest.csv \\
-            --igra-levels igra_all/igra_levels.csv \\
-            --era5-profiles igra_era5_match/era5_station_profiles.csv \\
+          python severe_weather_research/acquisition/compare_igra_era5_vertical_profiles.py \
+            --manifest severe_weather_research/acquisition/igra_era5_station_match_manifest.csv \
+            --igra-levels igra_all/igra_levels.csv \
+            --era5-profiles igra_era5_match/era5_station_profiles.csv \
             --output-dir igra_era5_match
       - name: Upload matched station profiles and comparison
         uses: actions/upload-artifact@v4
