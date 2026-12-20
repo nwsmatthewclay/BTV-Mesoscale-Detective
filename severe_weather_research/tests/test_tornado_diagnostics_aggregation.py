@@ -83,7 +83,16 @@ class TestMetPyProfileDiagnostics(unittest.TestCase):
         self.assertEqual(result["kinematic_status"], "pass")
         for field in ("shear01_kt", "shear03_kt", "shear06_kt",
                       "srh01_total", "srh03_total"):
-            self.assertTrue(np.isfinite(result[field]), field)
+            self.assertTrue(np.isfinite(result[field]), field)    
+    def test_thermodynamics_survive_insufficient_kinematic_depth(self):
+        profile = self.synthetic_profile()
+        shallow = profile[profile["height_m_agl"] <= 4000.0].copy()
+        result = calc_one(shallow)
+        self.assertEqual(result["kinematic_status"], "review")
+        self.assertTrue(np.isfinite(result["sbcape_jkg"]))
+        self.assertTrue(np.isfinite(result["pwat_mm"]))
+        self.assertTrue(np.isnan(result["shear06_kt"]))
+
 
 
 if __name__ == "__main__":
