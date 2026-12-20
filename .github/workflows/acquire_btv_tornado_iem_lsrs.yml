@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - feature/btv-tornado-lsr-acquisition
+    paths:
+      - ".github/workflows/acquire_btv_tornado_iem_lsrs.yml"
+      - "severe_weather_research/acquisition/download_iem_tornado_lsrs.py"
+      - "severe_weather_research/acquisition/qa_tornado_lsr_candidates.py"
   workflow_dispatch:
     inputs:
       wfo:

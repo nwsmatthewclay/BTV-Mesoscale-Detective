@@ -3,15 +3,25 @@ name: Build BTV Tornado ERA5 Sampling Plan
 on:
   pull_request:
     paths:
-      - "severe_weather_research/acquisition/**"
-      - "severe_weather_research/tests/**"
+      - "severe_weather_research/acquisition/tornado_tracks_historical_verified.csv"
+      - "severe_weather_research/acquisition/tornado_tracks_2026.csv"
+      - "severe_weather_research/acquisition/tornado_era5_manifest.csv"
+      - "severe_weather_research/acquisition/prepare_tornado_era5_samples.py"
+      - "severe_weather_research/acquisition/build_tornado_spatial_samples.py"
+      - "severe_weather_research/tests/test_tornado_sampling_plan.py"
+      - "severe_weather_research/tests/test_tornado_spatial_samples.py"
       - ".github/workflows/build_btv_tornado_sampling_plan.yml"
   push:
     branches:
       - feature/btv-tornado-lsr-acquisition
     paths:
-      - "severe_weather_research/acquisition/**"
-      - "severe_weather_research/tests/**"
+      - "severe_weather_research/acquisition/tornado_tracks_historical_verified.csv"
+      - "severe_weather_research/acquisition/tornado_tracks_2026.csv"
+      - "severe_weather_research/acquisition/tornado_era5_manifest.csv"
+      - "severe_weather_research/acquisition/prepare_tornado_era5_samples.py"
+      - "severe_weather_research/acquisition/build_tornado_spatial_samples.py"
+      - "severe_weather_research/tests/test_tornado_sampling_plan.py"
+      - "severe_weather_research/tests/test_tornado_spatial_samples.py"
       - ".github/workflows/build_btv_tornado_sampling_plan.yml"
   workflow_dispatch:
 
