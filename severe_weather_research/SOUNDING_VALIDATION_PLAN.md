@@ -138,7 +138,7 @@ The historical sample now contains **32 parsed soundings** across Maniwaki, Alba
 
 Additional handling decisions:
 
-- IGRA level-type minor code 1 identifies the surface. When the surface pressure level lacks reported geopotential height, the parser assigns that record 0 m AGL for profile anchoring, while leaving MSL geopotential height missing and recording `height_source=surface_level_assigned_zero_agl`.
+- IGRA level-type minor code 1 identifies the surface. The parser anchors every such pressure level at 0 m AGL, even when its reported MSL geopotential differs slightly from the station inventory elevation. The original MSL geopotential is retained unchanged, and the AGL assignment is recorded as `height_source=surface_level_assigned_zero_agl`.
 - No radiosonde wind is extrapolated downward to the ground. Bulk shear and SRH layers are referenced to the lowest observed wind level and extend to fixed 1, 3, or 6 km AGL tops. The base height is stored explicitly, so comparisons can use the same base in ERA5.
 - The wind profile gate requires a lowest wind observation no higher than 250 m AGL, at least eight observations in the lowest 6 km, a top at or above 6 km, and no adjacent gap larger than 1,500 m.
 - Bunkers motion and SRH are calculated from the observed height/wind profile; positive and negative SRH contributions are retained separately. Pressure-level thermodynamics use temperature and dewpoint depression, with RH-derived dewpoint only as a fallback.
