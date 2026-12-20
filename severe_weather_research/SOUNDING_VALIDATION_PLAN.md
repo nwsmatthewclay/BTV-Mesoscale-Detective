@@ -164,3 +164,10 @@ All distances are approximate station-to-event distances, not gridpoint-to-track
 
 
 The latest surface-anchored QA rerun retained the same 32/32 thermodynamic and 31/32 kinematic outcomes. DCAPE was finite for all 32 profiles. One non-event-day Albany profile (2022-07-19 12Z) returned negative raw SB/ML/MU CAPE; the exported CAPE values are floored at 0 J/kg while the raw negative values and floor flags remain in the output. This preserves the calculation audit trail without reporting physically negative CAPE.
+
+
+## Current validation status — December 20, 2026
+
+The independent IGRA–ERA5 station comparison is complete for the first six event-day matches, with two historical-location sensitivities, one timing sensitivity, and one alternate-station row. The fixed-width parser, station-history audit, scalar diagnostics, and pressure-/height-level profile comparisons are automated and tested. See [IGRA–ERA5 Validation Results](IGRA_ERA5_VALIDATION_RESULTS.md) for methods, statistics, station-coordinate caveats, reproducible artifacts, and next gates.
+
+The comparison is a calculation-validation and broad-environment consistency check only. Candidate stations remain roughly 93–151 miles from the associated tornadoes, and the small event-selected sample is not suitable for operational thresholds or tornado-versus-control inference.
