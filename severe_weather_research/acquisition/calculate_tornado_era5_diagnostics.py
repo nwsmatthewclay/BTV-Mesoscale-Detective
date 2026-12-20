@@ -152,9 +152,11 @@ def calc_one(g):
     except Exception as e:
         out.update({"pwat_mm":np.nan,"pwat_error":str(e)[:180]})
     try:
-        dcape, dcape_min_temp = mpcalc.downdraft_cape(pp, tt, dd)
+        # MetPy 1.7 returns DCAPE, descending parcel pressure, and
+        # descending parcel temperature trace (not a two-item tuple).
+        dcape, down_pressure, down_parcel_trace = mpcalc.downdraft_cape(pp, tt, dd)
         out.update({"dcape_jkg":float(dcape.to("J/kg").magnitude),
-                    "dcape_min_temp_c":float(dcape_min_temp.to("degC").magnitude)})
+                    "dcape_min_temp_c":float(np.nanmin(down_parcel_trace.to("degC").magnitude))})
     except Exception as e:
         out.update({"dcape_jkg":np.nan,"dcape_min_temp_c":np.nan,
                     "dcape_error":str(e)[:180]})
