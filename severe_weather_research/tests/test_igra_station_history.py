@@ -59,6 +59,23 @@ class TestIGRAStationHistory(unittest.TestCase):
         self.assertEqual(rows[0]["location_consistency"], "major_discrepancy_gt_20km")
         self.assertFalse(rows[0]["accepted_for_era5_matching"])
 
+    def test_station_move_event_wins_same_day_tie(self):
+        records = [
+            parse_metadata_record(record(year=1997, lat=42.75, lon=-73.8,
+                                         event="CHANGE SONDE MODEL")),
+            parse_metadata_record(record(year=1997, lat=42.7, lon=-73.8333,
+                                         event="STATION MOVED")),
+        ]
+        manifest = [{
+            "event_day_id":"DAY-ALB", "station_id":"USM00074389",
+            "station_name":"Test station", "event_start_utc":"2008-07-18T19:00:00Z",
+            "igra_nominal_time_utc":"2008-07-19T00:00:00Z",
+            "station_latitude":"42.75", "station_longitude":"-73.8",
+        }]
+        audit = build_match_audit(manifest, records)
+        self.assertEqual(audit[0]["history_event_type"], "STATION MOVED")
+        self.assertAlmostEqual(audit[0]["history_latitude"], 42.7)
+
     def test_distance_zero_for_identical_coordinates(self):
         self.assertAlmostEqual(distance_km(42.75, -73.8, 42.75, -73.8), 0.0)
 
