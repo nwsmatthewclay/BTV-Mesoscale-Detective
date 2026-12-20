@@ -75,7 +75,7 @@ These contrasts support retaining multiple environment regimes in the analysis. 
 3. **Timing quality varies.** The cohort contains verified/approximate occurrence windows, radar-context-only times, report-time-only records, and event-day-only records. Radar/report timestamps are not equivalent to tornado touchdown times.
 4. **Cohort verification is not complete.** Structural integrity passes, but source-level event truth and some track georeferencing remain open. The IEM LSR archive is incomplete and is used as a screening aid, not as definitive event truth.
 5. **ERA5 is a 0.25° reanalysis.** It describes the synoptic/mesoscale environment and cannot resolve tornado-scale circulations or damage-path intensity.
-6. **The control cohort is not yet validated.** Twenty-six non-tornadic severe-weather candidates have been assembled from the 30-case severe manifest. The first IEM LSR screen found two matched funnel-cloud reports and zero matched explicit tornado-type LSR rows, but none is yet labeled a confirmed non-tornadic control.
+6. **The control cohort is not yet validated.** Twenty-six non-tornadic severe-weather candidates have been assembled from the 30-case severe manifest. The first IEM LSR screen found two matched funnel-cloud reports and zero matched explicit tornado-type LSR rows, but none is yet labeled a confirmed non-tornadic control. The corrected 30-case group comparison is in progress; the prior run is retained only as a processing artifact, not as comparative evidence.
 
 ## Processing corrections and QA
 
