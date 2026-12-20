@@ -73,9 +73,9 @@ class TestMetPyProfileDiagnostics(unittest.TestCase):
 
     def test_water_and_downdraft_diagnostics_are_finite(self):
         result = calc_one(self.synthetic_profile())
-        self.assertTrue(np.isfinite(result["pwat_mm"]))
+        self.assertTrue(np.isfinite(result["pwat_mm"]), result.get("pwat_error"))
         self.assertGreater(result["pwat_mm"], 0.0)
-        self.assertTrue(np.isfinite(result["dcape_jkg"]))
+        self.assertTrue(np.isfinite(result["dcape_jkg"]), result.get("dcape_error"))
         self.assertGreaterEqual(result["dcape_jkg"], 0.0)
         self.assertTrue(np.isfinite(result["dcape_min_temp_c"]))
 
