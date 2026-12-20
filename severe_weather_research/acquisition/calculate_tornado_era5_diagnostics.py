@@ -18,6 +18,24 @@ from metpy.units import units
 import metpy.calc as mpcalc
 
 GAP_LIMIT_M = 1500.0
+DIAGNOSTIC_COLUMNS = [
+    "sbcape_jkg", "sbcin_jkg", "surface_lcl_hpa", "surface_lcl_temp_c",
+    "surface_lcl_height_m_agl", "mlcape_jkg", "mlcin_jkg", "ml_lcl_hpa",
+    "mucape_jkg", "mucin_jkg", "mu_parcel_pressure_hpa",
+    "lr03_c_km", "lr700_500_c_km", "bunkers_rm_u_ms", "bunkers_rm_v_ms",
+    "bunkers_lm_u_ms", "bunkers_lm_v_ms", "shear01_ms", "shear01_kt",
+    "shear03_ms", "shear03_kt", "shear06_ms", "shear06_kt",
+    "srh01_positive", "srh01_negative", "srh01_total",
+    "srh03_positive", "srh03_negative", "srh03_total",
+    "usable_pressure_levels", "max_height_m_agl", "max_vertical_gap_m",
+]
+
+def json_default(value):
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, (np.ndarray,)):
+        return value.tolist()
+    return str(value)
 META = ["case_id","event_day_id","track_id","event_date_local","location",
         "sample_role","valid_time_utc","time_basis","timing_status",
         "coordinate_status","source_confidence","source_url",
@@ -39,7 +57,8 @@ def lapse_rate(z, t, low, high):
 
 def clean_profile(g):
     g=g.copy()
-    g=g[(~g["below_ground_level"].astype(bool)) &
+    below = g["below_ground_level"].map(lambda v: str(v).strip().lower() in {"true", "1", "yes", "t"})
+    g=g[(~below) &
         g["height_m_agl"].notna() & g["temperature_k"].notna() &
         g["relative_humidity_pct"].notna() &
         g["u_wind_ms"].notna() & g["v_wind_ms"].notna()]
@@ -200,7 +219,9 @@ def main():
         # One contribution per event day: average all available track/time
         # samples within event day first; do not weight tracks or hours equally
         # as independent tornadoes.
-        numeric=r.select_dtypes(include=[np.number]).columns.tolist()
+        # Average only meteorological diagnostics; never average coordinates, offsets,
+        # IDs, or other numeric metadata into pseudo-locations.
+        numeric=[col for col in DIAGNOSTIC_COLUMNS if col in r.columns]
         event=r.groupby(["event_day_id","event_date_local"],as_index=False)[numeric].mean()
         event.to_csv(out/"tornado_event_day_diagnostics.csv",index=False)
         stats=[]
@@ -224,8 +245,8 @@ def main():
                       "Bunkers right mover is used for SRH; 0-6 km wind profile is interpolated every 250 m.",
                       "DCAPE and precipitable water are not calculated in this first pass.",
                       "ERA5 is a 0.25-degree reanalysis and cannot resolve tornado-scale circulations."]}
-    (out/"tornado_diagnostics_summary.json").write_text(json.dumps(summary,indent=2)+"\n")
-    (out/"tornado_diagnostic_errors.json").write_text(json.dumps(errors,indent=2)+"\n")
-    print(json.dumps(summary,indent=2))
+    (out/"tornado_diagnostics_summary.json").write_text(json.dumps(summary,indent=2,default=json_default)+"\n")
+    (out/"tornado_diagnostic_errors.json").write_text(json.dumps(errors,indent=2,default=json_default)+"\n")
+    print(json.dumps(summary,indent=2,default=json_default))
     return 0 if summary["status"]=="pass" else 1
 if __name__=="__main__": raise SystemExit(main())
