@@ -39,7 +39,7 @@ class TestVerticalProfileComparison(unittest.TestCase):
         frame = pd.DataFrame({"role":["primary"]*3, "diff":[-2.0, 0.0, 4.0]})
         summary = summarize_differences(frame, ["role"], {"temperature":"diff"})
         self.assertEqual(summary.iloc[0].n_level_pairs, 3)
-        self.assertAlmostEqual(summary.iloc[0].bias_era5_minus_igra, 2.0)
+        self.assertAlmostEqual(summary.iloc[0].bias_era5_minus_igra, 2.0/3.0)
         self.assertAlmostEqual(summary.iloc[0].mae, 2.0)
         self.assertAlmostEqual(summary.iloc[0].rmse, np.sqrt(20.0/3.0))
 
