@@ -92,3 +92,15 @@ The 2004 and 2008 event locations are approximate place-based coordinates becaus
 
 Inventory source: https://www.ncei.noaa.gov/pub/data/igra/igra2-station-list.txt  
 IGRA v2.2 documentation and access: https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive
+
+
+### Follow-on station screen for newly confirmed / added cohort events
+
+After the four-case pilot, two expanded-cohort events should be checked next:
+
+| Event | Approximate track location | Closest screened IGRA candidate | Approx. distance | First launch to inspect |
+|---|---:|---|---:|---|
+| 2011-07-26 Lemington, VT → Colebrook, NH | 44.8950, -71.5124 | Gray, ME (USM00074389) | 93 mi | 00Z 2011-07-27, about 2 h 46 min after the 21:14Z event |
+| 2026-05-29 St. Lawrence County, NY | 44.4953, -75.7179 | Maniwaki, Quebec (CAM00071722) | 115 mi | 00Z 2026-05-30, about 1 h 52 min after the 22:08Z event |
+
+These remain distant sounding matches and must carry the same representativeness caveats as the pilot. Add them to the observed-profile comparison only if the exact launch exists and has sufficient vertical coverage; otherwise retain them as station/time availability findings.
