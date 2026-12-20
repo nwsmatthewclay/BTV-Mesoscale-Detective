@@ -9,6 +9,8 @@ on:
       - severe_weather_research/acquisition/parse_igra_soundings.py
       - severe_weather_research/acquisition/igra_station_elevations.json
       - severe_weather_research/tests/test_igra_parser.py
+      - severe_weather_research/acquisition/calculate_igra_profile_diagnostics.py
+      - severe_weather_research/tests/test_igra_profile_diagnostics.py
 
 permissions:
   contents: read
@@ -25,8 +27,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run IGRA parser regression tests
-        run: python -m unittest severe_weather_research.tests.test_igra_parser -v
+      - name: Install profile-diagnostic dependencies
+        run: python -m pip install --upgrade pip && python -m pip install numpy pandas metpy==1.7.1
+      - name: Run IGRA parser and profile regression tests
+        run: |
+          python -m unittest severe_weather_research.tests.test_igra_parser -v
+          python -m unittest severe_weather_research.tests.test_igra_profile_diagnostics -v
       - name: Download period-of-record archives and extract pilot launch windows
         run: |
           python - <<'PY'
@@ -132,6 +138,11 @@ jobs:
             --input igra_historical/*-selected-soundings.txt \
             --output-dir igra_historical_qa \
             --station-elevations severe_weather_research/acquisition/igra_station_elevations.json
+      - name: Calculate observed profile diagnostics
+        run: |
+          python severe_weather_research/acquisition/calculate_igra_profile_diagnostics.py \
+            --levels igra_historical_qa/igra_levels.csv \
+            --output igra_historical_qa/igra_profile_diagnostics.csv
       - name: Upload selected historical source soundings
         uses: actions/upload-artifact@v4
         with:
