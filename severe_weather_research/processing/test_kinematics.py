@@ -37,8 +37,10 @@ class KinematicDiagnosticsTests(unittest.TestCase):
         for name in (
             "bunkers_right_u_ms", "bunkers_right_v_ms",
             "bunkers_left_u_ms", "bunkers_left_v_ms",
-            "srh_1km_right_m2s2", "srh_1km_left_m2s2",
-            "srh_3km_right_m2s2", "srh_3km_left_m2s2",
+            "srh_1km_right_positive_m2s2", "srh_1km_right_negative_m2s2", "srh_1km_right_m2s2",
+            "srh_1km_left_positive_m2s2", "srh_1km_left_negative_m2s2", "srh_1km_left_m2s2",
+            "srh_3km_right_positive_m2s2", "srh_3km_right_negative_m2s2", "srh_3km_right_m2s2",
+            "srh_3km_left_positive_m2s2", "srh_3km_left_negative_m2s2", "srh_3km_left_m2s2",
         ):
             self.assertTrue(np.isfinite(result[name]), name)
         self.assertNotEqual(result["bunkers_right_u_ms"], result["bunkers_left_u_ms"])
