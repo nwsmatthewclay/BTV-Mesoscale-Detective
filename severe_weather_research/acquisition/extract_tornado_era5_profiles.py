@@ -23,7 +23,7 @@ PRESSURE_VARS = {"z": "geopotential", "t": "temperature", "u": "u_wind",
 SINGLE_CANDIDATES = {
     "t2m": ("t2m",), "d2m": ("d2m",), "u10": ("u10",),
     "v10": ("v10",), "msl": ("msl",), "sp": ("sp",),
-    "tp": ("tp",), "surface_geopotential": ("z",),
+    "surface_geopotential": ("z",),
 }
 PROFILE_FIELDS = [
     "case_id", "event_day_id", "track_id", "event_date_local", "location",
@@ -191,7 +191,7 @@ def main() -> int:
                             u10 = scalar(svar["u10"], yy, xx, slat, slon)
                             v10 = scalar(svar["v10"], yy, xx, slat, slon)
                             msl = scalar(svar["msl"], yy, xx, slat, slon)
-                            tp = scalar(svar["tp"], yy, xx, slat, slon)
+                            # ERA5 total precipitation is an accumulated-step field,\n                            # not part of the instantaneous surface-field dataset.\n                            # Keep it blank here rather than failing or misreading it.
                             for k, pressure in enumerate(pressures):
                                 def pv(short):
                                     da = pvar[short].isel({pressure_coord: k})
@@ -225,7 +225,7 @@ def main() -> int:
                                     "d2m_k": fmt(d2m), "d2m_c": fmt(d2m - 273.15 if d2m is not None else None),
                                     "u10_ms": fmt(u10), "v10_ms": fmt(v10), "mslp_pa": fmt(msl),
                                     "mslp_hpa": fmt(msl / 100 if msl is not None else None),
-                                    "total_precip_m": fmt(tp), "pressure_source_file": str(pfile),
+                                    "total_precip_m": "", "pressure_source_file": str(pfile),
                                     "single_source_file": str(sfile),
                                 }
                                 profile_rows.append(row)
