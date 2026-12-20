@@ -94,7 +94,8 @@ def calc_one(g):
     out.update({"sbcape_jkg":float(cape.to('J/kg').magnitude),
                 "sbcin_jkg":float(cin.to('J/kg').magnitude),
                 "surface_lcl_hpa":float(lclp.to('hPa').magnitude),
-                "surface_lcl_temp_c":float(lclt.to('degC').magnitude)})
+                "surface_lcl_temp_c":float(lclt.to('degC').magnitude),
+                "surface_lcl_height_m_agl":interp_at(pp.magnitude,zz.magnitude,float(lclp.to('hPa').magnitude))})
     try:
         mlp,mlt,mld=mpcalc.mixed_layer(pp,tt,dd,depth=100*units.hPa)
         mlprof=mpcalc.parcel_profile(pp,mlt,mld)
@@ -118,7 +119,10 @@ def calc_one(g):
                     "mu_parcel_pressure_hpa":np.nan,"mu_error":str(e)[:180]})
 
     # Interpolate environmental temperatures to 0 and 3 km AGL.
-    out["lr03_c_km"]=lapse_rate(zz.magnitude,tt.to('degC').magnitude,0,3000)
+    # Include the ERA5 2-m surface temperature at 0 m AGL for the low-level lapse rate.
+    lapse_z=np.concatenate(([0.0],zz.to('m').magnitude))
+    lapse_t=np.concatenate(([ts-273.15],tt.to('degC').magnitude))
+    out["lr03_c_km"]=lapse_rate(lapse_z,lapse_t,0,3000)
     # Pressure-layer lapse rate uses actual geopotential heights at 700/500 hPa.
     t700=interp_at(pp.magnitude,tt.to('degC').magnitude,700)
     t500=interp_at(pp.magnitude,tt.to('degC').magnitude,500)
@@ -149,9 +153,14 @@ def calc_one(g):
         out[f"shear{label}_kt"]=float((np.hypot(bs[0].magnitude,bs[1].magnitude)*units('m/s')).to('kt').magnitude)
     pos,neg,total=mpcalc.storm_relative_helicity(hq,uq,vq,depth=1000*units.meter,
         storm_u=rm[0],storm_v=rm[1])
+    pos3,neg3,total3=mpcalc.storm_relative_helicity(hq,uq,vq,depth=3000*units.meter,
+        storm_u=rm[0],storm_v=rm[1])
     out.update({"srh01_positive":float(pos.to('m^2/s^2').magnitude),
                 "srh01_negative":float(neg.to('m^2/s^2').magnitude),
-                "srh01_total":float(total.to('m^2/s^2').magnitude)})
+                "srh01_total":float(total.to('m^2/s^2').magnitude),
+                "srh03_positive":float(pos3.to('m^2/s^2').magnitude),
+                "srh03_negative":float(neg3.to('m^2/s^2').magnitude),
+                "srh03_total":float(total3.to('m^2/s^2').magnitude)})
     out["usable_pressure_levels"]=int(len(g))
     out["max_height_m_agl"]=float(np.nanmax(z))
     out["max_vertical_gap_m"]=float(np.max(np.diff(np.sort(z))))
