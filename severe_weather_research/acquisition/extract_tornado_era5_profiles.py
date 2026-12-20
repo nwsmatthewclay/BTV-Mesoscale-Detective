@@ -137,7 +137,7 @@ def main() -> int:
         for plan_row in track_hours:
             valid = plan_row["valid_time_utc"]
             dt = datetime.fromisoformat(valid.replace("Z", "+00:00")).astimezone(timezone.utc)
-            key = (plan_row["case_id"], dt.strftime("%Y%m%d"))
+            key = (plan_row["case_id"], dt.strftime("%Y-%m-%d"))
             if key not in file_index:
                 errors.append(f"{track_id} {valid}: no GRIB pair for {key}")
                 continue
