@@ -9,6 +9,8 @@ on:
       - severe_weather_research/acquisition/extract_igra_era5_station_profiles.py
       - severe_weather_research/acquisition/calculate_igra_profile_diagnostics.py
       - severe_weather_research/acquisition/igra_era5_station_match_manifest.csv
+      - severe_weather_research/acquisition/compare_igra_era5_vertical_profiles.py
+      - severe_weather_research/tests/test_igra_vertical_profile_comparison.py
 
 permissions:
   actions: read
@@ -92,6 +94,7 @@ jobs:
         run: |
           python -m unittest severe_weather_research.tests.test_igra_parser -v
           python -m unittest severe_weather_research.tests.test_igra_profile_diagnostics -v
+          python -m unittest severe_weather_research.tests.test_igra_vertical_profile_comparison -v
       - name: Recalculate historical and recent IGRA diagnostics
         run: |
           python severe_weather_research/acquisition/calculate_igra_profile_diagnostics.py \
@@ -126,6 +129,13 @@ jobs:
             --manifest severe_weather_research/acquisition/igra_era5_station_match_manifest.csv \
             --igra-levels igra_all/igra_levels.csv \
             --igra-diagnostics igra_all/igra_profile_diagnostics.csv \
+            --output-dir igra_era5_match
+      - name: Compare observed and reanalysis vertical profiles
+        run: |
+          python severe_weather_research/acquisition/compare_igra_era5_vertical_profiles.py \\
+            --manifest severe_weather_research/acquisition/igra_era5_station_match_manifest.csv \\
+            --igra-levels igra_all/igra_levels.csv \\
+            --era5-profiles igra_era5_match/era5_station_profiles.csv \\
             --output-dir igra_era5_match
       - name: Upload matched station profiles and comparison
         uses: actions/upload-artifact@v4
