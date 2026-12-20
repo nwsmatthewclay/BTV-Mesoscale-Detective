@@ -12,21 +12,22 @@ The first reproducible ERA5 diagnostic pass now completes successfully for the c
 - 6 track records currently represented in the spatial sample archive.
 - 5 event days represented in the diagnostic output.
 - 28 primary track-hour diagnostic rows and 224 separate 3x3-neighborhood sensitivity rows.
-- Zero calculation errors in the latest successful run.
+- Zero calculation errors; all core thermodynamic and kinematic fields had 100% valid coverage in the primary rows.
+- Diagnostic aggregation averages hourly samples within each track, then gives each track equal weight within its event day; the cross-event distribution gives each event day one row.
 
 The five analyzed event days are May 29, 2012; July 18, 2022; August 11, 2024; June 10, 2025; and June 18, 2026. This is a coordinate-available subset, not a random or complete sample of the 16-event cohort.
 
 ## Event-day mean diagnostics
 
-Values below are event-day means across the available track-hour samples. They are not instantaneous values at tornado touchdown.
+Values below are event-day means: hourly samples are averaged within each track first, then track means are averaged equally within each event day. They are not instantaneous values at tornado touchdown.
 
-| Event day | SBCAPE (J/kg) | MLCAPE (J/kg) | MUCAPE (J/kg) | 0–1 km shear (kt) | 0–3 km shear (kt) | 0–6 km shear (kt) | 0–1 km SRH | 0–3 km SRH |
+| Event day | Tracks sampled | SBCAPE (J/kg) | MLCAPE (J/kg) | MUCAPE (J/kg) | 0–1 km shear (kt) | 0–3 km shear (kt) | 0–6 km shear (kt) | 0–1 km SRH | 0–3 km SRH |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2012-05-29 | 1,196 | 1,244 | 1,496 | 14.9 | 36.1 | 47.9 | 117 | 177 |
-| 2022-07-18 | 660 | 237 | 680 | 33.0 | 31.3 | 37.2 | 299 | 407 |
-| 2024-08-11 | 899 | 229 | 899 | 16.6 | 18.7 | 42.4 | 87 | 91 |
-| 2025-06-10 | 742 | 387 | 763 | 17.3 | 24.3 | 47.3 | 81 | 105 |
-| 2026-06-18 | 215 | 246 | 368 | 38.3 | 51.1 | 65.3 | 392 | 482 |
+| 2012-05-29 | 1 | 1,196 | 1,244 | 1,496 | 14.9 | 36.1 | 47.9 | 117 | 177 |
+| 2022-07-18 | 2 | 660 | 237 | 680 | 33.0 | 31.3 | 37.2 | 299 | 407 |
+| 2024-08-11 | 1 | 899 | 229 | 899 | 16.6 | 18.7 | 42.4 | 87 | 91 |
+| 2025-06-10 | 1 | 742 | 387 | 763 | 17.3 | 24.3 | 47.3 | 81 | 105 |
+| 2026-06-18 | 1 | 215 | 246 | 368 | 38.3 | 51.1 | 65.3 | 392 | 482 |
 
 SRH values are in m²/s². Storm motion for the SRH calculation is the ERA5-derived Bunkers right mover.
 
