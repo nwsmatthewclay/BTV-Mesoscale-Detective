@@ -70,6 +70,16 @@ def parse_metadata_record(line: str) -> dict:
     }
 
 
+def distance_km(lat1, lon1, lat2, lon2):
+    from math import asin, cos, radians, sin, sqrt
+    radius = 6371.0
+    p1, p2 = radians(float(lat1)), radians(float(lat2))
+    dp = radians(float(lat2) - float(lat1))
+    dl = radians(float(lon2) - float(lon1))
+    a = sin(dp/2)**2 + cos(p1)*cos(p2)*sin(dl/2)**2
+    return 2.0 * radius * asin(sqrt(a))
+
+
 def read_station_history(path: Path, stations=STATIONS) -> list[dict]:
     records = []
     with path.open(encoding="ascii", errors="replace") as stream:
@@ -114,7 +124,62 @@ def build_match_audit(manifest_rows: list[dict], records: list[dict]) -> list[di
             "history_comment": selected["comment"] if selected else "",
             "history_record_selection": "latest_dated_metadata_record_on_or_before_event" if selected else "no_dated_record_on_or_before_event",
         }
+        if selected and selected["latitude"] is not None and selected["longitude"] is not None:
+            row["history_location_distance_from_current_km"] = distance_km(
+                selected["latitude"], selected["longitude"],
+                match["station_latitude"], match["station_longitude"])
+            row["history_location_discrepancy"] = (
+                "major_gt_20km" if row["history_location_distance_from_current_km"] > 20
+                else "review_5_to_20km" if row["history_location_distance_from_current_km"] > 5
+                else "within_5km")
+        else:
+            row["history_location_distance_from_current_km"] = None
+            row["history_location_discrepancy"] = "no_dated_location_record"
+        row["history_location_automatically_accepted"] = False
         out.append(row)
+    return out
+
+
+def build_location_consistency(manifest_rows: list[dict], records: list[dict]) -> list[dict]:
+    """Compare every distinct historical metadata coordinate with current inventory coordinates."""
+    stations = {}
+    for match in manifest_rows:
+        stations.setdefault(match["station_id"], match)
+    out = []
+    for station, match in stations.items():
+        grouped = {}
+        for record in records:
+            if record["station_id"] != station:
+                continue
+            lat, lon = record["latitude"], record["longitude"]
+            if lat is None or lon is None:
+                continue
+            key = (round(float(lat), 4), round(float(lon), 4), record["elevation_m"])
+            grouped.setdefault(key, []).append(record)
+        for (lat, lon, elev), group in grouped.items():
+            dist = distance_km(lat, lon, match["station_latitude"], match["station_longitude"])
+            out.append({
+                "station_id": station,
+                "station_name": match["station_name"],
+                "current_inventory_latitude": match["station_latitude"],
+                "current_inventory_longitude": match["station_longitude"],
+                "history_latitude": lat,
+                "history_longitude": lon,
+                "history_elevation_m": elev,
+                "distance_from_current_inventory_km": round(dist, 3),
+                "history_record_count": len(group),
+                "first_metadata_year": min(r["year"] for r in group if r["year"] is not None),
+                "last_metadata_year": max(r["year"] for r in group if r["year"] is not None),
+                "event_types": "; ".join(sorted({r["event_type"] for r in group if r["event_type"]})),
+                "latitude_flags": "; ".join(sorted({r["latitude_flag"] for r in group if r["latitude_flag"]})),
+                "longitude_flags": "; ".join(sorted({r["longitude_flag"] for r in group if r["longitude_flag"]})),
+                "elevation_flags": "; ".join(sorted({r["elevation_flag"] for r in group if r["elevation_flag"]})),
+                "location_consistency": (
+                    "major_discrepancy_gt_20km" if dist > 20
+                    else "review_discrepancy_5_to_20km" if dist > 5
+                    else "within_5km_of_current_inventory"),
+                "accepted_for_era5_matching": False,
+            })
     return out
 
 
@@ -128,9 +193,11 @@ def main():
     with args.manifest.open(newline="", encoding="utf-8") as stream:
         manifest = list(csv.DictReader(stream))
     audit = build_match_audit(manifest, records)
+    consistency = build_location_consistency(manifest, records)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     event_path = args.output_dir / "igra_station_history_events.csv"
     audit_path = args.output_dir / "igra_station_history_match_audit.csv"
+    consistency_path = args.output_dir / "igra_station_location_consistency.csv"
     if records:
         with event_path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(records[0]))
@@ -153,7 +220,8 @@ def main():
     )
     (args.output_dir / "README.txt").write_text(readme, encoding="utf-8")
     print(f"Retained {len(records)} station-history records; audited {len(audit)} manifest rows")
-    print(f"Wrote {event_path} and {audit_path}")
+    print(f"Built {len(consistency)} historical coordinate consistency rows")
+    print(f"Wrote {event_path}, {audit_path}, and {consistency_path}")
 
 
 if __name__ == "__main__":
