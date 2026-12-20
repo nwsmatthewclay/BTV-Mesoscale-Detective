@@ -9,9 +9,6 @@ on:
       - severe_weather_research/acquisition/extract_tornado_era5_profiles.py
       - severe_weather_research/acquisition/prepare_tornado_era5_samples.py
       - severe_weather_research/acquisition/build_tornado_spatial_samples.py
-      - severe_weather_research/acquisition/tornado_tracks_historical_verified.csv
-      - severe_weather_research/acquisition/tornado_tracks_2026.csv
-      - severe_weather_research/acquisition/tornado_era5_manifest.csv
 permissions:
   actions: read
   contents: read

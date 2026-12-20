@@ -28,7 +28,7 @@ def main() -> None:
     parser.add_argument("--wfo", default="BTV")
     parser.add_argument("--pause", type=float, default=0.5)
     parser.add_argument("--retries", type=int, default=4)
-    parser.add_argument("--expected-count", type=int, default=17,
+    parser.add_argument("--expected-count", type=int, default=19,
                         help="Expected number of unique event days in the case CSV")
     args = parser.parse_args()
 
