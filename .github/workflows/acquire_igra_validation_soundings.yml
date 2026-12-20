@@ -1,4 +1,4 @@
-name: Acquire IGRA 2026 Validation Soundings
+name: Acquire and Parse IGRA Validation Soundings
 
 on:
   push:
@@ -6,18 +6,27 @@ on:
       - feature/btv-tornado-lsr-acquisition
     paths:
       - .github/workflows/acquire_igra_validation_soundings.yml
+      - severe_weather_research/acquisition/parse_igra_soundings.py
+      - severe_weather_research/acquisition/igra_station_elevations.json
+      - severe_weather_research/tests/test_igra_parser.py
 
 permissions:
   contents: read
 
 jobs:
-  acquire:
+  acquire-and-parse:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: feature/btv-tornado-lsr-acquisition
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run IGRA parser regression tests
+        run: python -m unittest severe_weather_research.tests.test_igra_parser -v
       - name: Download recent IGRA station archives
         run: |
           python - <<'PY'
@@ -59,10 +68,24 @@ jobs:
               print(f"Downloaded {station}: {len(raw):,} text bytes")
           (out / "README.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
+      - name: Parse and quality-check pilot event dates
+        run: |
+          python severe_weather_research/acquisition/parse_igra_soundings.py \
+            --input igra_recent/*-data-beg2026.txt \
+            --output-dir igra_qa \
+            --station-elevations severe_weather_research/acquisition/igra_station_elevations.json \
+            --dates 2026-05-29 2026-05-30
       - name: Upload IGRA source files
         uses: actions/upload-artifact@v4
         with:
           name: btv-igra-recent-validation-source
           path: igra_recent/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Upload parsed sounding QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-igra-parsed-validation-qa
+          path: igra_qa/
           retention-days: 30
           if-no-files-found: error
