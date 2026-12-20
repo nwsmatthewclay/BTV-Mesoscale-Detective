@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      ACQUISITION_RUN_ID: ${{ github.event.inputs.acquisition_run_id || '50656398512' }}
+      ACQUISITION_RUN_ID: ${{ github.event.inputs.acquisition_run_id || '50654284151' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: btv-era5-first-five
-          run-id: ${{ github.event.inputs.acquisition_run_id || '50656398512' }}
+          run-id: ${{ github.event.inputs.acquisition_run_id || '50654284151' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: era5_artifact
 
