@@ -9,9 +9,10 @@ The NOAA/NCEI Event Footprint Catalog (EFC) annual tornado GeoJSON files were ac
 
 - Annual files available: 17.
 - WFO BTV-associated features: 17.
-- Source mix: 9 SED features and 8 DAT features.
-- DAT features with `qc=Y`: 8.
+- Source mix: 8 SED features and 9 DAT features.
+- DAT features with `qc=Y`: 9.
 - The crosswalk has 17 features but not 17 distinct tornadoes: some DAT and SED records describe the same track, and some DAT timestamps differ from the matching SED/NWS event time.
+- Latest cohort crosswalk: 11 feature rows match a current BTV track by local event date; two additional DAT features are unmatched by date because their timestamps fall on the following UTC/local date despite geometry matching the July 2023 and June 2025 SED/PNS tracks. These are treated as source-date discrepancies, not new tornadoes.
 - EFC feature geometry is commonly a polygon. Some features also carry separate `*_line` attributes. Preserve the distinction; do not call a polygon centroid a track midpoint.
 
 The automated date-only crosswalk is a first pass. Manual matching by date, location, EF rating, path geometry, and source metadata is required before modifying the verified register.
