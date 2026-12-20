@@ -214,16 +214,16 @@ def main():
             writer.writeheader()
             writer.writerows(consistency)
     readme = (
-        "IGRA station-history audit\\n"
-        "Source: NOAA/NCEI igra2-metadata.txt, fixed-width history records.\\n"
-        "The match table selects the latest dated metadata record on or before each event date.\\n"
-        "The location-consistency table compares all historical coordinate groups with the\\n"
-        "current station inventory. These are audit flags only; no historical coordinate\\n"
-        "is automatically accepted for ERA5 matching. NOAA cautions that metadata dates\\n"
-        "and sounding availability are not fully reconciled, and station-history\\n"
-        "completeness/precision varies. Review event type, date uncertainty, coordinate\\n"
-        "flags, before/after information, and source comments before changing any ERA5\\n"
-        "station coordinate or elevation.\\n"
+        "IGRA station-history audit\n"
+        "Source: NOAA/NCEI igra2-metadata.txt, fixed-width history records.\n"
+        "The match table selects the latest dated metadata record on or before each event date.\n"
+        "The location-consistency table compares all historical coordinate groups with the\n"
+        "current station inventory. These are audit flags only; no historical coordinate\n"
+        "is automatically accepted for ERA5 matching. NOAA cautions that metadata dates\n"
+        "and sounding availability are not fully reconciled, and station-history\n"
+        "completeness/precision varies. Review event type, date uncertainty, coordinate\n"
+        "flags, before/after information, and source comments before changing any ERA5\n"
+        "station coordinate or elevation.\n"
     )
     (args.output_dir / "README.txt").write_text(readme, encoding="utf-8")
     print(f"Retained {len(records)} station-history records; audited {len(audit)} manifest rows")
