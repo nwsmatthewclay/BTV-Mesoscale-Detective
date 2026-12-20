@@ -147,7 +147,7 @@ def calc_one(g):
 
     # Column-integrated water vapor and downdraft buoyancy diagnostics.
     try:
-        pwat = mpcalc.precipitable_water(dd, pp)
+        pwat = mpcalc.precipitable_water(pp, dd)
         out["pwat_mm"] = float(pwat.to("mm").magnitude)
     except Exception as e:
         out.update({"pwat_mm":np.nan,"pwat_error":str(e)[:180]})
