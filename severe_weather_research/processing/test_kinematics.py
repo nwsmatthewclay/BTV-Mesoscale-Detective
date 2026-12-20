@@ -44,6 +44,14 @@ class KinematicDiagnosticsTests(unittest.TestCase):
         ):
             self.assertTrue(np.isfinite(result[name]), name)
         self.assertNotEqual(result["bunkers_right_u_ms"], result["bunkers_left_u_ms"])
+        for mover in ("right", "left"):
+            for depth in (1, 3):
+                positive = result[f"srh_{depth}km_{mover}_positive_m2s2"]
+                negative = result[f"srh_{depth}km_{mover}_negative_m2s2"]
+                total = result[f"srh_{depth}km_{mover}_m2s2"]
+                self.assertGreaterEqual(positive, 0.0)
+                self.assertLessEqual(negative, 0.0)
+                self.assertAlmostEqual(total, positive + negative, places=8)
 
     def test_below_ground_pressure_levels_are_excluded(self):
         profile = {key: np.asarray(value).copy() for key, value in self.profile.items()}
