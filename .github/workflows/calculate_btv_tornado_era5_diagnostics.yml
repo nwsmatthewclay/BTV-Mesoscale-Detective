@@ -8,24 +8,47 @@ on:
     paths:
       - .github/workflows/calculate_btv_tornado_era5_diagnostics.yml
       - severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py
+  workflow_run:
+    workflows: ["Extract BTV Tornado ERA5 Profiles"]
+    types: [completed]
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+  workflow_dispatch:
+    inputs:
+      profile_run_id:
+        description: "Run ID containing the btv-tornado-era5-profiles artifact"
+        required: true
+        type: string
 permissions:
   actions: read
   contents: read
 
 jobs:
   diagnostics:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           ref: feature/btv-tornado-lsr-acquisition
+      - name: Select profile artifact run
+        id: source
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_id=${{ inputs.profile_run_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_id=50635909000" >> "$GITHUB_OUTPUT"
+          fi
       - name: Download validated ERA5 profiles
         uses: actions/download-artifact@v4
         with:
           name: btv-tornado-era5-profiles
           path: profile_artifact
-          run-id: 50635909000
+          run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v5
         with:
