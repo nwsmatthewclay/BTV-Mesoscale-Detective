@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build conservative spatial sample points from published tornado endpoints.
+"""Build spatial samples from published endpoints or explicitly sourced report points.
 
-No county centroids, report locations, or inferred endpoints are substituted.
-Tracks with coincident rounded endpoints are represented by one point, not a
-zero-length track line. The output is a sampling specification, not GRIB data.
+Reported points remain distinct from track endpoints and are never described as
+track midpoints. No county centroids or inferred coordinates are substituted.
+The output is a sampling specification, not GRIB data.
 """
 from __future__ import annotations
 
@@ -27,21 +27,27 @@ FIELDS = [
 def build_points(tracks: list[dict[str, str]]) -> list[dict[str, str]]:
     points: list[dict[str, str]] = []
     for track in tracks:
-        if track.get("coordinate_status") != "published_endpoints":
-            continue
-        lat0, lon0 = float(track["start_lat"]), float(track["start_lon"])
-        lat1, lon1 = float(track["end_lat"]), float(track["end_lon"])
-        coincident = abs(lat1 - lat0) < 1e-6 and abs(lon1 - lon0) < 1e-6
-        if coincident:
-            locations = [("reported_point", lat0, lon0)]
-            geometry_status = "coincident_rounded_endpoints_single_point"
+        coordinate_status = track.get("coordinate_status")
+        if coordinate_status == "reported_point":
+            lat, lon = float(track["reported_lat"]), float(track["reported_lon"])
+            locations = [("reported_point", lat, lon)]
+            geometry_status = "published_report_location_only"
+        elif coordinate_status == "published_endpoints":
+            lat0, lon0 = float(track["start_lat"]), float(track["start_lon"])
+            lat1, lon1 = float(track["end_lat"]), float(track["end_lon"])
+            coincident = abs(lat1 - lat0) < 1e-6 and abs(lon1 - lon0) < 1e-6
+            if coincident:
+                locations = [("reported_point", lat0, lon0)]
+                geometry_status = "coincident_rounded_endpoints_single_point"
+            else:
+                locations = [
+                    ("start", lat0, lon0),
+                    ("midpoint", (lat0 + lat1) / 2.0, (lon0 + lon1) / 2.0),
+                    ("end", lat1, lon1),
+                ]
+                geometry_status = "published_endpoint_pair"
         else:
-            locations = [
-                ("start", lat0, lon0),
-                ("midpoint", (lat0 + lat1) / 2.0, (lon0 + lon1) / 2.0),
-                ("end", lat1, lon1),
-            ]
-            geometry_status = "published_endpoint_pair"
+            continue
         for role, lat, lon in locations:
             points.append({
                 "track_id": track["track_id"],
@@ -73,6 +79,9 @@ def main() -> int:
         "tracks_with_complete_endpoint_pairs": sum(
             row.get("coordinate_status") == "published_endpoints" for row in tracks
         ),
+        "tracks_with_reported_point_only": sum(
+            row.get("coordinate_status") == "reported_point" for row in tracks
+        ),
         "tracks_with_no_spatial_sample_points": len(tracks) - len({
             row["track_id"] for row in points
         }),
@@ -80,9 +89,10 @@ def main() -> int:
         "point_roles": {},
         "geometry_status_counts": {},
         "note": (
-            "Points are based only on published coordinates. Coincident rounded "
-            "endpoints are retained as one reported point and are not interpreted "
-            "as a resolved track line. ERA5 grid sampling has not yet occurred."
+            "Points are based only on published NWS coordinates or explicitly "
+            "sourced report locations. Report locations are not track midpoints. "
+            "Coincident rounded endpoints are retained as one point, not a track "
+            "line. ERA5 grid sampling has not yet occurred."
         ),
     }
     for row in points:

@@ -141,11 +141,15 @@ def main() -> int:
             lon0 = first(source, "start_lon")
             lat1 = first(source, "end_lat")
             lon1 = first(source, "end_lon")
-            # Keep coordinates only when both endpoint pairs are complete.
+            reported_lat = first(source, "reported_lat", "reported_latitude")
+            reported_lon = first(source, "reported_lon", "reported_longitude")
+            if bool(reported_lat) != bool(reported_lon):
+                raise ValueError(f"{track_id}: reported point requires both latitude and longitude")
+            if reported_lat and not (-90 <= float(reported_lat) <= 90 and -180 <= float(reported_lon) <= 180):
+                raise ValueError(f"{track_id}: reported point coordinates out of range")
+            # Track endpoints and single report locations are distinct geometries.
             coords_complete = all((lat0, lon0, lat1, lon1))
-            if any((lat0, lon0, lat1, lon1)) and not coords_complete:
-                coord_status = "partial_coordinates_not_sampled"
-            elif coords_complete:
+            if coords_complete:
                 coord_status = "published_endpoints"
                 for value, low, high, label in (
                     (lat0, -90, 90, "start_lat"), (lat1, -90, 90, "end_lat"),
@@ -154,6 +158,10 @@ def main() -> int:
                     number = float(value)
                     if not low <= number <= high:
                         raise ValueError(f"{track_id}: {label} out of range")
+            elif reported_lat and reported_lon:
+                coord_status = "reported_point"
+            elif any((lat0, lon0, lat1, lon1)):
+                coord_status = "partial_coordinates_not_sampled"
             else:
                 coord_status = "no_track_coordinates"
             timing_status = time_basis
@@ -173,6 +181,8 @@ def main() -> int:
                 "start_lon": lon0 if coords_complete else "",
                 "end_lat": lat1 if coords_complete else "",
                 "end_lon": lon1 if coords_complete else "",
+                "reported_lat": reported_lat if reported_lat and reported_lon else "",
+                "reported_lon": reported_lon if reported_lat and reported_lon else "",
                 "timing_status": timing_status,
                 "time_basis": time_basis,
                 "coordinate_status": coord_status,
@@ -224,6 +234,8 @@ def main() -> int:
                 "start_lon": track["start_lon"],
                 "end_lat": track["end_lat"],
                 "end_lon": track["end_lon"],
+                "reported_lat": track["reported_lat"],
+                "reported_lon": track["reported_lon"],
                 "source_confidence": track["source_confidence"],
                 "source_url": track["source_url"],
             })
@@ -256,7 +268,8 @@ def main() -> int:
         "tracks_using_full_event_day_sampling": sum(t["time_basis"] in {"radar_context_only", "report_time_only", "event_day_only"} for t in tracks),
         "event_day_composite_weight_sums": {k: round(v, 8) for k, v in sorted(event_day_weight_sums.items())},
         "tracks_with_complete_endpoints": sum(t["coordinate_status"] == "published_endpoints" for t in tracks),
-        "tracks_without_complete_endpoints": sum(t["coordinate_status"] != "published_endpoints" for t in tracks),
+        "tracks_with_reported_point_only": sum(t["coordinate_status"] == "reported_point" for t in tracks),
+        "tracks_without_spatial_coordinates": sum(t["coordinate_status"] in {"no_track_coordinates", "partial_coordinates_not_sampled"} for t in tracks),
         "unique_event_days_in_track_register": len({t["event_date_local"] for t in tracks}),
         "warning": "Sampling plan only; no GRIB sampling or meteorological diagnostics have been calculated.",
     }

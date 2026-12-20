@@ -27,8 +27,20 @@ class TestSpatialSamplePoints(unittest.TestCase):
         self.assertEqual(points[0]["sample_role"], "reported_point")
         self.assertEqual(points[0]["geometry_status"], "coincident_rounded_endpoints_single_point")
 
+    def test_explicit_report_location_is_not_mislabeled_as_track_midpoint(self):
+        row = track("C", "", "", "", "")
+        row["coordinate_status"] = "reported_point"
+        row["reported_lat"] = "44.11"
+        row["reported_lon"] = "-72.43"
+        points = build_points([row])
+        self.assertEqual(len(points), 1)
+        self.assertEqual(points[0]["sample_role"], "reported_point")
+        self.assertEqual(points[0]["geometry_status"], "published_report_location_only")
+        self.assertEqual(points[0]["latitude"], "44.110000")
+        self.assertEqual(points[0]["longitude"], "-72.430000")
+
     def test_incomplete_coordinates_are_not_geocoded(self):
-        row = track("C", 44.0, -73.0, 44.1, -72.9)
+        row = track("D", 44.0, -73.0, 44.1, -72.9)
         row["coordinate_status"] = "partial_coordinates_not_sampled"
         self.assertEqual(build_points([row]), [])
 

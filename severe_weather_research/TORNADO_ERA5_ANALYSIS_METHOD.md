@@ -27,6 +27,7 @@ For each track with coordinates:
 3. Also calculate a 3x3-gridpoint neighborhood mean centered on that midpoint as a representativeness/sensitivity check.
 4. Where both endpoints are known, sample the nearest grid point to each endpoint and retain the track midpoint result.
 5. Do not substitute county centroids or guessed points when coordinates are absent. Such cases remain event-day-only until georeferencing is completed.
+6. A single NWS/LSR report coordinate may be retained as a separately labeled `reported_point` when its source is explicit. It is not a surveyed endpoint or track midpoint; it may support a local environmental sample with lower confidence, but must not be used to reconstruct track geometry.
 
 For event-day composites, first average track samples within each event day; then average event days. This prevents multi-track days from receiving extra weight.
 
@@ -119,6 +120,9 @@ does not read GRIB files or calculate meteorological parameters.
 - A complete set of published start/end coordinates is required for
   track-centered spatial sampling. Partial or absent coordinates are retained
   as metadata but are not silently converted to a guessed point.
+- Explicit single-point NWS/LSR locations may be sampled as `reported_point`
+  records, separately from track-centered samples. They are not promoted to
+  track midpoints or endpoints.
 - The normalized track table preserves source URL, notes, confidence, timing
   status, and coordinate status.
 - Track-hour rows are not independent samples. Any later composite must first
@@ -148,6 +152,9 @@ ERA5 grid extraction.
 - Tracks with absent or partial endpoint coordinates receive no guessed
   spatial points. Their temporal samples can still be retained for
   event-day/regional analysis.
+- A source-backed single report location may be retained as a
+  `reported_point`, clearly distinguished from a surveyed endpoint pair.
+  It is not used to infer track direction or path length.
 - Start and end points are sampled at their nearest ERA5 grid cell.
 - The midpoint receives both its nearest grid cell and a separate 3x3
   neighborhood sensitivity sample. A single reported point (when rounded
