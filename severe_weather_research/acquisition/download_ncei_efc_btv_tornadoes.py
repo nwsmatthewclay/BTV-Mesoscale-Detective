@@ -166,7 +166,7 @@ def main():
             })
             rows.append(row)
             feature_copy = dict(feature)
-            feature_copy["properties"] = row
+            feature_copy["properties"] = {**props, **row}
             features_out.append(feature_copy)
             year_counts[year] += 1
             source_counts[str(props.get("source") or props.get("source_line") or "missing")] += 1
@@ -177,7 +177,9 @@ def main():
     for row in rows:
         day = row["local_event_date_from_timezone"]
         matches = cohort_dates.get(day, [])
-        status = "same_local_date_match" if matches else "not_in_current_cohort"
+        status = ("multiple_tracks_same_date" if len(matches) > 1 else
+                  "same_local_date_match" if len(matches) == 1 else
+                  "not_in_current_cohort")
         crosswalk.append({
             "catalog_year": row["catalog_year"],
             "local_event_date": day,
