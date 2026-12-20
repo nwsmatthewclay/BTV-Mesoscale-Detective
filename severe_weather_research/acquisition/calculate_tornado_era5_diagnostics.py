@@ -201,6 +201,15 @@ def calc_one(g):
     out["max_vertical_gap_0_6km_m"]=float(np.max(np.diff(low_level_z))) if len(low_level_z)>1 else np.nan
     return out
 
+def aggregate_event_day_diagnostics(rows, numeric_columns):
+    """Average hours within tracks, then weight tracks equally within event days."""
+    frame=pd.DataFrame(rows)
+    track=frame.groupby(["event_day_id","event_date_local","track_id"],as_index=False)[numeric_columns].mean()
+    event=track.groupby(["event_day_id","event_date_local"],as_index=False)[numeric_columns].mean()
+    counts=track.groupby(["event_day_id","event_date_local"])["track_id"].nunique().reset_index(name="tracks_in_event_day")
+    return track,event.merge(counts,on=["event_day_id","event_date_local"],how="left")
+
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--profiles",type=Path,required=True)
@@ -231,14 +240,9 @@ def main():
     pd.DataFrame(results).to_csv(out/"tornado_track_hour_diagnostics.csv",index=False)
     pd.DataFrame(sens).to_csv(out/"tornado_neighborhood_sensitivity_diagnostics.csv",index=False)
     if results:
-        r=pd.DataFrame(results)
-        # One contribution per event day: average all available track/time
-        # samples within event day first; do not weight tracks or hours equally
-        # as independent tornadoes.
-        # Average only meteorological diagnostics; never average coordinates, offsets,
-        # IDs, or other numeric metadata into pseudo-locations.
-        numeric=[col for col in DIAGNOSTIC_COLUMNS if col in r.columns]
-        event=r.groupby(["event_day_id","event_date_local"],as_index=False)[numeric].mean()
+        numeric=[col for col in DIAGNOSTIC_COLUMNS if col in pd.DataFrame(results).columns]
+        track,event=aggregate_event_day_diagnostics(results,numeric)
+        track.to_csv(out/"tornado_track_diagnostics.csv",index=False)
         event.to_csv(out/"tornado_event_day_diagnostics.csv",index=False)
         stats=[]
         for col in numeric:

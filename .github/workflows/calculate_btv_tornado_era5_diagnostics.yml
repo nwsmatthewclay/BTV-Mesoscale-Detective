@@ -58,6 +58,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install numpy pandas scipy metpy
+      - name: Run event-day weighting regression tests
+        run: python -m unittest severe_weather_research.tests.test_tornado_diagnostics_aggregation -v
       - name: Calculate track-hour and event-day diagnostics
         run: |
           python severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py \
