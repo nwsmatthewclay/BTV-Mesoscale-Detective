@@ -56,11 +56,37 @@ jobs:
           run-id: ${{ inputs.acquisition_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify expected cohort files exist
+      - name: Verify every manifest UTC day has both GRIB files
         run: |
-          test -d era5_artifact/raw/era5_tornado
-          find era5_artifact/raw/era5_tornado -name pressure_levels.grib -type f | sort
-          find era5_artifact/raw/era5_tornado -name single_levels.grib -type f | sort
+          python - <<'PY'
+          import csv
+          from datetime import date, timedelta
+          from pathlib import Path
+
+          manifest_path = Path("severe_weather_research/acquisition/tornado_era5_manifest.csv")
+          with manifest_path.open(newline="", encoding="utf-8") as stream:
+              cases = list(csv.DictReader(stream))
+
+          root = Path("era5_artifact/raw/era5_tornado")
+          expected = 0
+          missing = []
+          for case in cases:
+              current = date.fromisoformat(case["start_date_utc"])
+              final = date.fromisoformat(case["end_date_utc"])
+              while current <= final:
+                  expected += 1
+                  folder = root / case["case_id"] / current.isoformat()
+                  for filename in ("pressure_levels.grib", "single_levels.grib"):
+                      path = folder / filename
+                      if not path.is_file() or path.stat().st_size == 0:
+                          missing.append(str(path))
+                  current += timedelta(days=1)
+
+          print(f"Manifest event days: {len(cases)}; expected UTC day pairs: {expected}")
+          if missing:
+              raise SystemExit("Missing or empty ERA5 GRIB files:\\n" + "\\n".join(missing))
+          print(f"Verified {expected} complete pressure/single-level GRIB pairs.")
+          PY
 
       - name: Set up Python
         uses: actions/setup-python@v5
