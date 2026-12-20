@@ -172,8 +172,14 @@ def main() -> int:
                     if center_sp is None or center_sphi is None:
                         raise ValueError("Missing surface pressure or surface geopotential at nearest grid point")
 
-                    for dy in (-1, 0, 1):
-                        for dx in (-1, 0, 1):
+                    # Endpoints retain only their nearest grid cell. The
+                    # midpoint (or a single reported point when endpoints are
+                    # coincident) also receives the 3x3 sensitivity sample.
+                    if point["sample_role"] in {"midpoint", "reported_point"}:
+                        offsets = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+                    else:
+                        offsets = [(0, 0)]
+                    for dy, dx in offsets:
                             yy, xx = y0 + dy, x0 + dx
                             if yy < 0 or xx < 0 or yy >= len(lat_values) or xx >= len(lon_values):
                                 continue
@@ -233,7 +239,7 @@ def main() -> int:
                         "sample_role": point["sample_role"], "nearest_grid_lat": float(lat_values[y0]),
                         "nearest_grid_lon": float(lon_values[x0]), "surface_pressure_pa": center_sp,
                         "surface_elevation_m": center_sphi / G, "pressure_levels": len(pressures),
-                        "grid_cells_sampled": 9})
+                        "grid_cells_sampled": len(offsets)})
                     files_opened.update((str(pfile), str(sfile)))
             except Exception as exc:
                 errors.append(f"{track_id} {point['sample_role']} {valid}: {type(exc).__name__}: {exc}")
