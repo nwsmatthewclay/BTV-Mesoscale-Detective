@@ -197,7 +197,9 @@ def main() -> int:
                         u10 = scalar(svar["u10"], yy, xx, slat, slon)
                         v10 = scalar(svar["v10"], yy, xx, slat, slon)
                         msl = scalar(svar["msl"], yy, xx, slat, slon)
-                        # ERA5 total precipitation is an accumulated-step field,\n                            # not part of the instantaneous surface-field dataset.\n                            # Keep it blank here rather than failing or misreading it.
+                        # ERA5 total precipitation is an accumulated-step field,
+                        # not part of the instantaneous surface-field dataset.
+                        # Keep it blank here rather than failing or misreading it.
                         for k, pressure in enumerate(pressures):
                             def pv(short):
                                 da = pvar[short].isel({pressure_coord: k})
