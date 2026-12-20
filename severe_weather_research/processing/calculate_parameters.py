@@ -61,8 +61,14 @@ def diagnostics(group):
     p=g.pressure_hpa.to_numpy(float); t=g.temperature_c.to_numpy(float); td=g.dewpoint_c.to_numpy(float)
     u=g.u_ms.to_numpy(float); v=g.v_ms.to_numpy(float)
     valid=np.isfinite(p)&np.isfinite(t)&np.isfinite(td)&np.isfinite(u)&np.isfinite(v)
+    surface_pressure=safe_float(g["surface_pressure_hpa"].iloc[0]) if "surface_pressure_hpa" in g else np.nan
+    if np.isfinite(surface_pressure):
+        # Pressure levels with p greater than the local surface pressure are below ground.
+        valid &= p <= surface_pressure + 0.5
     p,t,td,u,v=p[valid],t[valid],td[valid],u[valid],v[valid]
-    out={}
+    out={"thermo_surface_pressure_hpa":surface_pressure,
+         "thermo_parcel_base_pressure_hpa":float(p[0]) if len(p) else np.nan,
+         "surface_pressure_filter_applied":bool(np.isfinite(surface_pressure))}
     try:
         from kinematics import calculate_kinematics
         kinematic_fields = [
@@ -104,7 +110,8 @@ def diagnostics(group):
         p_sorted,t_sorted,td_sorted,z,order=hypsometric_heights(p,t,td)
         u_sorted=u[order]; v_sorted=v[order]
         out['profile_top_agl_m']=float(np.nanmax(z))
-        # Kinematic shear is calculated separately using terrain-relative geopotential heights.\n        t3=interp_at_height(z,t_sorted,3000)
+        # Kinematic shear is calculated separately using terrain-relative geopotential heights.
+        t3=interp_at_height(z,t_sorted,3000)
         out['lapse_0_3km_c_per_km']=float((t_sorted[0]-t3)/3) if np.isfinite(t3) else np.nan
         # Pressure-level interpolation must invert p(z), not treat hPa as metres.
         z500=interp_at_pressure(p_sorted,z,500)
@@ -137,7 +144,7 @@ def main():
         for col in [c for c in rec if c.endswith('_error')]:
             errors.append({'key':dict(zip(key,k)),'field':col,'error':rec[col]})
     out=pd.DataFrame(rows); out.to_csv(args.out_dir/'hourly_environmental_parameters.csv',index=False)
-    core=['sbcape_jkg','mlcape_100hpa_jkg','mucape_300hpa_jkg','pwat_mm','lcl_pressure_hpa']
+    core=['sbcape_jkg','mlcape_100hpa_jkg','mucape_300hpa_jkg','pwat_mm','lcl_pressure_hpa','lapse_0_3km_c_per_km','lapse_700_500_c_per_km']
     valid_rates={c:float(out[c].notna().mean()) if c in out else 0.0 for c in core}
     kinematic_core=[
         'shear_0_1km_kt','shear_0_3km_kt','shear_0_6km_kt',
