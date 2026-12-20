@@ -2,6 +2,12 @@ name: Acquire BTV Tornado ERA5 Cohort
 
 on:
   workflow_dispatch:
+    inputs:
+      previous_run_id:
+        description: "Prior complete BTV tornado ERA5 artifact run to reuse"
+        required: false
+        default: "49158824050"
+        type: string
   push:
     branches:
       - feature/btv-tornado-lsr-acquisition
@@ -15,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -24,6 +31,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Restore prior ERA5 cohort (reuse existing dates)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: btv-tornado-era5-cohort
+          path: severe_weather_research/data
+          run-id: ${{ inputs.previous_run_id || '49158824050' }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
