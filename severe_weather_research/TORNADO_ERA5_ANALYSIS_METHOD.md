@@ -177,3 +177,23 @@ pressure and surface geopotential alongside every reconstructed profile.
 
 This is a model-grid terrain reference, not surveyed elevation at a tornado
 track. Nearest-gridpoint and 3x3-neighborhood results must remain distinct.
+
+
+## 12. Thirty-case severe-weather comparison pilot
+
+A separate 30-case ERA5 reference pipeline supports a preliminary tornado-versus-other-severe comparison. Its event-day classification is stored in `acquisition/case_classification.csv`:
+
+- 4 confirmed tornado event days.
+- 24 provisional non-tornadic severe-weather candidates.
+- 2 separate funnel-cloud candidates.
+
+The 24 candidates are not confirmed controls. The IEM LSR screen found no matched explicit tornado-type reports in their date windows, but absence of an LSR is not proof of a non-tornadic event. The two funnel-cloud cases remain a separate group and must not be silently merged into ordinary controls.
+
+The group comparison first averages the hourly/site diagnostics to one mean per event-day case, then compares those case means. This avoids treating the many hourly/site rows as independent event samples. Results are descriptive only; the sample size is small (four tornado days), the 24-hour sample is environmental context rather than touchdown-time matching, and no local thresholds or probabilities should be inferred.
+
+The 30-case reference pipeline uses the shared terrain-relative implementation in `processing/kinematics.py` for all cases. The track-specific tornado pipeline in `acquisition/calculate_tornado_era5_diagnostics.py` currently uses MetPy's Bunkers, bulk-shear, and storm-relative-helicity routines on a 250-m interpolated wind profile. These outputs are related but are not pooled directly. Before combining the two pipelines numerically, compare the implementations on identical profiles and document any systematic differences.
+
+For the 30-case reference pipeline:
+- 700–500 hPa lapse rate is calculated by interpolating geopotential height as a function of pressure to find the 700- and 500-hPa heights, then interpolating temperature in height space. A unit test verifies a synthetic 5 C/km profile.
+- Main CAPE diagnostics are constrained to be nonnegative. The raw MetPy value is retained in `*_raw_jkg` columns and a floor-applied flag is recorded; CIN remains signed.
+- The profile-top QC ceiling is 35 km AGL to accommodate the ERA5 1-hPa upper level.
