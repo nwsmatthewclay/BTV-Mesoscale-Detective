@@ -318,7 +318,8 @@ def main():
     ]
     summary={"status":"pass" if results and not errors and not qa_failures else "review",
              "primary_diagnostic_rows":len(results),"neighborhood_rows":len(sens),
-             "errors":len(errors),"error_examples":errors[:25],\n             "kinematic_review_rows":int((primary_frame.get("kinematic_status",pd.Series(dtype=str))=="review").sum()),
+             "errors":len(errors),"error_examples":errors[:25],
+             "kinematic_review_rows":int((primary_frame.get("kinematic_status",pd.Series(dtype=str))=="review").sum()),
              "diagnostic_coverage":diagnostic_coverage,"qa_failures":qa_failures,
              "event_days":int(primary_frame.event_day_id.nunique()) if results else 0,
              "tracks":int(primary_frame.track_id.nunique()) if results else 0,
