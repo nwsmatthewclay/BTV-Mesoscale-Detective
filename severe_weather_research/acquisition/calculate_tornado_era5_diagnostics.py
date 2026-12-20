@@ -152,22 +152,27 @@ def calc_one(g):
     # Kinematic calculations require adequate vertical coverage and no large
     # unresolved height gaps through the 0-6 km layer.
     h=zz.to('m').magnitude
-    keep=np.isfinite(h+uu.magnitude+vv.magnitude)
-    h=h[keep]; uw=uu.magnitude[keep]; vw=vv.magnitude[keep]
-    order=np.argsort(h); h=h[order]; uw=uw[order]; vw=vw[order]
+    ph=pp.to('hPa').magnitude
+    keep=np.isfinite(h+uu.magnitude+vv.magnitude+ph)
+    h=h[keep]; uw=uu.magnitude[keep]; vw=vv.magnitude[keep]; pres=ph[keep]
+    order=np.argsort(h); h=h[order]; uw=uw[order]; vw=vw[order]; pres=pres[order]
     if len(h)<8 or h[0]>250 or h[-1]<6000 or np.max(np.diff(h[(h<=6500)]))>GAP_LIMIT_M:
         raise ValueError("Insufficient or discontinuous wind profile for 0-6 km kinematics")
-    # Interpolate to 250-m AGL levels to make the integration grid explicit.
+    # Interpolate winds and pressure to 250-m AGL levels to make the
+    # integration grid explicit. MetPy Bunkers/bulk-shear APIs require
+    # pressure, u, v, and height profiles.
     hg=np.arange(0,6001,250,dtype=float)
     ug=np.interp(hg,h,uw); vg=np.interp(hg,h,vw)
-    hq=hg*units.meter; uq=ug*units('m/s'); vq=vg*units('m/s')
-    rm,lm,mean=mpcalc.bunkers_storm_motion(hq,uq,vq)
+    pg=np.interp(hg,h,pres)
+    hq=hg*units.meter; pq=pg*units.hectopascal
+    uq=ug*units('m/s'); vq=vg*units('m/s')
+    rm,lm,mean=mpcalc.bunkers_storm_motion(pq,uq,vq,hq)
     out.update({"bunkers_rm_u_ms":float(rm[0].to('m/s').magnitude),
                 "bunkers_rm_v_ms":float(rm[1].to('m/s').magnitude),
                 "bunkers_lm_u_ms":float(lm[0].to('m/s').magnitude),
                 "bunkers_lm_v_ms":float(lm[1].to('m/s').magnitude)})
     for depth,label in [(1000,"01"),(3000,"03"),(6000,"06")]:
-        bs=mpcalc.bulk_shear(hq,uq,vq,depth=depth*units.meter)
+        bs=mpcalc.bulk_shear(pq,uq,vq,hq,depth=depth*units.meter)
         out[f"shear{label}_ms"]=float(np.hypot(bs[0].magnitude,bs[1].magnitude))
         out[f"shear{label}_kt"]=float((np.hypot(bs[0].magnitude,bs[1].magnitude)*units('m/s')).to('kt').magnitude)
     pos,neg,total=mpcalc.storm_relative_helicity(hq,uq,vq,depth=1000*units.meter,
