@@ -21,6 +21,16 @@ def load_pressure_data(path):
     if missing: raise RuntimeError(f"Missing required profile fields: {sorted(missing)}")
     return ds
 
+def load_single_data(path):
+    import cfgrib, xarray as xr
+    datasets=cfgrib.open_datasets(str(path),backend_kwargs={"indexpath":""})
+    groups=[ds for ds in datasets if any(v in ds.data_vars for v in ("sp","z","u10","v10"))]
+    if not groups: raise RuntimeError("No surface geopotential/pressure/10-m wind GRIB groups decoded")
+    ds=xr.merge(groups,compat="override",join="outer")
+    missing={"sp","z","u10","v10"}-set(ds.data_vars)
+    if missing: raise RuntimeError(f"Missing required single-level fields: {sorted(missing)}")
+    return ds
+
 def nearest_grid(ds,lat,lon):
     latname="latitude" if "latitude" in ds.coords else "lat"
     lonname="longitude" if "longitude" in ds.coords else "lon"
@@ -80,10 +90,10 @@ def main():
                     dew=dewpoint_from_relative_humidity(temp*units.degC,rh*units.dimensionless).to("degC").magnitude
                     order=np.argsort(p)[::-1]; hour=int(pd.Timestamp(stamp).hour)
                     for k in order:
-                        rows.append({"case_id":cid,"date":date,"site":site,"valid_time_utc":pd.Timestamp(stamp).isoformat(),"pressure_hpa":float(p[k]),"temperature_c":float(temp[k]),"dewpoint_c":float(dew[k]),"u_ms":float(u[k]),"v_ms":float(v[k]),"grid_lat":glat,"grid_lon":glon})
+                        rows.append({"case_id":cid,"date":date,"site":site,"valid_time_utc":pd.Timestamp(stamp).isoformat(),"pressure_hpa":float(p[k]),"temperature_c":float(temp[k]),"dewpoint_c":float(dew[k]),"u_ms":float(u[k]),"v_ms":float(v[k]),"geopotential_m2_s2":float(geopotential[k]),"surface_pressure_hpa":surface_pressure,"surface_geopotential_m2_s2":surface_geopotential,"u10_ms":u10,"v10_ms":v10,"grid_lat":glat,"grid_lon":glon})
                     if site in ("KBTV","KPBG") and hour in PLOT_HOURS:
                         make_skewt(p,temp,dew,u,v,plotdir/f"{cid}_{site}_{hour:02d}Z.png",f"{cid} {site} {pd.Timestamp(stamp):%Y-%m-%d %H:%M UTC}")
-            ds.close(); record["status"]="ok"
+            ds.close(); sfc.close(); record["status"]="ok"
         except Exception as exc:
             record["status"]="processing_error"; record["error"]=repr(exc)
             print(f"ERROR processing {cid} ({date}): {exc!r}", file=sys.stderr, flush=True)
