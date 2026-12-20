@@ -24,7 +24,8 @@ PARAMS = [
     "mean_wind_0_6km_u_ms", "mean_wind_0_6km_v_ms",
     "bunkers_right_u_ms", "bunkers_right_v_ms", "bunkers_right_speed_kt", "bunkers_right_direction_deg",
     "bunkers_left_u_ms", "bunkers_left_v_ms", "bunkers_left_speed_kt", "bunkers_left_direction_deg",
-    "srh_1km_right_m2s2", "srh_1km_left_m2s2", "srh_3km_right_m2s2", "srh_3km_left_m2s2",
+    "srh_1km_right_positive_m2s2", "srh_1km_right_negative_m2s2", "srh_1km_right_m2s2", "srh_1km_left_positive_m2s2", "srh_1km_left_negative_m2s2", "srh_1km_left_m2s2",
+    "srh_3km_right_positive_m2s2", "srh_3km_right_negative_m2s2", "srh_3km_right_m2s2", "srh_3km_left_positive_m2s2", "srh_3km_left_negative_m2s2", "srh_3km_left_m2s2",
     "lapse_0_3km_c_per_km", "lapse_700_500_c_per_km",
     "freezing_level_agl_m", "hail_growth_layer_10_to_30c_depth_m",
 ]
@@ -44,8 +45,10 @@ TOLERANCES = {
     "bunkers_right_speed_kt": 0.1, "bunkers_right_direction_deg": 0.1,
     "bunkers_left_u_ms": 0.05, "bunkers_left_v_ms": 0.05,
     "bunkers_left_speed_kt": 0.1, "bunkers_left_direction_deg": 0.1,
-    "srh_1km_right_m2s2": 1.0, "srh_1km_left_m2s2": 1.0,
-    "srh_3km_right_m2s2": 1.0, "srh_3km_left_m2s2": 1.0,
+    "srh_1km_right_positive_m2s2": 1.0, "srh_1km_right_negative_m2s2": 1.0, "srh_1km_right_m2s2": 1.0,
+    "srh_1km_left_positive_m2s2": 1.0, "srh_1km_left_negative_m2s2": 1.0, "srh_1km_left_m2s2": 1.0,
+    "srh_3km_right_positive_m2s2": 1.0, "srh_3km_right_negative_m2s2": 1.0, "srh_3km_right_m2s2": 1.0,
+    "srh_3km_left_positive_m2s2": 1.0, "srh_3km_left_negative_m2s2": 1.0, "srh_3km_left_m2s2": 1.0,
     "lapse_0_3km_c_per_km": 0.05, "lapse_700_500_c_per_km": 0.05,
     "freezing_level_agl_m": 25.0, "hail_growth_layer_10_to_30c_depth_m": 25.0,
 }
