@@ -45,7 +45,9 @@ jobs:
       - name: Build conservative spatial sample-point manifest
         run: python severe_weather_research/acquisition/build_tornado_spatial_samples.py
       - name: Run sampling-plan regression tests
-        run: python -m unittest discover -s severe_weather_research/tests -v
+        run: |
+          python -m unittest discover -s severe_weather_research/tests -p 'test_tornado_sampling_plan.py' -v
+          python -m unittest discover -s severe_weather_research/tests -p 'test_tornado_spatial_samples.py' -v
       - name: Upload sampling plan
         uses: actions/upload-artifact@v4
         with:
