@@ -84,6 +84,23 @@ def main():
         response.raise_for_status()
         sample_data = response.json()
         features = sample_data.get("features", [])
+        btv_features = []
+        for feature in features:
+            props = feature.get("properties") or {}
+            if str(props.get("wfo", "")).upper() == "BTV" or str(props.get("wfo_line", "")).upper() == "BTV":
+                btv_features.append({
+                    "geometry_type": (feature.get("geometry") or {}).get("type"),
+                    "properties": {
+                        key: props.get(key) for key in (
+                            "objectid", "event_id", "stormdate", "starttime", "endtime",
+                            "startlat", "startlon", "endlat", "endlon", "length", "efscale",
+                            "qc", "source", "wfo", "event_id_line", "starttime_line",
+                            "endtime_line", "startlat_line", "startlon_line", "endlat_line",
+                            "endlon_line", "length_line", "efscale_line", "qc_line",
+                            "source_line", "comments", "comments_line"
+                        )
+                    }
+                })
         sample_schema = {
             "status": "downloaded",
             "feature_count": len(features),
@@ -91,6 +108,8 @@ def main():
             "crs": sample_data.get("crs"),
             "geometry_types": sorted({f.get("geometry", {}).get("type", "missing") for f in features}),
             "property_keys": sorted({key for feature in features for key in (feature.get("properties") or {}).keys()}),
+            "btv_wfo_feature_count": len(btv_features),
+            "btv_wfo_features": btv_features,
             "sample_features": features[:3],
         }
         (OUT / "sample_2023_tornado_features.json").write_text(json.dumps(sample_schema, indent=2), encoding="utf-8")
@@ -104,7 +123,7 @@ def main():
         "objects_found": len(report["objects"]),
         "geojson_or_json_objects": len(report["geojson_objects"]),
         "documentation": docs,
-        "sample_2023_schema": {k: v for k, v in sample_schema.items() if k != "sample_features"},
+        "sample_2023_schema": {k: v for k, v in sample_schema.items() if k not in ("sample_features", "btv_wfo_features")},
         "sample_names": [item.get("name") for item in report["geojson_objects"][:30]],
     }, indent=2))
     # Listing access is exploratory; a permission failure is recorded for review,
