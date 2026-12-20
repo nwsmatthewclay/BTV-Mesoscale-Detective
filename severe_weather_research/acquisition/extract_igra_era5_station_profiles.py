@@ -65,6 +65,10 @@ def main():
                 raise RuntimeError(f"Expected one IGRA diagnostic row for {station} {nominal}; got {len(igra_row)}")
             igra_row = igra_row.iloc[0]
             base = float(igra_row.kinematic_base_height_m_agl)
+            surface_candidates = igra_g[pd.to_numeric(igra_g["level_type_minor"], errors="coerce") == 1]
+            if surface_candidates.empty:
+                surface_candidates = igra_g.sort_values("pressure_hpa", ascending=False).head(1)
+            igra_surface = surface_candidates.iloc[0]
             valid = str(match.era5_valid_time_utc)
             day = valid[:10]
             pfile = args.data_root / day / "pressure_levels.grib"
@@ -153,17 +157,32 @@ def main():
             release = str(match.igra_release_time_utc)
             reference_time = release if release else str(match.igra_nominal_time_utc)
             offset = (pd.Timestamp(valid) - pd.Timestamp(reference_time)).total_seconds()/60.0
+            station_elevation = float(igra_row.get("station_elevation_m_used", np.nan))
             prefix = {"event_day_id": match.event_day_id, "station_id": station,
                       "station_name": match.station_name, "distance_to_event_mi": match.distance_to_event_mi,
                       "match_role": match.match_role, "match_note": match.match_note,
                       "igra_nominal_time_utc": match.igra_nominal_time_utc,
                       "igra_release_time_utc": release, "era5_valid_time_utc": valid,
-                      "era5_minus_igra_minutes": offset, "grid_latitude": grid_lat,
-                      "grid_longitude": grid_lon, "grid_offset_km": grid_dist,
-                      "igra_kinematic_base_height_m_agl": base,
-                      "era5_surface_pressure_hpa": sp/100.0,
+                      "era5_minus_igra_minutes": offset,
+                      "time_reference_used": "actual_release" if release else "nominal_header_time_release_missing",
+                      "grid_latitude": grid_lat, "grid_longitude": grid_lon, "grid_offset_km": grid_dist,
+                      "igra_station_elevation_m": station_elevation,
                       "era5_surface_elevation_m": surface_elevation,
+                      "era5_minus_igra_station_elevation_m": surface_elevation-station_elevation,
+                      "igra_kinematic_base_height_m_agl": base,
+                      "igra_surface_pressure_hpa": float(igra_surface.get("pressure_hpa", np.nan)),
+                      "igra_surface_temperature_c": float(igra_surface.get("temperature_c", np.nan)),
+                      "igra_surface_dewpoint_c": float(igra_surface.get("dewpoint_c", np.nan)),
+                      "igra_surface_relative_humidity_pct": float(igra_surface.get("relative_humidity_pct", np.nan)),
+                      "era5_surface_pressure_hpa": sp/100.0,
+                      "era5_surface_temperature_c": t2m-273.15,
+                      "era5_surface_dewpoint_c": d2m-273.15,
+                      "era5_surface_relative_humidity_pct": rh2m,
                       "era5_profile_level_count": len(prof)}
+            for field in ("surface_pressure_hpa", "surface_temperature_c", "surface_dewpoint_c"):
+                left = prefix.get("igra_" + field, np.nan)
+                right = prefix.get("era5_" + field, np.nan)
+                prefix["era5_minus_igra_" + field] = right-left if _finite(left) and _finite(right) else np.nan
             row = dict(prefix)
             for col in METRICS:
                 row[f"igra_{col}"] = igra_row.get(col, np.nan)
