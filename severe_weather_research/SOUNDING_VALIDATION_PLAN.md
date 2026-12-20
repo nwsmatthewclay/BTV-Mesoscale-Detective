@@ -130,3 +130,19 @@ Across the 16 sounding sample, the number of wind observations with height in th
 
 The acquisition workflow now runs parser unit tests, downloads the four recent station archives, parses the May 29–30 sample, and uploads separate source and parsed-QA artifacts. The recent archives only cover 2026; they do not provide the 2004, 2008, 2012, or 2022 historical pilot soundings.
 
+
+
+### Observed-profile diagnostic implementation
+
+The historical sample now contains **32 parsed soundings** across Maniwaki, Albany, and Gray. An initial MetPy 1.7.1 calculation pass completed for all 32 thermodynamic profiles. The kinematic profile gate passed 31 of 32; the single review case is Albany 2012-05-29 00Z, with only 15 wind levels in the lowest 6 km and a 2,119 m maximum adjacent gap. This is a profile-coverage rejection, not a failed meteorological calculation.
+
+Additional handling decisions:
+
+- IGRA level-type minor code 1 identifies the surface. When the surface pressure level lacks reported geopotential height, the parser assigns that record 0 m AGL for profile anchoring, while leaving MSL geopotential height missing and recording `height_source=surface_level_assigned_zero_agl`.
+- No radiosonde wind is extrapolated downward to the ground. Bulk shear and SRH layers are referenced to the lowest observed wind level and extend to fixed 1, 3, or 6 km AGL tops. The base height is stored explicitly, so comparisons can use the same base in ERA5.
+- The wind profile gate requires a lowest wind observation no higher than 250 m AGL, at least eight observations in the lowest 6 km, a top at or above 6 km, and no adjacent gap larger than 1,500 m.
+- Bunkers motion and SRH are calculated from the observed height/wind profile; positive and negative SRH contributions are retained separately. Pressure-level thermodynamics use temperature and dewpoint depression, with RH-derived dewpoint only as a fallback.
+- CAPE outputs retain the raw MetPy value and apply a zero floor to the published CAPE field where the raw calculation is negative. CIN remains signed. DCAPE uses the MetPy 1.7 three-value return and records the descending parcel's minimum temperature.
+- Thermodynamic calculations include SB, 100-hPa mixed-layer, and 300-hPa most-unstable parcel CAPE/CIN, PWAT, DCAPE, and a 700–500-hPa lapse rate where reported heights support it.
+
+These outputs are independent observed-profile diagnostics. They are not yet an ERA5 validation result. A dedicated station-coordinate ERA5 sample is being acquired for the actual launch hours, including the Gray, Maine location just east of the earlier tornado-cohort ERA5 extraction domain. The comparison will use the same diagnostic routines and the IGRA lowest-wind base height.
