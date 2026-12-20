@@ -1,7 +1,7 @@
 # NOAA/NCEI Event Footprint Catalog — BTV Tornado Crosswalk Review
 
 Updated: 2026-12-20  
-Status: **initial 2010–2026 EFC crosswalk complete; track-register changes pending source review**
+Status: **initial 2010–2026 EFC crosswalk complete; provisional register/manifest integration committed; audit and ERA5 rebuild in progress**
 
 ## Source and coverage
 
@@ -65,8 +65,8 @@ These two dates are not yet added to the production ERA5 manifest. They should b
 
 ## Next actions
 
-1. Add the two new event candidates to the register and ERA5 manifest after the source review is accepted.
-2. Apply the EFC endpoint upgrades to the existing 2010, 2012, 2023, 2026-04-16, and 2026-06-18 tracks.
-3. Rebuild the spatial plan and structural audit; expect materially more than the current 24 sample points.
-4. Reacquire ERA5 for the expanded event-day manifest, then re-extract profiles and rerun the time-stratified diagnostics.
-5. Preserve a before/after crosswalk so the EFC additions are reproducible and reviewable.
+1. Complete the structural audit and rebuild the spatial plan for the expanded 18-event-day / 22-track register.
+2. Review the 2011-07-26 near-border SED case against the BTV CWA boundary and original Storm Data source.
+3. Finish the new ERA5 acquisition for the two added event days; then re-extract profiles and rerun the time-stratified diagnostics.
+4. Reconcile the 2023, 2025, and 2026-04-16 DAT/SED timestamp discrepancies without replacing the NWS/SED event time with an inconsistent DAT timestamp.
+5. Preserve the EFC crosswalk artifact and this before/after review so every source-driven register change remains reproducible.
