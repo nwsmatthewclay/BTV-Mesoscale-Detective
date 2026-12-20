@@ -32,11 +32,27 @@ def interp_at_height(z, values, target):
     order=np.argsort(z)
     return float(np.interp(target,z[order],values[order]))
 
+def interp_at_pressure(p_hpa, values, target_hpa):
+    """Interpolate a profile value at a pressure level (hPa)."""
+    p=np.asarray(p_hpa,float); values=np.asarray(values,float)
+    mask=np.isfinite(p)&np.isfinite(values); p=p[mask]; values=values[mask]
+    if len(p)<2 or not np.isfinite(target_hpa) or target_hpa<p.min() or target_hpa>p.max():
+        return np.nan
+    order=np.argsort(p)
+    return float(np.interp(target_hpa,p[order],values[order]))
+
 def safe_float(value):
     try:
         x=float(np.asarray(value).squeeze())
         return x if np.isfinite(x) else np.nan
     except Exception: return np.nan
+
+def cape_diagnostics(value):
+    """Keep CAPE nonnegative while retaining the raw MetPy result for audit."""
+    raw=safe_float(value.to('J/kg').magnitude)
+    if not np.isfinite(raw):
+        return np.nan,np.nan,False
+    return raw,max(0.0,raw),bool(raw<0.0)
 
 def diagnostics(group):
     from metpy.calc import surface_based_cape_cin, mixed_layer_cape_cin, most_unstable_cape_cin, lcl, precipitable_water
@@ -51,15 +67,21 @@ def diagnostics(group):
     # CAPE/CIN convenience functions perform parcel selection and parcel-profile integration.
     try:
         cape,cin=surface_based_cape_cin(p*units.hPa,t*units.degC,td*units.degC)
-        out['sbcape_jkg']=safe_float(cape.to('J/kg').magnitude); out['sbcin_jkg']=safe_float(cin.to('J/kg').magnitude)
+        raw,value,floored=cape_diagnostics(cape)
+        out['sbcape_raw_jkg']=raw; out['sbcape_jkg']=value; out['sbcape_floor_applied']=floored
+        out['sbcin_jkg']=safe_float(cin.to('J/kg').magnitude)
     except Exception as e: out['sbcape_jkg']=np.nan; out['sbcin_jkg']=np.nan; out['sbcape_error']=str(e)[:200]
     try:
         cape,cin=mixed_layer_cape_cin(p*units.hPa,t*units.degC,td*units.degC,depth=100*units.hPa)
-        out['mlcape_100hpa_jkg']=safe_float(cape.to('J/kg').magnitude); out['mlcin_100hpa_jkg']=safe_float(cin.to('J/kg').magnitude)
+        raw,value,floored=cape_diagnostics(cape)
+        out['mlcape_100hpa_raw_jkg']=raw; out['mlcape_100hpa_jkg']=value; out['mlcape_floor_applied']=floored
+        out['mlcin_100hpa_jkg']=safe_float(cin.to('J/kg').magnitude)
     except Exception as e: out['mlcape_100hpa_jkg']=np.nan; out['mlcin_100hpa_jkg']=np.nan; out['mlcape_error']=str(e)[:200]
     try:
         cape,cin=most_unstable_cape_cin(p*units.hPa,t*units.degC,td*units.degC,depth=300*units.hPa)
-        out['mucape_300hpa_jkg']=safe_float(cape.to('J/kg').magnitude); out['mucin_300hpa_jkg']=safe_float(cin.to('J/kg').magnitude)
+        raw,value,floored=cape_diagnostics(cape)
+        out['mucape_300hpa_raw_jkg']=raw; out['mucape_300hpa_jkg']=value; out['mucape_floor_applied']=floored
+        out['mucin_300hpa_jkg']=safe_float(cin.to('J/kg').magnitude)
     except Exception as e: out['mucape_300hpa_jkg']=np.nan; out['mucin_300hpa_jkg']=np.nan; out['mucape_error']=str(e)[:200]
     try:
         lcl_p,lcl_t=lcl(p[0]*units.hPa,t[0]*units.degC,td[0]*units.degC)
@@ -80,7 +102,10 @@ def diagnostics(group):
             else: out[f'shear_0_{km}km_kt']=np.nan
         t3=interp_at_height(z,t_sorted,3000)
         out['lapse_0_3km_c_per_km']=float((t_sorted[0]-t3)/3) if np.isfinite(t3) else np.nan
-        z500=interp_at_height(z,p_sorted,500); z700=interp_at_height(z,p_sorted,700)
+        # Pressure-level interpolation must invert p(z): the prior implementation
+        # incorrectly treated 500/700 hPa as target heights in metres.
+        z500=interp_at_pressure(p_sorted,z,500)
+        z700=interp_at_pressure(p_sorted,z,700)
         temp500=interp_at_height(z,t_sorted,z500) if np.isfinite(z500) else np.nan
         temp700=interp_at_height(z,t_sorted,z700) if np.isfinite(z700) else np.nan
         out['lapse_700_500_c_per_km']=float((temp700-temp500)/((z500-z700)/1000)) if np.isfinite(temp500) and np.isfinite(temp700) and z500>z700 else np.nan

@@ -38,7 +38,7 @@ PARAMS = {
  "lapse_700_500_c_per_km": ("700-500 hPa lapse rate", "C/km", -10, 15),
  "freezing_level_agl_m": ("Freezing level AGL proxy", "m", 0, 10000),
  "hail_growth_layer_10_to_30c_depth_m": ("-10 to -30 C layer depth", "m", 0, 10000),
- "profile_top_agl_m": ("Profile top height proxy", "m", 0, 30000),
+ "profile_top_agl_m": ("Profile top height proxy", "m", 0, 35000),
 }
 
 def main():
