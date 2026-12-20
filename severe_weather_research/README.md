@@ -14,11 +14,12 @@ The tornado-specific workstream is now maintained separately from the initial fi
 - First expanded diagnostics: 66 primary track-hour rows and 528 separate 3x3-neighborhood sensitivity rows; all core thermodynamic and kinematic fields passed 100% coverage QA.
 - Eight time-anchored event days enter the main environmental composite. The June 5, 2010 report-time-only case is kept in a separate context table rather than mixed into touchdown-environment statistics.
 - A first control pool of 26 candidate severe-weather dates is built from the 30-case manifest. A separate IEM LSR screen is being run; none is yet labeled a confirmed non-tornadic control.
-- NOAA/NCEI Event Footprint Catalog is identified as the next source for georeferencing remaining 2010-current tracks.
+- NOAA/NCEI Event Footprint Catalog crosswalk completed: 17 WFO BTV features across 2010–2026. It confirms several existing tracks, offers geometry upgrades for multiple cases, and reveals two new event candidates (2011-07-26 SED EF0 and 2026-05-29 DAT QC=Y EF0) pending register review.
 
 The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. The first IEM LSR screen read 26 monthly files (2,113 rows), found two matched funnel-cloud reports, and found zero matched explicit tornado-type LSR rows. This is encouraging but not proof of absence; all 26 remain pending official NWS/NCEI verification.
 
 Key research documents:
+- [NCEI Event Footprint Catalog crosswalk review](TORNADO_EFC_CROSSWALK_REVIEW.md)
 - [Tornado control cohort method](TORNADO_CONTROL_COHORT_METHOD.md)
 - [Tornado cohort audit](TORNADO_COHORT_AUDIT.md)
 - [ERA5 sampling and composite methodology](TORNADO_COMPOSITE_METHODOLOGY.md)
