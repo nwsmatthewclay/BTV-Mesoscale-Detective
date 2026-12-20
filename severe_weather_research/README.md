@@ -2,10 +2,29 @@
 
 Research workspace for severe convective events in the Burlington (BTV) forecast area, March–September.
 
+## BTV tornado cohort and ERA5 research
+
+The tornado-specific workstream is now maintained separately from the initial five-case acquisition pilot.
+
+- Working cohort: **16 event days / 20 individual track records** within the provisional BTV-CWA register.
+- Structural cohort audit: 20 unique tracks, no integrity errors; two cases still require event-day-only temporal sampling because no defensible occurrence-time anchor is available.
+- Sampling plan: 211 track-hour rows and 174 deduplicated event-day/hour rows. Each event day has total composite weight 1.0.
+- Spatial coverage: 24 points across 10 tracks and 9 event days. Eight tracks have published endpoint pairs (one pair is coincident after rounding); two tracks have separately labeled report-location-only points. Ten tracks still have no defensible spatial sample.
+- First ERA5 diagnostic pass: 5 event days, 6 tracks, 28 primary rows and 224 3x3-neighborhood sensitivity rows. Core thermodynamic and kinematic fields passed 100% coverage QA after fixing MetPy parcel handling.
+- Expanded profile extraction for the 9-event-day spatial subset is being run from the existing 16-day ERA5 archive. The diagnostics workflow automatically consumes its artifact when extraction completes.
+
+Key research documents:
+- [Tornado cohort audit](TORNADO_COHORT_AUDIT.md)
+- [ERA5 sampling and composite methodology](TORNADO_COMPOSITE_METHODOLOGY.md)
+- [ERA5 kinematics method](processing/KINEMATICS_METHOD.md)
+- [Preliminary ERA5 results](TORNADO_PRELIMINARY_ERA5_RESULTS.md)
+
+**Important:** The first five-event diagnostic subset is selected by coordinate availability, not a random sample. It is not a climatology and does not establish local tornado thresholds or forecast probabilities. Independent sounding validation and verified non-tornadic severe controls remain required.
+
 ## First acquisition run
 The initial manifest contains five report-driven candidate cases. These are screening dates—not an environmental classification.
 
-Run the **ERA5 First Five Cases** workflow from GitHub Actions (or it runs on pushes to this acquisition folder). It downloads ERA5 pressure-level and single-level GRIB files for each case day to an Actions artifact. Raw GRIB files are intentionally not committed.
+Run the **ERA5 First Five Cases** workflow from GitHub Actions. Push triggers are restricted to the generic case manifest and downloader files. It downloads ERA5 pressure-level and single-level GRIB files for each case day to an Actions artifact. Raw GRIB files are intentionally not committed.
 
 ### Secret
 Set repository Actions secret `CDS_API_KEY` to your Copernicus Climate Data Store personal access token. The token is passed to the downloader as an environment variable; never place it in a file or commit.
