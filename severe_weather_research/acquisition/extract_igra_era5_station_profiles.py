@@ -76,7 +76,27 @@ def main():
             if str(match.igra_release_time_utc):
                 if pd.Timestamp(str(igra_row.release_time_utc)) != pd.Timestamp(str(match.igra_release_time_utc)):
                     raise ValueError(f"Manifest/IGRA release-time mismatch for {station} {nominal}")
-            base = float(igra_row.kinematic_base_height_m_agl)
+            coordinate_basis = str(match.get("station_coordinate_basis", "current_igra_inventory"))
+            history_elevation = match.get("station_history_elevation_m", "")
+            if coordinate_basis == "historical_metadata_sensitivity_only":
+                if not _finite(history_elevation):
+                    raise ValueError(f"Historical coordinate sensitivity lacks station elevation for {station} {nominal}")
+                history_elevation = float(history_elevation)
+                igra_g["height_m_agl"] = pd.to_numeric(igra_g["height_m_msl"], errors="coerce") - history_elevation
+                surface_mask = (pd.to_numeric(igra_g["level_type_minor"], errors="coerce") == 1) & (igra_g["level_group"] == "pressure")
+                igra_g.loc[surface_mask, "height_m_agl"] = 0.0
+                igra_thermo_diag = calculate_thermo_diagnostics(igra_g)
+                igra_wind_diag = calculate_wind_diagnostics(igra_g)
+                igra_diag = {**igra_thermo_diag, **igra_wind_diag}
+                base = float(igra_wind_diag.get("kinematic_base_height_m_agl", np.nan))
+                if not _finite(base):
+                    raise ValueError(f"Historical coordinate sensitivity has no valid kinematic base for {station} {nominal}")
+            else:
+                base = float(igra_row.kinematic_base_height_m_agl)
+                igra_diag = {col: igra_row.get(col, np.nan) for col in METRICS}
+                for field in ("kinematic_status", "thermo_status", "kinematic_base_height_m_agl",
+                              "wind_level_count_0_6km", "max_wind_gap_0_6km_m"):
+                    igra_diag[field] = igra_row.get(field, np.nan)
             surface_candidates = igra_g[pd.to_numeric(igra_g["level_type_minor"], errors="coerce") == 1]
             if surface_candidates.empty:
                 surface_candidates = igra_g.sort_values("pressure_hpa", ascending=False).head(1)
@@ -169,9 +189,14 @@ def main():
             release = str(match.igra_release_time_utc)
             reference_time = release if release else str(match.igra_nominal_time_utc)
             offset = (pd.Timestamp(valid) - pd.Timestamp(reference_time)).total_seconds()/60.0
-            station_elevation = float(igra_row.get("station_elevation_m_used", np.nan))
+            station_elevation = (float(history_elevation) if coordinate_basis == "historical_metadata_sensitivity_only"
+                                 else float(igra_row.get("station_elevation_m_used", np.nan)))
             prefix = {"event_day_id": match.event_day_id, "station_id": station,
                       "station_name": match.station_name, "distance_to_event_mi": match.distance_to_event_mi,
+                      "station_target_latitude": float(match.station_latitude),
+                      "station_target_longitude": float(match.station_longitude),
+                      "station_coordinate_basis": coordinate_basis,
+                      "station_history_elevation_m": history_elevation if coordinate_basis == "historical_metadata_sensitivity_only" else np.nan,
                       "match_role": match.match_role, "match_note": match.match_note,
                       "igra_nominal_time_utc": match.igra_nominal_time_utc,
                       "igra_release_time_utc": release, "era5_valid_time_utc": valid,
@@ -205,20 +230,20 @@ def main():
                 prefix["era5_minus_igra_surface_" + field] = right-left if _finite(left) and _finite(right) else np.nan
             row = dict(prefix)
             for col in METRICS:
-                row[f"igra_{col}"] = igra_row.get(col, np.nan)
+                row[f"igra_{col}"] = igra_diag.get(col, igra_row.get(col, np.nan))
                 row[f"era5_{col}"] = thermo_diag.get(col, wind_diag.get(col, np.nan))
                 if _finite(row[f"igra_{col}"]) and _finite(row[f"era5_{col}"]):
                     row[f"era5_minus_igra_{col}"] = float(row[f"era5_{col}"])-float(row[f"igra_{col}"])
                 else:
                     row[f"era5_minus_igra_{col}"] = np.nan
-            row["igra_kinematic_status"] = igra_row.get("kinematic_status", "")
+            row["igra_kinematic_status"] = igra_diag.get("kinematic_status", igra_row.get("kinematic_status", ""))
             row["era5_kinematic_status"] = wind_diag.get("kinematic_status", "")
-            row["igra_thermo_status"] = igra_row.get("thermo_status", "")
+            row["igra_thermo_status"] = igra_diag.get("thermo_status", igra_row.get("thermo_status", ""))
             row["era5_thermo_status"] = thermo_diag.get("thermo_status", "")
             row["era5_kinematic_base_height_m_agl"] = wind_diag.get("kinematic_base_height_m_agl", np.nan)
-            row["igra_wind_level_count_0_6km"] = igra_row.get("wind_level_count_0_6km", np.nan)
+            row["igra_wind_level_count_0_6km"] = igra_diag.get("wind_level_count_0_6km", igra_row.get("wind_level_count_0_6km", np.nan))
             row["era5_wind_level_count_0_6km"] = wind_diag.get("wind_level_count_0_6km", np.nan)
-            row["igra_max_wind_gap_0_6km_m"] = igra_row.get("max_wind_gap_0_6km_m", np.nan)
+            row["igra_max_wind_gap_0_6km_m"] = igra_diag.get("max_wind_gap_0_6km_m", igra_row.get("max_wind_gap_0_6km_m", np.nan))
             row["era5_max_wind_gap_0_6km_m"] = wind_diag.get("max_wind_gap_0_6km_m", np.nan)
             comparison_out.append(row)
             for i, level in prof.iterrows():
