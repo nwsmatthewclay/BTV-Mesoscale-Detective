@@ -146,3 +146,18 @@ Additional handling decisions:
 - Thermodynamic calculations include SB, 100-hPa mixed-layer, and 300-hPa most-unstable parcel CAPE/CIN, PWAT, DCAPE, and a 700–500-hPa lapse rate where reported heights support it.
 
 These outputs are independent observed-profile diagnostics. They are not yet an ERA5 validation result. A dedicated station-coordinate ERA5 sample is being acquired for the actual launch hours, including the Gray, Maine location just east of the earlier tornado-cohort ERA5 extraction domain. The comparison will use the same diagnostic routines and the IGRA lowest-wind base height.
+
+
+### Selected historical launch matches for ERA5 comparison
+
+| Event day | IGRA station | Distance to event | Actual launch (UTC) | Match timing |
+|---|---|---:|---|---|
+| 2004-06-09 | Maniwaki | 114 mi | Minute unavailable; nominal 2004-06-10 00Z | Retain both 2004-06-09 23Z and 2004-06-10 00Z ERA5 times as timing sensitivity |
+| 2008-07-18 | Gray, Maine | 143 mi | 2008-07-18 23:08Z | ERA5 23Z, 8 min before launch |
+| 2008-07-18 alternate | Albany, NY | 145 mi | 2008-07-19 00:03Z | ERA5 00Z, 3 min before launch |
+| 2011-07-26 | Gray, Maine | 93 mi | 2011-07-26 23:18Z | ERA5 23Z, 18 min before launch |
+| 2012-05-29 | Gray, Maine | 113 mi | 2012-05-29 23:00Z | ERA5 23Z, exact launch hour |
+| 2022-07-18 | Gray, Maine | 151 mi | 2022-07-19 00:19Z | ERA5 00Z, 19 min before launch |
+| 2026-05-29 | Maniwaki | 115 mi | 2026-05-29 23:17Z | ERA5 23Z, 17 min before launch |
+
+All distances are approximate station-to-event distances, not gridpoint-to-track distances. The Gray 2022 profile is a relatively distant environmental proxy; the 2004 release minute is not available and must remain explicitly time-uncertain. These station comparisons validate profile calculations and broad environmental consistency, not the exact storm inflow at the tornado track.
