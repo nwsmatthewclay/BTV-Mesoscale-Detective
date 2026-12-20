@@ -73,12 +73,7 @@ def diagnostics(group):
         p_sorted,t_sorted,td_sorted,z,order=hypsometric_heights(p,t,td)
         u_sorted=u[order]; v_sorted=v[order]
         out['profile_top_agl_m']=float(np.nanmax(z))
-        for km in (1,3,6):
-            ut=interp_at_height(z,u_sorted,km*1000); vt=interp_at_height(z,v_sorted,km*1000)
-            if np.isfinite(ut) and np.isfinite(vt):
-                out[f'shear_0_{km}km_kt']=float(np.hypot(ut-u_sorted[0],vt-v_sorted[0])*1.94384)
-            else: out[f'shear_0_{km}km_kt']=np.nan
-        t3=interp_at_height(z,t_sorted,3000)
+        # Kinematic shear is calculated separately using terrain-relative geopotential heights.\n        t3=interp_at_height(z,t_sorted,3000)
         out['lapse_0_3km_c_per_km']=float((t_sorted[0]-t3)/3) if np.isfinite(t3) else np.nan
         z500=interp_at_height(z,p_sorted,500); z700=interp_at_height(z,p_sorted,700)
         temp500=interp_at_height(z,t_sorted,z500) if np.isfinite(z500) else np.nan
