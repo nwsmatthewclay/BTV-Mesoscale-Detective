@@ -1,53 +1,70 @@
 name: Extract BTV Tornado ERA5 Profiles
 
 on:
-  push:
-    branches:
-      - feature/btv-tornado-lsr-acquisition
-    paths:
-      - .github/workflows/extract_btv_tornado_era5_profiles.yml
-      - severe_weather_research/acquisition/extract_tornado_era5_profiles.py
-      - severe_weather_research/acquisition/prepare_tornado_era5_samples.py
-      - severe_weather_research/acquisition/build_tornado_spatial_samples.py
+  workflow_dispatch:
+    inputs:
+      acquisition_run_id:
+        description: "Successful Acquire BTV Tornado ERA5 Cohort workflow run ID"
+        required: true
+        type: string
+
 permissions:
   actions: read
   contents: read
+
+concurrency:
+  group: btv-tornado-era5-profile-extraction
+  cancel-in-progress: false
 
 jobs:
   extract:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           ref: feature/btv-tornado-lsr-acquisition
-      - name: Download ERA5 cohort
+
+      - name: Download selected ERA5 cohort
         uses: actions/download-artifact@v4
         with:
           name: btv-tornado-era5-cohort
           path: era5_artifact
-          run-id: 49158824050
+          run-id: ${{ inputs.acquisition_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-python@v5
+
+      - name: Verify expected cohort files exist
+        run: |
+          test -d era5_artifact/raw/era5_tornado
+          find era5_artifact/raw/era5_tornado -name pressure_levels.grib -type f | sort
+          find era5_artifact/raw/era5_tornado -name single_levels.grib -type f | sort
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
+
       - name: Install GRIB extraction dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libeccodes0
           python -m pip install --upgrade pip
           python -m pip install eccodes cfgrib xarray numpy pandas
+
       - name: Rebuild sampling plans
         run: |
           python severe_weather_research/acquisition/prepare_tornado_era5_samples.py
           python severe_weather_research/acquisition/build_tornado_spatial_samples.py
+
       - name: Extract terrain-aware profiles
         run: |
           python severe_weather_research/acquisition/extract_tornado_era5_profiles.py \
             --data-root era5_artifact/raw/era5_tornado \
             --metadata-dir severe_weather_research/data/metadata \
             --output-dir era5_profiles
+
       - name: Upload extracted profiles and QA
         if: always()
         uses: actions/upload-artifact@v4
