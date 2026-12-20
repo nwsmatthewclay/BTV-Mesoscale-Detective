@@ -142,10 +142,26 @@ def main() -> int:
             except ValueError:
                 errors.append(f"{track_id}: non-numeric track coordinates")
 
+        reported_lat = (row.get("reported_lat") or "").strip()
+        reported_lon = (row.get("reported_lon") or "").strip()
+        if bool(reported_lat) != bool(reported_lon):
+            errors.append(f"{track_id}: reported point requires both latitude and longitude")
+        elif reported_lat and reported_lon:
+            try:
+                rlat, rlon = float(reported_lat), float(reported_lon)
+                if not -90 <= rlat <= 90:
+                    errors.append(f"{track_id}: reported latitude outside [-90, 90]")
+                if not -180 <= rlon <= 180:
+                    errors.append(f"{track_id}: reported longitude outside [-180, 180]")
+            except ValueError:
+                errors.append(f"{track_id}: non-numeric reported point coordinates")
+
     report = {
         "manifest_event_days": len(manifest_rows),
         "track_records": len(all_tracks),
         "unique_track_ids": len(ids),
+        "tracks_with_complete_endpoints": sum(all((row.get(k) or "").strip() for k in ("start_lat","start_lon","end_lat","end_lon")) for row in all_tracks),
+        "tracks_with_reported_point": sum(bool((row.get("reported_lat") or "").strip() and (row.get("reported_lon") or "").strip()) for row in all_tracks),
         "time_basis_counts": time_basis_counts,
         "errors": errors,
         "warnings": warnings,
