@@ -14,6 +14,10 @@ permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: btv-igra-era5-station-match
+  cancel-in-progress: true
+
 jobs:
   match:
     runs-on: ubuntu-latest
