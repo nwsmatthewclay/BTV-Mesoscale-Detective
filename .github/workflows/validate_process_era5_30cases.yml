@@ -147,7 +147,7 @@ jobs:
           from pathlib import Path
           report=json.loads(Path('diagnostics_output/parameter_report.json').read_text())
           df=pd.read_csv('diagnostics_output/hourly_environmental_parameters.csv')
-          print(json.dumps({'diagnostic_rows':len(df),'cases':len(report['cases']),'sites':report['sites'],'hours_per_case_site':report['time_count_per_case_site'],'valid_rates':report['valid_rates'],'diagnostic_errors':len(report['diagnostic_errors'])},indent=2))
+          print(json.dumps({'diagnostic_rows':len(df),'cases':len(report['cases']),'sites':report['sites'],'hours_per_case_site':report['time_count_per_case_site'],'valid_rates':report['valid_rates'],'kinematic_valid_rates':report.get('kinematic_valid_rates',{}),'diagnostic_errors':len(report['diagnostic_errors'])},indent=2))
           assert len(report['cases'])==30, 'Expected 30 cases in diagnostics'
           assert len(df)>=30*6*20, 'Diagnostic output unexpectedly sparse'
           assert report['time_count_per_case_site']>=20, 'Expected approximately hourly data'
