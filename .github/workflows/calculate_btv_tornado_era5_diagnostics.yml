@@ -41,7 +41,7 @@ jobs:
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "run_id=${{ inputs.profile_run_id }}" >> "$GITHUB_OUTPUT"
           else
-            echo "run_id=50635909000" >> "$GITHUB_OUTPUT"
+            echo "run_id=50656111549" >> "$GITHUB_OUTPUT"
           fi
       - name: Download validated ERA5 profiles
         uses: actions/download-artifact@v4
