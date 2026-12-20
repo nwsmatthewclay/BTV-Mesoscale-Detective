@@ -100,7 +100,15 @@ def build_match_audit(manifest_rows: list[dict], records: list[dict]) -> list[di
         event_day = match["event_start_utc"][:10]
         station_records = [r for r in records if r["station_id"] == station and r["event_date"]]
         prior = [r for r in station_records if r["event_date"] <= event_day]
-        selected = max(prior, key=lambda r: (r["event_date"], r["hour_utc"] or -1)) if prior else None
+        selected = None
+        if prior:
+            latest_date = max(r["event_date"] for r in prior)
+            latest_records = [r for r in prior if r["event_date"] == latest_date]
+            # A documented move/open event is more directly relevant to location
+            # history than an instrument or observing-practice event on the same day.
+            location_events = [r for r in latest_records if r["event_type"] in {"STATION MOVED", "STATION OPENED"}]
+            selected = location_events[0] if location_events else max(
+                latest_records, key=lambda r: r["hour_utc"] if r["hour_utc"] is not None else -1)
         row = {
             "event_day_id": match["event_day_id"],
             "station_id": station,
