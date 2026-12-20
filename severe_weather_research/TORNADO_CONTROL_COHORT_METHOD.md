@@ -11,6 +11,18 @@ Create a defensible comparison group for determining whether the environments as
 - The remaining 26 dates are listed in `acquisition/tornado_control_candidates.csv`.
 - Every one of those 26 is marked `screening_candidate_only` and `pending_official_review`. The absence of a tornado label in the original 30-case description is not proof that no tornado occurred. A dedicated workflow now retrieves the BTV IEM LSR archive around each candidate date and builds a separate tornado-keyword crosswalk for the control pool; this is a screening aid, not a substitute for official event review.
 
+## First IEM LSR screen — December 20, 2026
+
+The initial automated screen completed for all 26 candidate dates:
+
+- 26 monthly IEM LSR files read, covering 2,113 raw rows.
+- Six tornado/funnel-cloud keyword candidate rows appeared in the downloaded monthly files.
+- Two rows matched a control-candidate date window: August 16, 2007 (funnel cloud report near South Hero) and July 8, 2014 (funnel cloud near Potsdam; remark says it remained aloft).
+- **Zero matched explicit `TORNADO`-type LSR rows** were found in the 26 candidate date windows.
+- Other tornado-type rows in the downloaded months (including June 9, 2004 and July 18, 2022) fell outside the corresponding control date windows and were not assigned to a candidate control.
+
+This is encouraging screening evidence, but it is not enough to certify the 26 dates as non-tornadic. The IEM archive is incomplete; absence of a matched LSR does not establish absence of a tornado. The two funnel-cloud dates remain review items and should not be silently treated as ordinary controls.
+
 ## Required verification before control status
 
 1. Search NWS Local Storm Reports for tornado/funnel-cloud reports in the BTV CWA on each date.
