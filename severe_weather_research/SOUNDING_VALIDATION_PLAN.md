@@ -123,10 +123,10 @@ For the 2026-05-30 nominal 00Z Maniwaki sounding:
 
 - Header reports 126 total records; 55 are pressure-level records (15 standard and 40 other pressure levels), while 71 are non-pressure levels.
 - 54 pressure levels have temperature and dewpoint depression; 15 have reported geopotential height.
-- The non-pressure group contributes height-only winds. Across both pressure and non-pressure groups, 16 wind observations fall within 0–6 km AGL, with a maximum adjacent vertical gap of 670 m. This is substantially more useful for a wind-profile check than the pressure-level-only count would suggest.
+- The non-pressure group contributes height-only winds. Across both pressure and non-pressure groups, 17 wind observations fall within 0–6 km AGL, with a maximum adjacent vertical gap of 670 m. This is substantially more useful for a wind-profile check than the pressure-level-only count would suggest.
 - The launch occurred at 23:17Z on May 29, 43 minutes before the nominal May 30 00Z sounding hour.
 
-Across the 16 sounding sample, the number of wind observations with height in the lowest 6 km ranges from 16 at Maniwaki to 86 at Albany; the maximum adjacent wind-level gap ranges from 267 to 870 m. These are coverage diagnostics only. Before any profile is used for a calculation comparison, inspect the actual vertical distribution, quality flags, duplicate heights, lowest observed wind level, and top of profile. The lowest observed wind is not a true 10-m surface wind and should not be silently extrapolated to the ground.
+Across the 16 sounding sample, the number of wind observations with an AGL coordinate in the lowest 6 km ranges from 17 at Maniwaki to 86 at Albany; the maximum adjacent wind-level gap ranges from 267 to 870 m. These are coverage diagnostics only. Before any profile is used for a calculation comparison, inspect the actual vertical distribution, quality flags, duplicate heights, lowest observed wind level, and top of profile. The lowest observed wind is not a true 10-m surface wind and should not be silently extrapolated to the ground.
 
 The acquisition workflow now runs parser unit tests, downloads the four recent station archives, parses the May 29–30 sample, and uploads separate source and parsed-QA artifacts. The recent archives only cover 2026; they do not provide the 2004, 2008, 2012, or 2022 historical pilot soundings.
 
