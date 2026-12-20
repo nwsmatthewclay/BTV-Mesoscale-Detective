@@ -36,14 +36,19 @@ The preparation script produces two tables:
 
 Use the event-day plan for event-day composites and case-to-case comparisons. Use the track-level plan for track-specific diagnostics and provenance. Do not allow a day with two tornado tracks to count twice in a composite simply because it has two track records.
 
+For the derived diagnostic tables, apply a second explicit hierarchy: average hourly samples within each track first; average those track means equally within each event day; then calculate the cross-case distribution with one row per event day. This prevents a track with a longer time window or a multi-track event day from dominating the climatological sample.
+
 The composite weights are sampling weights, not probabilities, severity weights, or estimates of tornado occurrence likelihood.
 
 ## 4. Spatial sampling and missing track geometry
 
 - Use published start/end coordinates only when both endpoint pairs are present and valid.
+- A separately sourced NWS/LSR report coordinate may be retained as a `reported_point`; it is not a surveyed endpoint or track midpoint and must remain distinguishable in all tables.
 - Do not infer missing endpoints from a report point, town centroid, radar circulation or county centroid.
-- Track-level spatial sampling along a line is a later processing step; the current preparation stage records endpoint availability and does not claim to sample a tornado-scale path.
-- When endpoints are unavailable, retain the event-day environmental sample and flag the track as lacking complete coordinates. Do not fabricate a track center.
+- Tracks with distinct published endpoints receive start, midpoint and end samples. Coincident rounded endpoints are represented by one point, not a zero-length track line.
+- Report-location-only samples receive one point and a separate 3x3 neighborhood sensitivity sample; they are never treated as a track midpoint.
+- Current spatial manifest: 24 points across 10 tracks and 9 event days (8 track records with complete endpoint pairs, including one coincident rounded pair, plus 2 explicit report-location-only tracks). Ten tracks still have no spatial sample points.
+- When coordinates are unavailable, retain temporal/event-day metadata and flag the track. Do not fabricate a track center.
 
 ## 5. ERA5 diagnostic framework
 
@@ -57,7 +62,7 @@ All derived values must retain units, valid time, source dataset and calculation
 
 ## 6. Planned composite products
 
-After the GRIB sampling and physical-plausibility audits pass:
+The first diagnostic pass now runs successfully for the coordinate-available subset. The current expanded extraction is rebuilding profiles for the enlarged 9-event-day spatial subset. After the GRIB sampling and physical-plausibility audits pass:
 
 1. Build one event-day environmental time series per case.
 2. Create equal-event-day composites for the pre-event environment, using the timing classification above.
@@ -70,7 +75,10 @@ After the GRIB sampling and physical-plausibility audits pass:
 - The 16-day cohort is still provisional and source QA is incomplete.
 - Some track times are radar/report proxies and are deliberately sampled as full event days.
 - Several track endpoint pairs are not yet available.
-- The event-day sampling plan is metadata only; no ERA5 GRIB values have been extracted by this script.
-- No environmental composite, climatological probability, or operational threshold has been calculated.
+- The first completed diagnostic artifact covers 5 event days, 6 tracks, 28 primary track-hour rows and 224 separate neighborhood-sensitivity rows. Core thermodynamic and kinematic fields had 100% coverage after correcting MetPy parcel API handling.
+- The expanded spatial plan covers 9 event days and 10 tracks, but the new ERA5 profile extraction and equal-track-weighted diagnostic rerun are still pending.
+- The first five-event subset is selected by coordinate availability and is not a representative climatology.
+- The event-day diagnostics now average hourly values within each track, then average track means equally within each event day. The cross-event summary uses one row per event day.
+- No non-tornadic severe-weather control cohort, local threshold, probability or operational guidance has been established.
 
-The next scientific gate is to validate the cohort and sampling-plan outputs, then decode the acquired ERA5 files and run physical-plausibility checks before calculating any composite fields.
+The next scientific gate is to finish the expanded extraction, verify coverage and physical plausibility, and then build the equal-event-day comparison products. Independent sounding validation and a separately verified non-tornadic severe control sample remain necessary before interpreting any apparent local signal.
