@@ -1,5 +1,9 @@
 """Regression tests for event-day tornado diagnostic weighting and timing stratification."""
-import unittest\nimport numpy as np\nimport pandas as pd\n\nfrom severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import calc_one
+import unittest
+import numpy as np
+import pandas as pd
+
+from severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import calc_one
 
 from severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import (
     aggregate_event_day_diagnostics,
@@ -42,10 +46,6 @@ class TestEventDayWeighting(unittest.TestCase):
         self.assertEqual(float(event.loc[event.event_day_id == "DAY-B", "sbcape_jkg"].iloc[0]), 7.0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestMetPyProfileDiagnostics(unittest.TestCase):
     @staticmethod
     def synthetic_profile():
@@ -84,3 +84,7 @@ class TestMetPyProfileDiagnostics(unittest.TestCase):
         for field in ("shear01_kt", "shear03_kt", "shear06_kt",
                       "srh01_total", "srh03_total"):
             self.assertTrue(np.isfinite(result[field]), field)
+
+
+if __name__ == "__main__":
+    unittest.main()
