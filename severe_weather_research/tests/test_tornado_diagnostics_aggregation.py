@@ -1,4 +1,4 @@
-"""Regression tests for event-day tornado diagnostic weighting and timing stratification."""
+"""Regression tests for event-day weighting, MetPy calculations, and diagnostic QA."""
 import unittest
 import numpy as np
 import pandas as pd
