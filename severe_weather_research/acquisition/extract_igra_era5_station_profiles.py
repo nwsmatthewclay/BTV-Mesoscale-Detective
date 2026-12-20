@@ -174,15 +174,23 @@ def main():
                       "igra_surface_temperature_c": float(igra_surface.get("temperature_c", np.nan)),
                       "igra_surface_dewpoint_c": float(igra_surface.get("dewpoint_c", np.nan)),
                       "igra_surface_relative_humidity_pct": float(igra_surface.get("relative_humidity_pct", np.nan)),
+                      "igra_surface_u_wind_ms": float(igra_surface.get("u_wind_ms", np.nan)),
+                      "igra_surface_v_wind_ms": float(igra_surface.get("v_wind_ms", np.nan)),
                       "era5_surface_pressure_hpa": sp/100.0,
                       "era5_surface_temperature_c": t2m-273.15,
                       "era5_surface_dewpoint_c": d2m-273.15,
                       "era5_surface_relative_humidity_pct": rh2m,
+                      "era5_surface_u10_ms": u10, "era5_surface_v10_ms": v10,
                       "era5_profile_level_count": len(prof)}
-            for field in ("surface_pressure_hpa", "surface_temperature_c", "surface_dewpoint_c"):
+            for field in ("surface_pressure_hpa", "surface_temperature_c", "surface_dewpoint_c",
+                          "surface_relative_humidity_pct"):
                 left = prefix.get("igra_" + field, np.nan)
                 right = prefix.get("era5_" + field, np.nan)
                 prefix["era5_minus_igra_" + field] = right-left if _finite(left) and _finite(right) else np.nan
+            for field in ("u_wind_ms", "v_wind_ms"):
+                left = prefix.get("igra_surface_" + field, np.nan)
+                right = prefix.get("era5_surface_" + field.replace("_wind", "10"), np.nan)
+                prefix["era5_minus_igra_surface_" + field] = right-left if _finite(left) and _finite(right) else np.nan
             row = dict(prefix)
             for col in METRICS:
                 row[f"igra_{col}"] = igra_row.get(col, np.nan)
