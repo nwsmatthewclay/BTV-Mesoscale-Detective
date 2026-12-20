@@ -148,9 +148,12 @@ ERA5 grid extraction.
 - Tracks with absent or partial endpoint coordinates receive no guessed
   spatial points. Their temporal samples can still be retained for
   event-day/regional analysis.
-- Each point is intended for both nearest-gridpoint extraction and a 3x3
-  neighborhood sensitivity calculation. The manifest does not claim those
-  ERA5 values have already been extracted.
+- Start and end points are sampled at their nearest ERA5 grid cell.
+- The midpoint receives both its nearest grid cell and a separate 3x3
+  neighborhood sensitivity sample. A single reported point (when rounded
+  endpoints coincide) receives the same nearest-plus-neighborhood treatment.
+- The extractor preserves the sample role and grid-cell offsets so endpoint
+  samples are not mistaken for independent neighborhood samples.
 
 
 ## 11. Terrain-aware height reconstruction
