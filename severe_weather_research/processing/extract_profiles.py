@@ -17,7 +17,7 @@ def load_pressure_data(path):
     groups=[ds for ds in datasets if "isobaricInhPa" in ds.coords]
     if not groups: raise RuntimeError("No pressure-level GRIB groups decoded")
     ds=xr.merge(groups,compat="override",join="outer")
-    missing={"t","r","u","v"}-set(ds.data_vars)
+    missing={"t","r","u","v","z"}-set(ds.data_vars)
     if missing: raise RuntimeError(f"Missing required profile fields: {sorted(missing)}")
     return ds
 
