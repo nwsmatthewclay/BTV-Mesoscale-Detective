@@ -16,7 +16,7 @@ PRESSURE_VARIABLES = ["geopotential", "temperature", "u_component_of_wind",
                        "v_component_of_wind", "relative_humidity"]
 SINGLE_VARIABLES = ["2m_temperature", "2m_dewpoint_temperature",
                     "10m_u_component_of_wind", "10m_v_component_of_wind",
-                    "surface_pressure", "total_precipitation"]
+                    "surface_pressure", "geopotential", "total_precipitation"]
 
 def append_log(case_id, date, dataset, path, status, detail=""):
     META.mkdir(parents=True, exist_ok=True)
