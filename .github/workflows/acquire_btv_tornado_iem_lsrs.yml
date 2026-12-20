@@ -8,6 +8,8 @@ on:
       - ".github/workflows/acquire_btv_tornado_iem_lsrs.yml"
       - "severe_weather_research/acquisition/download_iem_tornado_lsrs.py"
       - "severe_weather_research/acquisition/qa_tornado_lsr_candidates.py"
+      - "severe_weather_research/acquisition/tornado_control_candidates.csv"
+      - "severe_weather_research/acquisition/tornado_control_candidate_days.csv"
   workflow_dispatch:
     inputs:
       wfo:
@@ -47,6 +49,12 @@ jobs:
           assert len(rows) == 17, f"Expected 17 event days, found {len(rows)}"
           assert len({row["EVENT_DAY_ID"] for row in rows}) == 17
           print(f"Validated {len(rows)} independent tornado event days")
+          control_path = Path("severe_weather_research/acquisition/tornado_control_candidate_days.csv")
+          with control_path.open(newline="", encoding="utf-8") as stream:
+              controls = list(csv.DictReader(stream))
+          assert len(controls) == 26, f"Expected 26 control candidates, found {len(controls)}"
+          assert len({row["EVENT_DAY_ID"] for row in controls}) == 26
+          print(f"Validated {len(controls)} provisional control candidates")
           PY
 
       - name: Download monthly IEM LSR CSVs
@@ -62,6 +70,21 @@ jobs:
             --cases severe_weather_research/acquisition/tornado_event_days.csv \
             --raw tornado_lsr_output/raw \
             --out tornado_lsr_output/qa
+
+      - name: Download monthly IEM LSR CSVs for control candidates
+        run: |
+          python severe_weather_research/acquisition/download_iem_tornado_lsrs.py \
+            --cases severe_weather_research/acquisition/tornado_control_candidate_days.csv \
+            --out tornado_lsr_output/control_raw \
+            --wfo "${{ inputs.wfo || 'BTV' }}" \
+            --expected-count 26
+
+      - name: Build control-candidate report crosswalk
+        run: |
+          python severe_weather_research/acquisition/qa_tornado_lsr_candidates.py \
+            --cases severe_weather_research/acquisition/tornado_control_candidate_days.csv \
+            --raw tornado_lsr_output/control_raw \
+            --out tornado_lsr_output/control_qa
 
       - name: Upload raw reports, manifests, and QA tables
         if: always()

@@ -28,6 +28,8 @@ def main() -> None:
     parser.add_argument("--wfo", default="BTV")
     parser.add_argument("--pause", type=float, default=0.5)
     parser.add_argument("--retries", type=int, default=4)
+    parser.add_argument("--expected-count", type=int, default=17,
+                        help="Expected number of unique event days in the case CSV")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -38,8 +40,8 @@ def main() -> None:
     if missing_case_cols:
         raise ValueError(f"Case file missing columns: {sorted(missing_case_cols)}")
     cases["DATE"] = pd.to_datetime(cases["DATE"], errors="raise")
-    if len(cases) != 17 or cases["EVENT_DAY_ID"].nunique() != 17:
-        raise ValueError("Expected exactly 17 unique tornado event days")
+    if len(cases) != args.expected_count or cases["EVENT_DAY_ID"].nunique() != args.expected_count:
+        raise ValueError(f"Expected exactly {args.expected_count} unique event days; found {len(cases)} rows and {cases['EVENT_DAY_ID'].nunique()} IDs")
 
     # Include adjacent days so reports just across month boundaries are not omitted.
     requested_dates = set()
