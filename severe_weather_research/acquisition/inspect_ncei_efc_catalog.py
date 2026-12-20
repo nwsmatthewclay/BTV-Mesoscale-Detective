@@ -66,6 +66,36 @@ def main():
         item for item in report["objects"]
         if str(item.get("name", "")).lower().endswith((".geojson", ".json"))
     ]
+
+    # Inspect one recent annual tornado file and the dataset documentation so
+    # the subsequent BTV crosswalk uses verified property names and provenance.
+    docs = {}
+    for filename in ("DOWNLOAD.md", "EFC_Dataset_README.md", "README.md"):
+        item = next((x for x in report["objects"] if x.get("name") == f"{PREFIX}{filename}"), None)
+        if item:
+            response = requests.get(item["media_link"], timeout=60)
+            response.raise_for_status()
+            (OUT / filename).write_text(response.text, encoding="utf-8")
+            docs[filename] = {"status": "downloaded", "bytes": len(response.content)}
+    sample_item = next((x for x in report["objects"] if x.get("name") == f"{PREFIX}tornado/2023_tornado_footprint.geojson"), None)
+    sample_schema = {"status": "not_found"}
+    if sample_item:
+        response = requests.get(sample_item["media_link"], timeout=120)
+        response.raise_for_status()
+        sample_data = response.json()
+        features = sample_data.get("features", [])
+        sample_schema = {
+            "status": "downloaded",
+            "feature_count": len(features),
+            "geojson_type": sample_data.get("type"),
+            "crs": sample_data.get("crs"),
+            "geometry_types": sorted({f.get("geometry", {}).get("type", "missing") for f in features}),
+            "property_keys": sorted({key for feature in features for key in (feature.get("properties") or {}).keys()}),
+            "sample_features": features[:3],
+        }
+        (OUT / "sample_2023_tornado_features.json").write_text(json.dumps(sample_schema, indent=2), encoding="utf-8")
+    report["documentation"] = docs
+    report["sample_2023_schema"] = sample_schema
     report["status"] = "pass" if report["objects"] else "review"
     (OUT / "ncei_efc_object_listing.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -73,6 +103,8 @@ def main():
         "attempts": report["attempts"],
         "objects_found": len(report["objects"]),
         "geojson_or_json_objects": len(report["geojson_objects"]),
+        "documentation": docs,
+        "sample_2023_schema": {k: v for k, v in sample_schema.items() if k != "sample_features"},
         "sample_names": [item.get("name") for item in report["geojson_objects"][:30]],
     }, indent=2))
     # Listing access is exploratory; a permission failure is recorded for review,
