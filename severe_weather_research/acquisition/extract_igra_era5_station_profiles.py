@@ -19,7 +19,8 @@ from severe_weather_research.acquisition.calculate_igra_profile_diagnostics impo
 G = 9.80665
 METRICS = ["sbcape_jkg", "sbcin_jkg", "mlcape_jkg", "mlcin_jkg", "mucape_jkg", "mucin_jkg",
            "pwat_mm", "dcape_jkg", "lr700_500_c_km", "shear01_base_to_top_kt",
-           "shear03_base_to_top_kt", "shear06_base_to_top_kt", "srh01_total", "srh03_total"]
+           "shear03_base_to_top_kt", "shear06_base_to_top_kt", "srh01_total", "srh03_total",
+           "bunkers_rm_u_ms", "bunkers_rm_v_ms", "bunkers_rm_speed_ms"]
 
 
 def distance_km(lat1, lon1, lat2, lon2):
@@ -64,6 +65,9 @@ def main():
             if len(igra_row) != 1:
                 raise RuntimeError(f"Expected one IGRA diagnostic row for {station} {nominal}; got {len(igra_row)}")
             igra_row = igra_row.iloc[0]
+            if str(match.igra_release_time_utc):
+                if pd.Timestamp(str(igra_row.release_time_utc)) != pd.Timestamp(str(match.igra_release_time_utc)):
+                    raise ValueError(f"Manifest/IGRA release-time mismatch for {station} {nominal}")
             base = float(igra_row.kinematic_base_height_m_agl)
             surface_candidates = igra_g[pd.to_numeric(igra_g["level_type_minor"], errors="coerce") == 1]
             if surface_candidates.empty:
@@ -204,6 +208,10 @@ def main():
             row["igra_thermo_status"] = igra_row.get("thermo_status", "")
             row["era5_thermo_status"] = thermo_diag.get("thermo_status", "")
             row["era5_kinematic_base_height_m_agl"] = wind_diag.get("kinematic_base_height_m_agl", np.nan)
+            row["igra_wind_level_count_0_6km"] = igra_row.get("wind_level_count_0_6km", np.nan)
+            row["era5_wind_level_count_0_6km"] = wind_diag.get("wind_level_count_0_6km", np.nan)
+            row["igra_max_wind_gap_0_6km_m"] = igra_row.get("max_wind_gap_0_6km_m", np.nan)
+            row["era5_max_wind_gap_0_6km_m"] = wind_diag.get("max_wind_gap_0_6km_m", np.nan)
             comparison_out.append(row)
             for i, level in prof.iterrows():
                 profiles_out.append({**prefix, "level_index": int(i), **level.to_dict()})
