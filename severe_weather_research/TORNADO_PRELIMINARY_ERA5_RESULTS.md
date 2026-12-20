@@ -1,11 +1,11 @@
 # BTV Tornado Environment — Preliminary ERA5 Results
 
 Updated: 2026-12-20  
-Status: **expanded first-pass diagnostics complete for eight time-anchored event days; not a final climatology**
+Status: **pre-EFC first-pass diagnostics complete for eight time-anchored event days; the expanded 18-event-day cohort is now being reacquired and reprocessed**
 
 ## Executive status
 
-The expanded ERA5 extraction and diagnostic pipeline now completes successfully.
+The extraction and diagnostic pipeline completed successfully for the earlier coordinate-available subset. Since that run, the NOAA/NCEI Event Footprint Catalog crosswalk expanded the provisional register to 18 event days / 22 tracks and the spatial plan to 46 points across 16 tracks and 14 event days. The new 18-day ERA5 acquisition is in progress. **The numerical results below describe the earlier eight-event subset only and are superseded by the next expanded diagnostic run.**
 
 - Provisional BTV tornado cohort: **16 event days / 20 track records**.
 - Current spatial manifest: **24 points across 10 tracks and 9 event days**. Eight track records have published endpoint pairs (one coincident after rounding) and two have separately labeled report-location-only points.
@@ -70,12 +70,12 @@ These contrasts support retaining multiple environment regimes in the analysis. 
 
 ## Data and cohort limitations
 
-1. **Spatial coverage is incomplete.** The current spatial manifest has 24 points across 10 tracks and 9 event days. Ten of the 20 track records still have no defensible spatial sample point.
-2. **The main composite has eight time-anchored event days.** One report-time-only case (2010-06-05) is isolated in a context table; event-day-only cases are not mixed into the touchdown-environment composite.
+1. **Spatial coverage is incomplete.** The earlier diagnostic run used 24 points across 10 tracks and 9 event days. The current expanded manifest has 46 points across 16 tracks and 14 event days; six of the 22 track records still have no defensible spatial sample point. The expanded profiles have not yet been processed.
+2. **The earlier main composite has eight time-anchored event days.** The current 18-day register contains 18 time-anchored tracks and four context-only tracks (two radar-context-only, one report-time-only, one event-day-only). The new composite will be rebuilt from the expanded profile artifact.
 3. **Timing quality varies.** The cohort contains verified/approximate occurrence windows, radar-context-only times, report-time-only records, and event-day-only records. Radar/report timestamps are not equivalent to tornado touchdown times.
 4. **Cohort verification is not complete.** Structural integrity passes, but source-level event truth and some track georeferencing remain open. The IEM LSR archive is incomplete and is used as a screening aid, not as definitive event truth.
 5. **ERA5 is a 0.25° reanalysis.** It describes the synoptic/mesoscale environment and cannot resolve tornado-scale circulations or damage-path intensity.
-6. **The control cohort is not yet validated.** Twenty-six non-tornadic severe-weather candidates have been assembled from the 30-case severe manifest. A separate IEM LSR screen is being run; none is yet labeled a confirmed non-tornadic control.
+6. **The control cohort is not yet validated.** Twenty-six non-tornadic severe-weather candidates have been assembled from the 30-case severe manifest. The first IEM LSR screen found two matched funnel-cloud reports and zero matched explicit tornado-type LSR rows, but none is yet labeled a confirmed non-tornadic control.
 
 ## Processing corrections and QA
 
