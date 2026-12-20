@@ -19,7 +19,7 @@ import metpy.calc as mpcalc
 
 GAP_LIMIT_M = 1500.0
 DIAGNOSTIC_COLUMNS = [
-    "sbcape_jkg", "sbcin_jkg", "surface_lcl_hpa", "surface_lcl_temp_c",
+    "sbcape_jkg", "sbcin_jkg", "surface_lcl_hpa", "surface_lcl_temp_c", "pwat_mm", "dcape_jkg", "dcape_min_temp_c",
     "surface_lcl_height_m_agl", "mlcape_jkg", "mlcin_jkg", "ml_lcl_hpa",
     "mucape_jkg", "mucin_jkg", "mu_parcel_pressure_hpa",
     "lr03_c_km", "lr700_500_c_km", "bunkers_rm_u_ms", "bunkers_rm_v_ms",
@@ -145,6 +145,20 @@ def calc_one(g):
         out.update({"mucape_jkg":np.nan,"mucin_jkg":np.nan,
                     "mu_parcel_pressure_hpa":np.nan,"mu_error":str(e)[:180]})
 
+    # Column-integrated water vapor and downdraft buoyancy diagnostics.
+    try:
+        pwat = mpcalc.precipitable_water(dd, pp)
+        out["pwat_mm"] = float(pwat.to("mm").magnitude)
+    except Exception as e:
+        out.update({"pwat_mm":np.nan,"pwat_error":str(e)[:180]})
+    try:
+        dcape, dcape_min_temp = mpcalc.downdraft_cape(pp, tt, dd)
+        out.update({"dcape_jkg":float(dcape.to("J/kg").magnitude),
+                    "dcape_min_temp_c":float(dcape_min_temp.to("degC").magnitude)})
+    except Exception as e:
+        out.update({"dcape_jkg":np.nan,"dcape_min_temp_c":np.nan,
+                    "dcape_error":str(e)[:180]})
+
     # Interpolate environmental temperatures to 0 and 3 km AGL.
     # Include the ERA5 2-m surface temperature at 0 m AGL for the low-level lapse rate.
     lapse_z=np.concatenate(([0.0],zz.to('m').magnitude))
@@ -158,41 +172,54 @@ def calc_one(g):
     out["lr700_500_c_km"]=(t700-t500)/((z500-z700)/1000) if np.isfinite(t700+t500+z700+z500) and z500>z700 else np.nan
 
     # Kinematic calculations require adequate vertical coverage and no large
-    # unresolved height gaps through the 0-6 km layer.
-    h=zz.to('m').magnitude
-    ph=pp.to('hPa').magnitude
-    keep=np.isfinite(h+uu.magnitude+vv.magnitude+ph)
-    h=h[keep]; uw=uu.magnitude[keep]; vw=vv.magnitude[keep]; pres=ph[keep]
-    order=np.argsort(h); h=h[order]; uw=uw[order]; vw=vw[order]; pres=pres[order]
-    if len(h)<8 or h[0]>250 or h[-1]<6000 or np.max(np.diff(h[(h<=6500)]))>GAP_LIMIT_M:
-        raise ValueError("Insufficient or discontinuous wind profile for 0-6 km kinematics")
-    # Interpolate winds and pressure to 250-m AGL levels to make the
-    # integration grid explicit. MetPy Bunkers/bulk-shear APIs require
-    # pressure, u, v, and height profiles.
-    hg=np.arange(0,6001,250,dtype=float)
-    ug=np.interp(hg,h,uw); vg=np.interp(hg,h,vw)
-    pg=np.interp(hg,h,pres)
-    hq=hg*units.meter; pq=pg*units.hectopascal
-    uq=ug*units('m/s'); vq=vg*units('m/s')
-    rm,lm,mean=mpcalc.bunkers_storm_motion(pq,uq,vq,hq)
-    out.update({"bunkers_rm_u_ms":float(rm[0].to('m/s').magnitude),
-                "bunkers_rm_v_ms":float(rm[1].to('m/s').magnitude),
-                "bunkers_lm_u_ms":float(lm[0].to('m/s').magnitude),
-                "bunkers_lm_v_ms":float(lm[1].to('m/s').magnitude)})
-    for depth,label in [(1000,"01"),(3000,"03"),(6000,"06")]:
-        bs=mpcalc.bulk_shear(pq,uq,vq,hq,depth=depth*units.meter)
-        out[f"shear{label}_ms"]=float(np.hypot(bs[0].magnitude,bs[1].magnitude))
-        out[f"shear{label}_kt"]=float((np.hypot(bs[0].magnitude,bs[1].magnitude)*units('m/s')).to('kt').magnitude)
-    pos,neg,total=mpcalc.storm_relative_helicity(hq,uq,vq,depth=1000*units.meter,
-        storm_u=rm[0],storm_v=rm[1])
-    pos3,neg3,total3=mpcalc.storm_relative_helicity(hq,uq,vq,depth=3000*units.meter,
-        storm_u=rm[0],storm_v=rm[1])
-    out.update({"srh01_positive":float(pos.to('m^2/s^2').magnitude),
-                "srh01_negative":float(neg.to('m^2/s^2').magnitude),
-                "srh01_total":float(total.to('m^2/s^2').magnitude),
-                "srh03_positive":float(pos3.to('m^2/s^2').magnitude),
-                "srh03_negative":float(neg3.to('m^2/s^2').magnitude),
-                "srh03_total":float(total3.to('m^2/s^2').magnitude)})
+    # unresolved height gaps through the 0-6 km layer. A kinematic failure
+    # must not discard valid thermodynamic diagnostics already calculated.
+    kinematic_fields = [
+        "bunkers_rm_u_ms", "bunkers_rm_v_ms", "bunkers_lm_u_ms", "bunkers_lm_v_ms",
+        "shear01_ms", "shear01_kt", "shear03_ms", "shear03_kt",
+        "shear06_ms", "shear06_kt", "srh01_positive", "srh01_negative",
+        "srh01_total", "srh03_positive", "srh03_negative", "srh03_total",
+    ]
+    try:
+        h=zz.to('m').magnitude
+        ph=pp.to('hPa').magnitude
+        keep=np.isfinite(h+uu.magnitude+vv.magnitude+ph)
+        h=h[keep]; uw=uu.magnitude[keep]; vw=vv.magnitude[keep]; pres=ph[keep]
+        order=np.argsort(h); h=h[order]; uw=uw[order]; vw=vw[order]; pres=pres[order]
+        low_level_h=h[h<=6500]
+        if len(h)<8 or h[0]>250 or h[-1]<6000 or len(low_level_h)<2 or np.max(np.diff(low_level_h))>GAP_LIMIT_M:
+            raise ValueError("Insufficient or discontinuous wind profile for 0-6 km kinematics")
+        # Interpolate winds and pressure to a regular 250-m AGL grid.
+        hg=np.arange(0,6001,250,dtype=float)
+        ug=np.interp(hg,h,uw); vg=np.interp(hg,h,vw)
+        pg=np.interp(hg,h,pres)
+        hq=hg*units.meter; pq=pg*units.hectopascal
+        uq=ug*units('m/s'); vq=vg*units('m/s')
+        rm,lm,mean=mpcalc.bunkers_storm_motion(pq,uq,vq,hq)
+        out.update({"bunkers_rm_u_ms":float(rm[0].to('m/s').magnitude),
+                    "bunkers_rm_v_ms":float(rm[1].to('m/s').magnitude),
+                    "bunkers_lm_u_ms":float(lm[0].to('m/s').magnitude),
+                    "bunkers_lm_v_ms":float(lm[1].to('m/s').magnitude)})
+        for depth,label in [(1000,"01"),(3000,"03"),(6000,"06")]:
+            bs=mpcalc.bulk_shear(pq,uq,vq,hq,depth=depth*units.meter)
+            magnitude=float(np.hypot(bs[0].magnitude,bs[1].magnitude))
+            out[f"shear{label}_ms"]=magnitude
+            out[f"shear{label}_kt"]=float((magnitude*units('m/s')).to('kt').magnitude)
+        pos,neg,total=mpcalc.storm_relative_helicity(hq,uq,vq,depth=1000*units.meter,
+            storm_u=rm[0],storm_v=rm[1])
+        pos3,neg3,total3=mpcalc.storm_relative_helicity(hq,uq,vq,depth=3000*units.meter,
+            storm_u=rm[0],storm_v=rm[1])
+        out.update({"srh01_positive":float(pos.to('m^2/s^2').magnitude),
+                    "srh01_negative":float(neg.to('m^2/s^2').magnitude),
+                    "srh01_total":float(total.to('m^2/s^2').magnitude),
+                    "srh03_positive":float(pos3.to('m^2/s^2').magnitude),
+                    "srh03_negative":float(neg3.to('m^2/s^2').magnitude),
+                    "srh03_total":float(total3.to('m^2/s^2').magnitude)})
+        out["kinematic_status"]="pass"
+    except Exception as e:
+        out.update({field:np.nan for field in kinematic_fields})
+        out["kinematic_status"]="review"
+        out["kinematic_error"]=f"{type(e).__name__}: {e}"[:220]
     out["usable_pressure_levels"]=int(len(g))
     out["max_height_m_agl"]=float(np.nanmax(z))
     sorted_z=np.sort(z[np.isfinite(z)])
@@ -276,8 +303,8 @@ def main():
                           "p75":vals.quantile(.75) if len(vals) else np.nan})
         pd.DataFrame(stats).to_csv(out/"tornado_event_day_parameter_summary.csv",index=False)
     primary_frame=pd.DataFrame(results)
-    critical_fields=["sbcape_jkg","mlcape_jkg","mucape_jkg","shear01_kt","shear03_kt",
-                     "shear06_kt","srh01_total","srh03_total"]
+    critical_fields=["sbcape_jkg","mlcape_jkg","mucape_jkg","pwat_mm","dcape_jkg",
+                     "shear01_kt","shear03_kt","shear06_kt","srh01_total","srh03_total"]
     diagnostic_coverage={
         col:{"valid":int(primary_frame[col].notna().sum()),
              "total":int(len(primary_frame)),
@@ -291,7 +318,7 @@ def main():
     ]
     summary={"status":"pass" if results and not errors and not qa_failures else "review",
              "primary_diagnostic_rows":len(results),"neighborhood_rows":len(sens),
-             "errors":len(errors),"error_examples":errors[:25],
+             "errors":len(errors),"error_examples":errors[:25],\n             "kinematic_review_rows":int((primary_frame.get("kinematic_status",pd.Series(dtype=str))=="review").sum()),
              "diagnostic_coverage":diagnostic_coverage,"qa_failures":qa_failures,
              "event_days":int(primary_frame.event_day_id.nunique()) if results else 0,
              "tracks":int(primary_frame.track_id.nunique()) if results else 0,
@@ -307,7 +334,7 @@ def main():
                       "Surface parcel uses ERA5 surface pressure and 2-m temperature/dewpoint with 10-m wind.",
                       "Mixed-layer parcel depth 100 hPa; most-unstable parcel search depth 300 hPa.",
                       "Bunkers right mover is used for SRH; 0-6 km wind profile is interpolated every 250 m.",
-                      "DCAPE and precipitable water are not calculated in this first pass.",
+                      "Precipitable water uses the reconstructed surface-to-profile column; DCAPE uses MetPy downdraft_cape.",
                       "ERA5 is a 0.25-degree reanalysis and cannot resolve tornado-scale circulations."]}
     (out/"tornado_diagnostics_summary.json").write_text(json.dumps(summary,indent=2,default=json_default)+"\n")
     (out/"tornado_diagnostic_errors.json").write_text(json.dumps(errors,indent=2,default=json_default)+"\n")
