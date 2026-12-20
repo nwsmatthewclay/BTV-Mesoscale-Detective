@@ -7,14 +7,6 @@ on:
     paths:
       - .github/workflows/extract_btv_tornado_era5_profiles.yml
       - severe_weather_research/acquisition/extract_tornado_era5_profiles.py
-  workflow_dispatch:
-    inputs:
-      run_id:
-        description: "Successful acquisition run containing btv-tornado-era5-cohort"
-        required: true
-        default: "49158824050"
-        type: string
-
 permissions:
   actions: read
   contents: read
@@ -32,8 +24,8 @@ jobs:
         with:
           name: btv-tornado-era5-cohort
           path: era5_artifact
-          run-id: \${{ steps.source.outputs.run_id }}
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          run-id: 49158824050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
