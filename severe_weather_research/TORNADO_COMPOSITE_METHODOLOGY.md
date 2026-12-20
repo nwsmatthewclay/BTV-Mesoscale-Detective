@@ -27,6 +27,8 @@ Each track row carries an explicit `time_basis`:
 
 This prevents report issuance times and radar circulation windows from being silently promoted to tornado occurrence times. Original source notes and confidence fields remain attached to every normalized track.
 
+For the touchdown-environment composite, only `verified_occurrence_window`, `approximate_occurrence_window`, `verified_occurrence_time`, and `approximate_occurrence_time` are considered **time-anchored**. `radar_context_only`, `report_time_only`, and `event_day_only` are written to a separate context dataset and are not pooled into the time-anchored composite.
+
 ## 3. Two complementary sampling products
 
 The preparation script produces two tables:
@@ -54,15 +56,15 @@ The composite weights are sampling weights, not probabilities, severity weights,
 
 ERA5 is used to describe the synoptic and mesoscale environment surrounding the event, not to resolve tornado-scale circulations. The current acquisition requests hourly pressure-level and single-level fields. After GRIB integrity and decoding checks, the planned environmental diagnostics include:
 
-- Thermodynamics: SBCAPE, MLCAPE, MUCAPE, CIN, LCL, precipitable water and low-/mid-level lapse rates.
-- Kinematics: 0–1-km and 0–3-km SRH where supported by the vertical profile, 0–6-km bulk shear, and low-level wind fields.
+- First-pass thermodynamics: SBCAPE, MLCAPE, MUCAPE, CIN, LCL, and low-/mid-level lapse rates. Precipitable water and DCAPE remain planned additions.
+- First-pass kinematics: Bunkers right/left movers, vector 0–1/0–3/0–6-km bulk shear, and 0–1/0–3-km SRH with positive/negative contributions.
 - Synoptic context: 500-hPa height/geopotential and winds, sea-level pressure, surface temperature/dewpoint and low-level moisture.
 
 All derived values must retain units, valid time, source dataset and calculation method. ERA5-derived diagnostics must be clearly distinguished from values quoted in NWS event reviews or SPC mesoanalysis.
 
 ## 6. Planned composite products
 
-The first diagnostic pass now runs successfully for the coordinate-available subset. The current expanded extraction is rebuilding profiles for the enlarged 9-event-day spatial subset. After the GRIB sampling and physical-plausibility audits pass:
+The expanded extraction and first-pass diagnostics now run successfully for the coordinate-available subset. Eight event days have time-anchored diagnostics; one report-time-only event day is retained separately as context. After the GRIB sampling and physical-plausibility audits pass:
 
 1. Build one event-day environmental time series per case.
 2. Create equal-event-day composites for the pre-event environment, using the timing classification above.
@@ -75,10 +77,12 @@ The first diagnostic pass now runs successfully for the coordinate-available sub
 - The 16-day cohort is still provisional and source QA is incomplete.
 - Some track times are radar/report proxies and are deliberately sampled as full event days.
 - Several track endpoint pairs are not yet available.
-- The first completed diagnostic artifact covers 5 event days, 6 tracks, 28 primary track-hour rows and 224 separate neighborhood-sensitivity rows. Core thermodynamic and kinematic fields had 100% coverage after correcting MetPy parcel API handling.
-- The expanded spatial plan covers 9 event days and 10 tracks, but the new ERA5 profile extraction and equal-track-weighted diagnostic rerun are still pending.
-- The first five-event subset is selected by coordinate availability and is not a representative climatology.
-- The event-day diagnostics now average hourly values within each track, then average track means equally within each event day. The cross-event summary uses one row per event day.
-- No non-tornadic severe-weather control cohort, local threshold, probability or operational guidance has been established.
+- Expanded ERA5 extraction produced 19,082 profile rows, 130 point/time samples, 10 tracks across 9 event days, and zero extraction errors. All 24 spatial sample points were processed.
+- Expanded diagnostics produced 66 primary track-hour rows and 528 separate 3x3-neighborhood sensitivity rows. Core thermodynamic and kinematic fields had 100% coverage.
+- Eight time-anchored event days (9 tracks) enter the main composite. The June 5, 2010 report-time-only track (24 hourly samples) is kept in a separate context table.
+- Event-day diagnostics average hourly values within each track, then average track means equally within each event day. Cross-event distributions use one row per time-anchored event day.
+- Twenty-six candidate severe-weather control dates have been assembled from the 30-case manifest. A separate IEM LSR screen is being run; none is yet a confirmed non-tornadic control.
+- NOAA/NCEI's Event Footprint Catalog is identified as a priority georeferencing source for 2010-current tracks.
+- No local threshold, probability, or operational guidance has been established.
 
-The next scientific gate is to finish the expanded extraction, verify coverage and physical plausibility, and then build the equal-event-day comparison products. Independent sounding validation and a separately verified non-tornadic severe control sample remain necessary before interpreting any apparent local signal.
+The next scientific gates are to finish source-level cohort verification, screen and validate the control cases, georeference remaining tracks where official sources support it, add PWAT/DCAPE, and validate a subset of ERA5 profiles against independent observed soundings.
