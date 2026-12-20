@@ -27,7 +27,7 @@ DIAGNOSTIC_COLUMNS = [
     "shear03_ms", "shear03_kt", "shear06_ms", "shear06_kt",
     "srh01_positive", "srh01_negative", "srh01_total",
     "srh03_positive", "srh03_negative", "srh03_total",
-    "usable_pressure_levels", "max_height_m_agl", "max_vertical_gap_m",
+    "usable_pressure_levels", "max_height_m_agl", "max_vertical_gap_0_6km_m", "max_profile_vertical_gap_m",
 ]
 
 def json_default(value):
@@ -195,7 +195,10 @@ def calc_one(g):
                 "srh03_total":float(total3.to('m^2/s^2').magnitude)})
     out["usable_pressure_levels"]=int(len(g))
     out["max_height_m_agl"]=float(np.nanmax(z))
-    out["max_vertical_gap_m"]=float(np.max(np.diff(np.sort(z))))
+    sorted_z=np.sort(z[np.isfinite(z)])
+    out["max_profile_vertical_gap_m"]=float(np.max(np.diff(sorted_z))) if len(sorted_z)>1 else np.nan
+    low_level_z=np.sort(z[np.isfinite(z) & (z<=6500)])
+    out["max_vertical_gap_0_6km_m"]=float(np.max(np.diff(low_level_z))) if len(low_level_z)>1 else np.nan
     return out
 
 def main():
@@ -246,11 +249,26 @@ def main():
                           "p25":vals.quantile(.25) if len(vals) else np.nan,
                           "p75":vals.quantile(.75) if len(vals) else np.nan})
         pd.DataFrame(stats).to_csv(out/"tornado_event_day_parameter_summary.csv",index=False)
-    summary={"status":"pass" if results and not errors else "review",
+    primary_frame=pd.DataFrame(results)
+    critical_fields=["sbcape_jkg","mlcape_jkg","mucape_jkg","shear01_kt","shear03_kt",
+                     "shear06_kt","srh01_total","srh03_total"]
+    diagnostic_coverage={
+        col:{"valid":int(primary_frame[col].notna().sum()),
+             "total":int(len(primary_frame)),
+             "valid_pct":float(100*primary_frame[col].notna().mean()) if len(primary_frame) and col in primary_frame else 0.0}
+        for col in DIAGNOSTIC_COLUMNS if col in primary_frame.columns
+    }
+    qa_failures=[
+        f"{col}: only {diagnostic_coverage.get(col, {}).get('valid_pct', 0):.1f}% valid"
+        for col in critical_fields
+        if diagnostic_coverage.get(col, {}).get("valid_pct", 0) < 90.0
+    ]
+    summary={"status":"pass" if results and not errors and not qa_failures else "review",
              "primary_diagnostic_rows":len(results),"neighborhood_rows":len(sens),
              "errors":len(errors),"error_examples":errors[:25],
-             "event_days":int(pd.DataFrame(results).event_day_id.nunique()) if results else 0,
-             "tracks":int(pd.DataFrame(results).track_id.nunique()) if results else 0,
+             "diagnostic_coverage":diagnostic_coverage,"qa_failures":qa_failures,
+             "event_days":int(primary_frame.event_day_id.nunique()) if results else 0,
+             "tracks":int(primary_frame.track_id.nunique()) if results else 0,
              "notes":["Primary sample: midpoint nearest grid point; reported point used only where no resolved line exists.",
                       "Neighborhood sensitivity is separate and is not pooled into primary sample.",
                       "Surface parcel uses ERA5 surface pressure and 2-m temperature/dewpoint with 10-m wind.",
