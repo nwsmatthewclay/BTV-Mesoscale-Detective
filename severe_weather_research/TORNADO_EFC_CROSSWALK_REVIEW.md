@@ -44,7 +44,8 @@ Documentation:
 - EFC source: SED; WFO: BTV; EF0; event time 21:14Z.
 - Endpoints: 44.8933,-71.5167 to 44.8967,-71.5081; path length 0.48 mi.
 - The coordinates are just west of the Connecticut River near the Vermont–New Hampshire border.
-- **Recommendation:** add as a provisional BTV candidate with moderate confidence, pending confirmation that the footprint lies within the BTV CWA and review of the original WFO/Storm Data narrative. Do not infer a more specific town from the coordinates alone.
+- This is a separate Vermont-side BTV EFC SED feature, not the two July 26, 2011 Kirkland/Oneida County tracks documented by NWS Binghamton; those BGM tracks remain excluded from the BTV cohort.
+- **Recommendation:** add as a provisional BTV candidate with moderate confidence, pending final confirmation that the footprint lies within the BTV CWA and review of the original WFO/Storm Data narrative. Do not infer a more specific town from the coordinates alone.
 
 ### May 29, 2026 — St. Lawrence County, NY
 
