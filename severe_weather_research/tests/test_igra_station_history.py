@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from severe_weather_research.acquisition.audit_igra_station_history import (
-    parse_metadata_record, build_match_audit,
+    parse_metadata_record, build_match_audit, build_location_consistency, distance_km,
 )
 
 
@@ -41,6 +41,26 @@ class TestIGRAStationHistory(unittest.TestCase):
         line[89:91] = list("99")
         parsed = parse_metadata_record("".join(line))
         self.assertIsNone(parsed["event_date"])
+
+    def test_historical_coordinate_discrepancy_is_flagged_not_accepted(self):
+        records = [
+            parse_metadata_record(record(year=2000, lat=47.9, lon=-70.25)),
+            parse_metadata_record(record(year=2010, lat=47.9, lon=-70.25)),
+        ]
+        manifest = [{
+            "event_day_id":"DAY-A", "station_id":"USM00074389",
+            "station_name":"Gray Maine", "event_start_utc":"2012-05-29T19:25:00Z",
+            "igra_nominal_time_utc":"2012-05-30T00:00:00Z",
+            "station_latitude":"43.8925", "station_longitude":"-70.2572",
+        }]
+        rows = build_location_consistency(manifest, records)
+        self.assertEqual(len(rows), 1)
+        self.assertGreater(rows[0]["distance_from_current_inventory_km"], 400)
+        self.assertEqual(rows[0]["location_consistency"], "major_discrepancy_gt_20km")
+        self.assertFalse(rows[0]["accepted_for_era5_matching"])
+
+    def test_distance_zero_for_identical_coordinates(self):
+        self.assertAlmostEqual(distance_km(42.75, -73.8, 42.75, -73.8), 0.0)
 
     def test_match_uses_latest_record_on_or_before_event(self):
         records = [
