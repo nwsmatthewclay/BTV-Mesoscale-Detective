@@ -1,0 +1,148 @@
+name: Acquire Historical IGRA Tornado Validation Soundings
+
+on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - .github/workflows/acquire_historical_igra_validation_soundings.yml
+      - severe_weather_research/acquisition/parse_igra_soundings.py
+      - severe_weather_research/acquisition/igra_station_elevations.json
+      - severe_weather_research/tests/test_igra_parser.py
+
+permissions:
+  contents: read
+
+jobs:
+  acquire-historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/btv-tornado-lsr-acquisition
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run IGRA parser regression tests
+        run: python -m unittest severe_weather_research.tests.test_igra_parser -v
+      - name: Download period-of-record archives and extract pilot launch windows
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from zipfile import ZipFile
+          from io import TextIOWrapper
+          import hashlib
+          import json
+          from severe_weather_research.acquisition.parse_igra_soundings import parse_header
+
+          # Include the event-date 12Z launch and the following-date 00Z launch
+          # for the nearest stations and one useful alternate where available.
+          targets = {
+              "CAM00071722": {
+                  "2004-06-09", "2004-06-10",
+              },
+              "USM00074389": {
+                  "2008-07-18", "2008-07-19",
+                  "2011-07-26", "2011-07-27",
+                  "2012-05-29", "2012-05-30",
+                  "2022-07-18", "2022-07-19",
+              },
+              "USM00072518": {
+                  "2004-06-09", "2004-06-10",
+                  "2008-07-18", "2008-07-19",
+                  "2012-05-29", "2012-05-30",
+                  "2022-07-18", "2022-07-19",
+              },
+          }
+          out = Path("igra_historical")
+          out.mkdir(exist_ok=True)
+          report = [
+              "NOAA/NCEI IGRA v2.2 period-of-record targeted extraction",
+              "Source directory: https://www.ncei.noaa.gov/pub/data/igra/data/data-por/",
+              "Selected nominal sounding dates; all available nominal hours are retained.",
+              "Only selected sounding records are stored in this artifact; full archives are not.",
+              "",
+          ]
+          extracted = []
+          for station, dates in targets.items():
+              filename = f"{station}-data.txt.zip"
+              url = "https://www.ncei.noaa.gov/pub/data/igra/data/data-por/" + filename
+              archive_path = Path("/tmp") / filename
+              digest = hashlib.sha256()
+              size = 0
+              request = Request(url, headers={"User-Agent": "BTV-Mesoscale-Detective/1.0"})
+              with urlopen(request, timeout=180) as response, archive_path.open("wb") as dest:
+                  while True:
+                      chunk = response.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      dest.write(chunk)
+                      digest.update(chunk)
+                      size += len(chunk)
+              selected_path = out / f"{station}-selected-soundings.txt"
+              found = []
+              with ZipFile(archive_path) as archive:
+                  members = [name for name in archive.namelist() if not name.endswith("/")]
+                  if len(members) != 1:
+                      raise RuntimeError(f"Unexpected archive members for {station}: {members}")
+                  with archive.open(members[0]) as binary, selected_path.open("w", encoding="ascii") as dest:
+                      source = TextIOWrapper(binary, encoding="ascii", errors="replace")
+                      while True:
+                          header_line = source.readline()
+                          if not header_line:
+                              break
+                          if not header_line.startswith("#"):
+                              raise RuntimeError(f"Unexpected non-header record in {station} archive")
+                          header = parse_header(header_line)
+                          level_lines = []
+                          for _ in range(header["num_levels_reported"]):
+                              record = source.readline()
+                              if not record:
+                                  raise RuntimeError(f"Truncated sounding in {station}: {header}")
+                              level_lines.append(record)
+                          date = f"{header['year']:04d}-{header['month']:02d}-{header['day']:02d}"
+                          if date in dates and header["nominal_hour_utc"] in (0, 12):
+                              dest.write(header_line)
+                              dest.writelines(level_lines)
+                              found.append({
+                                  "date": date, "nominal_hour_utc": header["nominal_hour_utc"],
+                                  "release_time_hhmm": header["release_time_hhmm"],
+                                  "num_levels_reported": header["num_levels_reported"],
+                              })
+              archive_path.unlink(missing_ok=True)
+              if selected_path.stat().st_size == 0:
+                  selected_path.unlink()
+              else:
+                  extracted.append(str(selected_path))
+              report.append(f"{station} | {size} archive bytes | sha256 {digest.hexdigest()} | extracted {len(found)} soundings")
+              for item in found:
+                  report.append("  " + json.dumps(item, sort_keys=True))
+              print(f"{station}: extracted {len(found)} target soundings from {size:,} archive bytes")
+          if not extracted:
+              raise RuntimeError("No target soundings found in the selected IGRA archives")
+          (out / "README.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+          (out / "selected_files.json").write_text(json.dumps(extracted, indent=2) + "\n", encoding="utf-8")
+          PY
+      - name: Parse historical launch windows and produce QA
+        run: |
+          python severe_weather_research/acquisition/parse_igra_soundings.py \
+            --input igra_historical/*-selected-soundings.txt \
+            --output-dir igra_historical_qa \
+            --station-elevations severe_weather_research/acquisition/igra_station_elevations.json
+      - name: Upload selected historical source soundings
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-igra-historical-selected-soundings
+          path: igra_historical/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Upload historical sounding QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-igra-historical-sounding-qa
+          path: igra_historical_qa/
+          retention-days: 30
+          if-no-files-found: error
