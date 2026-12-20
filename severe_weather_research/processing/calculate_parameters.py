@@ -47,6 +47,15 @@ def diagnostics(group):
     valid=np.isfinite(p)&np.isfinite(t)&np.isfinite(td)&np.isfinite(u)&np.isfinite(v)
     p,t,td,u,v=p[valid],t[valid],td[valid],u[valid],v[valid]
     out={}
+    try:
+        from kinematics import calculate_kinematics
+        kinematic_fields = [
+            "pressure_hpa", "u_ms", "v_ms", "geopotential_m2_s2",
+            "surface_pressure_hpa", "surface_geopotential_m2_s2", "u10_ms", "v10_ms",
+        ]
+        out.update(calculate_kinematics({name: group[name].to_numpy(float) for name in kinematic_fields}))
+    except Exception as e:
+        out["kinematics_error"] = str(e)[:300]
     if len(p)<8: out['profile_error']='fewer than 8 complete levels'; return out
     # CAPE/CIN convenience functions perform parcel selection and parcel-profile integration.
     try:
