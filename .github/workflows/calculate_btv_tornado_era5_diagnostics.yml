@@ -1,0 +1,49 @@
+name: Calculate BTV Tornado ERA5 Diagnostics
+
+on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - .github/workflows/calculate_btv_tornado_era5_diagnostics.yml
+      - severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/btv-tornado-lsr-acquisition
+      - name: Download validated ERA5 profiles
+        uses: actions/download-artifact@v4
+        with:
+          name: btv-tornado-era5-profiles
+          path: profile_artifact
+          run-id: 50635909000
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install diagnostics dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas scipy metpy
+      - name: Calculate track-hour and event-day diagnostics
+        run: |
+          python severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py \
+            --profiles profile_artifact/era5_profiles/tornado_era5_profiles.csv \
+            --output-dir tornado_diagnostics
+      - name: Upload diagnostics and QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-tornado-era5-diagnostics
+          path: tornado_diagnostics/
+          retention-days: 30
+          if-no-files-found: warn
