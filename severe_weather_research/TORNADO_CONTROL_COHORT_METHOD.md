@@ -9,7 +9,7 @@ Create a defensible comparison group for determining whether the environments as
 - The 30-case manifest contains 30 severe-weather event days.
 - Four days overlap known tornado event days already in the BTV tornado register: 2004-06-09, 2008-07-18, 2012-05-29, and 2022-07-18. These are excluded from the control candidate list.
 - The remaining 26 dates are listed in `acquisition/tornado_control_candidates.csv`.
-- Every one of those 26 is marked `screening_candidate_only` and `pending_official_review`. The absence of a tornado label in the original 30-case description is not proof that no tornado occurred.
+- Every one of those 26 is marked `screening_candidate_only` and `pending_official_review`. The absence of a tornado label in the original 30-case description is not proof that no tornado occurred. A dedicated workflow now retrieves the BTV IEM LSR archive around each candidate date and builds a separate tornado-keyword crosswalk for the control pool; this is a screening aid, not a substitute for official event review.
 
 ## Required verification before control status
 

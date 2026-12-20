@@ -13,7 +13,10 @@ The tornado-specific workstream is now maintained separately from the initial fi
 - First ERA5 diagnostic pass: 5 event days, 6 tracks, 28 primary rows and 224 3x3-neighborhood sensitivity rows. Core thermodynamic and kinematic fields passed 100% coverage QA after fixing MetPy parcel handling.
 - Expanded profile extraction for the 9-event-day spatial subset is being run from the existing 16-day ERA5 archive. The diagnostics workflow automatically consumes its artifact when extraction completes.
 
+The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. A separate IEM LSR acquisition/crosswalk now screens these 26 dates for possible tornado reports; until that source review is complete, none is labeled a confirmed non-tornadic control.
+
 Key research documents:
+- [Tornado control cohort method](TORNADO_CONTROL_COHORT_METHOD.md)
 - [Tornado cohort audit](TORNADO_COHORT_AUDIT.md)
 - [ERA5 sampling and composite methodology](TORNADO_COMPOSITE_METHODOLOGY.md)
 - [ERA5 kinematics method](processing/KINEMATICS_METHOD.md)
