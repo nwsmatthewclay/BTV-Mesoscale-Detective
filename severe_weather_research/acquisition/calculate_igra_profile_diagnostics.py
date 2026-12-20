@@ -131,6 +131,18 @@ def calculate_wind_diagnostics(levels: pd.DataFrame) -> dict:
     return out
 
 
+def _floor_cape(raw_value: float):
+    raw = float(raw_value)
+    return max(0.0, raw), raw, bool(raw < 0.0)
+
+
+def _cape_fields(prefix: str, cape_value) -> dict:
+    floored, raw, applied = _floor_cape(cape_value.to("J/kg").magnitude)
+    return {f"{prefix}cape_raw_jkg": raw,
+            f"{prefix}cape_jkg": floored,
+            f"{prefix}cape_floor_applied": applied}
+
+
 def calculate_thermo_diagnostics(levels: pd.DataFrame) -> dict:
     if mpcalc is None:
         return {"thermo_status": "not_run_metpy_missing"}
@@ -158,38 +170,60 @@ def calculate_thermo_diagnostics(levels: pd.DataFrame) -> dict:
         sbprof = mpcalc.parcel_profile(p, t[0], td[0])
         cape, cin = mpcalc.cape_cin(p, t, td, sbprof)
         lclp, lclt = mpcalc.lcl(p[0], t[0], td[0])
-        out.update({"sbcape_jkg": float(cape.to("J/kg").magnitude),
-                    "sbcin_jkg": float(cin.to("J/kg").magnitude),
+        out.update(_cape_fields("sb", cape))
+        out.update({"sbcin_jkg": float(cin.to("J/kg").magnitude),
                     "surface_lcl_hpa": float(lclp.to("hPa").magnitude),
                     "surface_lcl_temp_c": float(lclt.to("degC").magnitude)})
     except Exception as exc:
-        out.update({"sbcape_jkg": np.nan, "sbcin_jkg": np.nan,
-                    "surface_lcl_hpa": np.nan, "surface_lcl_temp_c": np.nan,
-                    "thermo_sb_error": str(exc)[:180]})
+        out.update({"sbcape_raw_jkg": np.nan, "sbcape_jkg": np.nan, "sbcape_floor_applied": False,
+                    "sbcin_jkg": np.nan, "surface_lcl_hpa": np.nan,
+                    "surface_lcl_temp_c": np.nan, "thermo_sb_error": str(exc)[:180]})
     try:
         mlp, mlt, mld = mpcalc.mixed_parcel(p, t, td, depth=100 * units.hPa)
         mlprof = mpcalc.parcel_profile(p, mlt, mld)
         mlcape, mlcin = mpcalc.cape_cin(p, t, td, mlprof)
-        out.update({"mlcape_jkg": float(mlcape.to("J/kg").magnitude),
-                    "mlcin_jkg": float(mlcin.to("J/kg").magnitude)})
+        out.update(_cape_fields("ml", mlcape))
+        out.update({"mlcin_jkg": float(mlcin.to("J/kg").magnitude)})
     except Exception as exc:
-        out.update({"mlcape_jkg": np.nan, "mlcin_jkg": np.nan, "thermo_ml_error": str(exc)[:180]})
+        out.update({"mlcape_raw_jkg": np.nan, "mlcape_jkg": np.nan, "mlcape_floor_applied": False,
+                    "mlcin_jkg": np.nan, "thermo_ml_error": str(exc)[:180]})
     try:
         mup, mut, mud, _ = mpcalc.most_unstable_parcel(p, t, td, depth=300 * units.hPa)
         mu_index = int(np.nanargmin(np.abs(p.magnitude - mup.to("hPa").magnitude)))
         mu_p, mu_t, mu_td = p[mu_index:], t[mu_index:], td[mu_index:]
         muprofile = mpcalc.parcel_profile(mu_p, mut, mud)
         mucape, mucin = mpcalc.cape_cin(mu_p, mu_t, mu_td, muprofile)
-        out.update({"mucape_jkg": float(mucape.to("J/kg").magnitude),
-                    "mucin_jkg": float(mucin.to("J/kg").magnitude),
+        out.update(_cape_fields("mu", mucape))
+        out.update({"mucin_jkg": float(mucin.to("J/kg").magnitude),
                     "mu_parcel_pressure_hpa": float(mup.to("hPa").magnitude)})
     except Exception as exc:
-        out.update({"mucape_jkg": np.nan, "mucin_jkg": np.nan,
-                    "mu_parcel_pressure_hpa": np.nan, "thermo_mu_error": str(exc)[:180]})
+        out.update({"mucape_raw_jkg": np.nan, "mucape_jkg": np.nan, "mucape_floor_applied": False,
+                    "mucin_jkg": np.nan, "mu_parcel_pressure_hpa": np.nan,
+                    "thermo_mu_error": str(exc)[:180]})
     try:
         out["pwat_mm"] = float(mpcalc.precipitable_water(p, td).to("mm").magnitude)
     except Exception as exc:
         out.update({"pwat_mm": np.nan, "thermo_pwat_error": str(exc)[:180]})
+    try:
+        dcape, down_pressure, down_parcel_trace = mpcalc.downdraft_cape(p, t, td)
+        dcape_raw = float(dcape.to("J/kg").magnitude)
+        out.update({"dcape_raw_jkg": dcape_raw, "dcape_jkg": max(0.0, dcape_raw),
+                    "dcape_floor_applied": bool(dcape_raw < 0.0),
+                    "dcape_min_temp_c": float(np.nanmin(down_parcel_trace.to("degC").magnitude))})
+    except Exception as exc:
+        out.update({"dcape_raw_jkg": np.nan, "dcape_jkg": np.nan,
+                    "dcape_floor_applied": False, "dcape_min_temp_c": np.nan,
+                    "thermo_dcape_error": str(exc)[:180]})
+    # Pressure-layer lapse rate uses only levels with reported geopotential height.
+    zrows = d.dropna(subset=["height_m_agl", "temperature_c"]).sort_values("pressure_hpa", ascending=False)
+    if len(zrows) >= 2:
+        z700 = _interp(zrows.pressure_hpa.to_numpy(float), zrows.height_m_agl.to_numpy(float), 700.0)
+        z500 = _interp(zrows.pressure_hpa.to_numpy(float), zrows.height_m_agl.to_numpy(float), 500.0)
+        t700 = _interp(d.pressure_hpa.to_numpy(float), d.temperature_c.to_numpy(float), 700.0)
+        t500 = _interp(d.pressure_hpa.to_numpy(float), d.temperature_c.to_numpy(float), 500.0)
+        out["lr700_500_c_km"] = (t700-t500)/((z500-z700)/1000.0) if np.isfinite(z700+z500+t700+t500) and z500>z700 else np.nan
+    else:
+        out["lr700_500_c_km"] = np.nan
     out["thermo_status"] = "pass" if np.isfinite(out.get("sbcape_jkg", np.nan)) and np.isfinite(out.get("pwat_mm", np.nan)) else "review"
     return out
 
