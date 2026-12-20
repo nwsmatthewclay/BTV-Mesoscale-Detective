@@ -58,7 +58,7 @@ def main():
 
     manifest = pd.read_csv(args.manifest, keep_default_na=False)
     igra_levels = pd.read_csv(args.igra_levels)
-    igra_diag = pd.read_csv(args.igra_diagnostics)
+    igra_diagnostics_df = pd.read_csv(args.igra_diagnostics)
     profiles_out = []
     comparison_out = []
     cache = {}
@@ -69,7 +69,7 @@ def main():
             igra_g = igra_levels[(igra_levels.station_id == station) & (igra_levels.observation_time_utc == nominal)].copy()
             if igra_g.empty:
                 raise RuntimeError(f"No IGRA profile for {station} at {nominal}")
-            igra_row = igra_diag[(igra_diag.station_id == station) & (igra_diag.observation_time_utc == nominal)]
+            igra_row = igra_diagnostics_df[(igra_diagnostics_df.station_id == station) & (igra_diagnostics_df.observation_time_utc == nominal)]
             if len(igra_row) != 1:
                 raise RuntimeError(f"Expected one IGRA diagnostic row for {station} {nominal}; got {len(igra_row)}")
             igra_row = igra_row.iloc[0]
