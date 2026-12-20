@@ -71,19 +71,32 @@ def main():
     for case in cases:
         cid,date=case["case_id"],case["event_date_utc"]
         file=args.raw_dir/cid/date/"pressure_levels_full.grib"
-        record={"case_id":cid,"date":date,"file_exists":file.exists(),"status":"missing"}
-        if not file.exists():
-            record["error"]="pressure-level GRIB not found"; statuses.append(record); continue
+        surface_file=args.raw_dir/cid/date/"single_levels.grib"
+        record={"case_id":cid,"date":date,"file_exists":file.exists(),
+                "surface_file_exists":surface_file.exists(),"status":"missing"}
+        if not file.exists() or not surface_file.exists():
+            record["error"]="pressure-level or single-level GRIB not found"; statuses.append(record); continue
         try:
             ds=load_pressure_data(file)
+            sfc=load_single_data(surface_file)
             p=np.asarray(ds.isobaricInhPa.values,dtype=float)
             times=ds.time.values
             record.update(decoded=True,variables=sorted(ds.data_vars),pressure_levels_hpa=sorted(p.tolist(),reverse=True),time_count=len(times))
             for site,(lat,lon) in SITES.items():
                 idx,glat,glon=nearest_grid(ds,lat,lon)
                 point=ds.isel(idx)
+                sidx,_,_=nearest_grid(sfc,lat,lon)
+                spoint=sfc.isel(sidx)
+                sfc_times=spoint.time.values if "time" in spoint.dims else times
                 for ti,stamp in enumerate(times):
                     frame=point.isel(time=ti) if "time" in point.dims else point
+                    stime_index=int(np.abs(sfc_times-np.datetime64(stamp)).argmin()) if len(sfc_times) else 0
+                    sframe=spoint.isel(time=stime_index) if "time" in spoint.dims else spoint
+                    surface_pressure=float(np.asarray(sframe["sp"].values).squeeze())/100.0
+                    surface_geopotential=float(np.asarray(sframe["z"].values).squeeze())
+                    u10=float(np.asarray(sframe["u10"].values).squeeze())
+                    v10=float(np.asarray(sframe["v10"].values).squeeze())
+                    geopotential=np.asarray(frame["z"].values).squeeze().astype(float)
                     temp=np.asarray(frame["t"].values).squeeze().astype(float)-273.15
                     rh=np.clip(np.asarray(frame["r"].values).squeeze().astype(float)/100,0,1)
                     u=np.asarray(frame["u"].values).squeeze().astype(float); v=np.asarray(frame["v"].values).squeeze().astype(float)
