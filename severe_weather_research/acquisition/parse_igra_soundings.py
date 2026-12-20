@@ -84,7 +84,10 @@ def parse_level(line: str, station_elevation_m: float | None = None) -> dict:
     height_source = "reported_gph" if height_m_msl is not None else "missing"
     # IGRA minor level type 1 explicitly identifies the surface. Assign 0 m
     # AGL for this level only; keep missing MSL geopotential height as missing.
-    if height_agl is None and lvl2 == 1 and pressure_hpa is not None:
+    if lvl2 == 1 and pressure_hpa is not None:
+        # Minor level type 1 is the station surface. Anchor it at 0 m AGL
+        # even if its reported MSL geopotential differs slightly from the
+        # inventory elevation; preserve that original MSL value separately.
         height_agl = 0.0
         height_source = "surface_level_assigned_zero_agl"
     return {
