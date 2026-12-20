@@ -40,13 +40,13 @@ Documentation:
 
 ## New event candidates revealed by EFC
 
-### July 26, 2011 — Essex County / Connecticut River border
+### July 26, 2011 — Lemington, Vermont to Colebrook, New Hampshire EF0
 
-- EFC source: SED; WFO: BTV; EF0; event time 21:14Z.
-- Endpoints: 44.8933,-71.5167 to 44.8967,-71.5081; path length 0.48 mi.
-- The coordinates are just west of the Connecticut River near the Vermont–New Hampshire border.
-- This is a separate Vermont-side BTV EFC SED feature, not the two July 26, 2011 Kirkland/Oneida County tracks documented by NWS Binghamton; those BGM tracks remain excluded from the BTV cohort.
-- **Recommendation:** add as a provisional BTV candidate with moderate confidence, pending final confirmation that the footprint lies within the BTV CWA and review of the original WFO/Storm Data narrative. Do not infer a more specific town from the coordinates alone.
+- EFC source: SED; WFO: BTV; EF0; event time 21:14Z. EFC endpoints: 44.8933,-71.5167 to 44.8967,-71.5081; EFC path length 0.48 mi.
+- The NWS BTV event-day write-up identifies a weak, short-lived EF0 tornado near Lemington in Essex County, Vermont, along the New Hampshire border with Colebrook. The NWS GYX Storm Data narrative says the tornado touched down on the Vermont side of the Connecticut River and then crossed into Colebrook, NH.
+- The 5:14 PM EDT event time (21:14Z) agrees with the EFC SED timestamp. The broader SPC/Storm Events track is listed as 0.9 mi long and 100 yd wide; retain the 0.48-mi EFC SED geometry as the BTV-side segment and the 0.9-mi value as the full cross-border track. Do not overwrite one with the other without reconciling the source geometries.
+- This is a confirmed BTV-CWA event day because the tornado touched down on the Vermont side. It is distinct from the two July 26, 2011 Kirkland/Oneida County tornado tracks documented by NWS Binghamton; those BGM tracks remain excluded.
+- **Handling:** include one BTV event day and one track record, with moderate track-metadata confidence. Preserve the source-specific segment/full-track lengths and cross-border note.
 
 ### May 29, 2026 — St. Lawrence County, NY
 
@@ -62,13 +62,13 @@ These two dates are not yet added to the production ERA5 manifest. They should b
 1. **SED and DAT are not interchangeable.** SED is an official Storm Events record; DAT geometry is based on NWS damage assessment. A DAT feature marked `qc=Y` is the preferred geometry source when it is available.
 2. **DAT timestamps are not always consistent with matching SED/NWS event times.** The July 2023, June 2025, and April 2026 examples above must be treated as source discrepancies. Geometry can be corroborated without adopting the inconsistent timestamp.
 3. **Line attributes and polygon geometry are separate.** For line features, use the `*_line` endpoints and source/QC fields; do not read the polygon's sentinel `-99` endpoint fields as missing track geometry.
-4. **WFO BTV does not by itself establish CWA inclusion.** Review the 2011-07-26 near-border candidate against the BTV CWA boundary.
+4. **WFO attribution and CWA inclusion are separate checks.** The 2011-07-26 event is included because NWS BTV identifies the Lemington, VT tornado and NWS GYX states it touched down on the Vermont side before crossing into New Hampshire; retain the cross-border segment distinction.
 5. **EFC coverage begins in 2010.** It cannot resolve the older 2004–2009 tracks.
 
 ## Next actions
 
 1. Complete the structural audit and rebuild the spatial plan for the expanded 18-event-day / 22-track register.
-2. Review the 2011-07-26 near-border SED case against the BTV CWA boundary and original Storm Data source.
+2. Reconcile the 2011-07-26 EFC 0.48-mi BTV-side segment with the 0.9-mi full cross-border SPC/Storm Events track; preserve both source-specific values.
 3. Finish the new ERA5 acquisition for the two added event days; then re-extract profiles and rerun the time-stratified diagnostics.
 4. Reconcile the 2023, 2025, and 2026-04-16 DAT/SED timestamp discrepancies without replacing the NWS/SED event time with an inconsistent DAT timestamp.
 5. Preserve the EFC crosswalk artifact and this before/after review so every source-driven register change remains reproducible.
