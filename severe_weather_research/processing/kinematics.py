@@ -73,9 +73,12 @@ def _layer_samples(top_m, agl, u, v):
 def _srh(top_m, storm_u, storm_v, agl, u, v):
     h, uu, vv = _layer_samples(top_m, agl, u, v)
     ur, vr = uu - storm_u, vv - storm_v
-    # Trapezoidal integration of (u-c_u)dv - (v-c_v)du.
-    return float(np.sum(0.5 * (ur[1:] + ur[:-1]) * np.diff(vv)
-                        - 0.5 * (vr[1:] + vr[:-1]) * np.diff(uu)))
+    # Segment-wise trapezoidal integration of (u-c_u)dv - (v-c_v)du.
+    contributions = (0.5 * (ur[1:] + ur[:-1]) * np.diff(vv)
+                     - 0.5 * (vr[1:] + vr[:-1]) * np.diff(uu))
+    positive = float(np.sum(contributions[contributions > 0]))
+    negative = float(np.sum(contributions[contributions < 0]))
+    return positive, negative, positive + negative
 
 
 def calculate_kinematics(group):
@@ -121,6 +124,9 @@ def calculate_kinematics(group):
     })
     for depth_km in (1, 3):
         top = depth_km * 1000.0
-        out[f"srh_{depth_km}km_right_m2s2"] = _srh(top, right_u, right_v, agl, u, v)
-        out[f"srh_{depth_km}km_left_m2s2"] = _srh(top, left_u, left_v, agl, u, v)
+        for mover, storm_u, storm_v in (("right", right_u, right_v), ("left", left_u, left_v)):
+            positive, negative, total = _srh(top, storm_u, storm_v, agl, u, v)
+            out[f"srh_{depth_km}km_{mover}_positive_m2s2"] = positive
+            out[f"srh_{depth_km}km_{mover}_negative_m2s2"] = negative
+            out[f"srh_{depth_km}km_{mover}_m2s2"] = total
     return out
