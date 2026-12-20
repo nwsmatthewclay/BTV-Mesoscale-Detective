@@ -116,7 +116,10 @@ def calc_one(g):
                 "surface_lcl_temp_c":float(lclt.to('degC').magnitude),
                 "surface_lcl_height_m_agl":interp_at(pp.magnitude,zz.magnitude,float(lclp.to('hPa').magnitude))})
     try:
-        mlp,mlt,mld=mpcalc.mixed_layer(pp,tt,dd,depth=100*units.hPa)
+        # mixed_layer() averages a single variable and returns two values here;
+        # mixed_parcel() returns the pressure, temperature, and dewpoint needed
+        # to construct the parcel profile.
+        mlp,mlt,mld=mpcalc.mixed_parcel(pp,tt,dd,depth=100*units.hPa)
         mlprof=mpcalc.parcel_profile(pp,mlt,mld)
         mlcape,mlcin=mpcalc.cape_cin(pp,tt,dd,mlprof)
         mlclp,_=mpcalc.lcl(mlp,mlt,mld)
@@ -127,9 +130,14 @@ def calc_one(g):
         out.update({"mlcape_jkg":np.nan,"mlcin_jkg":np.nan,"ml_lcl_hpa":np.nan,
                     "ml_error":str(e)[:180]})
     try:
-        mup,mut,mud=mpcalc.most_unstable_parcel(pp,tt,dd,depth=300*units.hPa)
-        muprofile=mpcalc.parcel_profile(pp,mut,mud)
-        mucape,mucin=mpcalc.cape_cin(pp,tt,dd,muprofile)
+        # most_unstable_parcel() returns the parcel plus its source index.
+        # Start the parcel ascent and environmental comparison at that index.
+        mup,mut,mud,mu_index=mpcalc.most_unstable_parcel(pp,tt,dd,depth=300*units.hPa)
+        mu_p=pp[mu_index:]
+        mu_t=tt[mu_index:]
+        mu_td=dd[mu_index:]
+        muprofile=mpcalc.parcel_profile(mu_p,mut,mud)
+        mucape,mucin=mpcalc.cape_cin(mu_p,mu_t,mu_td,muprofile)
         out.update({"mucape_jkg":float(mucape.to('J/kg').magnitude),
                     "mucin_jkg":float(mucin.to('J/kg').magnitude),
                     "mu_parcel_pressure_hpa":float(mup.to('hPa').magnitude)})
