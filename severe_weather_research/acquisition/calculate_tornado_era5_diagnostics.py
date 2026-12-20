@@ -201,13 +201,34 @@ def calc_one(g):
     out["max_vertical_gap_0_6km_m"]=float(np.max(np.diff(low_level_z))) if len(low_level_z)>1 else np.nan
     return out
 
+TIME_ANCHORED_BASES={
+    "verified_occurrence_window","approximate_occurrence_window",
+    "verified_occurrence_time","approximate_occurrence_time",
+}
+
+
 def aggregate_event_day_diagnostics(rows, numeric_columns):
-    """Average hours within tracks, then weight tracks equally within event days."""
+    """Average hours within tracks, weight tracks equally, and split by timing quality."""
     frame=pd.DataFrame(rows)
-    track=frame.groupby(["event_day_id","event_date_local","track_id"],as_index=False)[numeric_columns].mean()
-    event=track.groupby(["event_day_id","event_date_local"],as_index=False)[numeric_columns].mean()
-    counts=track.groupby(["event_day_id","event_date_local"])["track_id"].nunique().reset_index(name="tracks_in_event_day")
-    return track,event.merge(counts,on=["event_day_id","event_date_local"],how="left")
+    keys=["event_day_id","event_date_local","track_id"]
+    track_values=frame.groupby(keys,as_index=False)[numeric_columns].mean()
+    metadata_columns=[c for c in ("time_basis","timing_status","source_confidence") if c in frame.columns]
+    metadata=frame.groupby(keys,as_index=False)[metadata_columns].first() if metadata_columns else pd.DataFrame(columns=keys)
+    track=track_values.merge(metadata,on=keys,how="left")
+    track["timing_class"]=track["time_basis"].apply(
+        lambda value: "time_anchored" if value in TIME_ANCHORED_BASES else "context_only"
+    )
+
+    def event_means(subset):
+        if subset.empty:
+            return pd.DataFrame(columns=["event_day_id","event_date_local",*numeric_columns,"tracks_in_event_day"])
+        event=subset.groupby(["event_day_id","event_date_local"],as_index=False)[numeric_columns].mean()
+        counts=subset.groupby(["event_day_id","event_date_local"])["track_id"].nunique().reset_index(name="tracks_in_event_day")
+        return event.merge(counts,on=["event_day_id","event_date_local"],how="left")
+
+    anchored=event_means(track[track["timing_class"]=="time_anchored"])
+    context=event_means(track[track["timing_class"]=="context_only"])
+    return track,anchored,context
 
 
 def main():
@@ -241,9 +262,10 @@ def main():
     pd.DataFrame(sens).to_csv(out/"tornado_neighborhood_sensitivity_diagnostics.csv",index=False)
     if results:
         numeric=[col for col in DIAGNOSTIC_COLUMNS if col in pd.DataFrame(results).columns]
-        track,event=aggregate_event_day_diagnostics(results,numeric)
+        track,event,context_event=aggregate_event_day_diagnostics(results,numeric)
         track.to_csv(out/"tornado_track_diagnostics.csv",index=False)
         event.to_csv(out/"tornado_event_day_diagnostics.csv",index=False)
+        context_event.to_csv(out/"tornado_event_day_context_diagnostics.csv",index=False)
         stats=[]
         for col in numeric:
             vals=event[col].dropna()
@@ -273,8 +295,15 @@ def main():
              "diagnostic_coverage":diagnostic_coverage,"qa_failures":qa_failures,
              "event_days":int(primary_frame.event_day_id.nunique()) if results else 0,
              "tracks":int(primary_frame.track_id.nunique()) if results else 0,
+             "time_anchored_primary_rows":int(primary_frame.time_basis.isin(TIME_ANCHORED_BASES).sum()) if results else 0,
+             "context_only_primary_rows":int((~primary_frame.time_basis.isin(TIME_ANCHORED_BASES)).sum()) if results else 0,
+             "time_anchored_event_days":int(event.event_day_id.nunique()) if results and not event.empty else 0,
+             "context_only_event_days":int(context_event.event_day_id.nunique()) if results and not context_event.empty else 0,
+             "time_anchored_tracks":int(track[track.timing_class=="time_anchored"].track_id.nunique()) if results else 0,
+             "context_only_tracks":int(track[track.timing_class=="context_only"].track_id.nunique()) if results else 0,
              "notes":["Primary sample: midpoint nearest grid point; reported point used only where no resolved line exists.",
                       "Neighborhood sensitivity is separate and is not pooled into primary sample.",
+                      "Only verified/approximate occurrence-time tracks enter the time-anchored event-day composite; report-time-only and event-day-only tracks are written to a separate context table.",
                       "Surface parcel uses ERA5 surface pressure and 2-m temperature/dewpoint with 10-m wind.",
                       "Mixed-layer parcel depth 100 hPa; most-unstable parcel search depth 300 hPa.",
                       "Bunkers right mover is used for SRH; 0-6 km wind profile is interpolated every 250 m.",
