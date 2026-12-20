@@ -33,6 +33,13 @@ class TestIGRALevel(unittest.TestCase):
         self.assertEqual(level["height_m_agl"], 0.0)
         self.assertEqual(level["height_source"], "surface_level_assigned_zero_agl")
 
+    def test_surface_level_is_zero_agl_even_when_gph_is_reported(self):
+        level = parse_level("21 -9999  98700B00300B  88B-9999    60   350    26 ", 199.0)
+        self.assertEqual(level["height_m_msl"], 300.0)
+        self.assertEqual(level["height_m_agl"], 0.0)
+        self.assertEqual(level["height_source"], "surface_level_assigned_zero_agl")
+        self.assertTrue(level["has_height"])
+
     def test_height_only_wind_level_is_retained_for_kinematics(self):
         level = parse_level("30 -9999  -9999   300 -9999 -9999 -9999   340   113 ", 199.0)
         self.assertEqual(level["level_group"], "nonpressure")
