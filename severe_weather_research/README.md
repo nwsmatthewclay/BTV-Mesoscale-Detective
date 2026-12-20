@@ -19,6 +19,7 @@ The tornado-specific workstream is now maintained separately from the initial fi
 The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. The first IEM LSR screen read 26 monthly files (2,113 rows), found two matched funnel-cloud reports, and found zero matched explicit tornado-type LSR rows. This is encouraging but not proof of absence; all 26 remain pending official NWS/NCEI verification.
 
 Key research documents:
+- [30-case event-day classification](acquisition/case_classification.csv)
 - [Terrain-relative kinematics and diagnostic method notes](processing/KINEMATICS_METHOD.md)
 - [NCEI Event Footprint Catalog crosswalk review](TORNADO_EFC_CROSSWALK_REVIEW.md)
 - [Tornado control cohort method](TORNADO_CONTROL_COHORT_METHOD.md)
