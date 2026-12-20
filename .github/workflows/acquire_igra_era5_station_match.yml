@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: btv-igra-era5-station-match
+  group: btv-igra-era5-station-match-acquisition
   cancel-in-progress: false
 
 jobs:
