@@ -42,6 +42,7 @@ jobs:
           repo = "nwsmatthewclay/BTV-Mesoscale-Detective"
           runs = {
               "historical_igra": 50676492382,
+              "recent_igra": 50676492384,
               "station_era5": 50676872638,
           }
           headers = {
@@ -73,6 +74,13 @@ jobs:
           path: igra_historical_qa
           run-id: 50676492382
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download recent 2026 IGRA validation profiles
+        uses: actions/download-artifact@v4
+        with:
+          name: btv-igra-parsed-validation-qa
+          path: igra_recent_qa
+          run-id: 50676492384
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Download station-coordinate ERA5 profiles
         uses: actions/download-artifact@v4
         with:
@@ -84,11 +92,31 @@ jobs:
         run: |
           python -m unittest severe_weather_research.tests.test_igra_parser -v
           python -m unittest severe_weather_research.tests.test_igra_profile_diagnostics -v
-      - name: Recalculate observed IGRA diagnostics with final methods
+      - name: Recalculate historical and recent IGRA diagnostics
         run: |
           python severe_weather_research/acquisition/calculate_igra_profile_diagnostics.py \
             --levels igra_historical_qa/igra_levels.csv \
             --output igra_historical_qa/igra_profile_diagnostics.csv
+          python severe_weather_research/acquisition/calculate_igra_profile_diagnostics.py \
+            --levels igra_recent_qa/igra_levels.csv \
+            --output igra_recent_qa/igra_profile_diagnostics.csv
+      - name: Combine historical and recent IGRA profiles
+        run: |
+          mkdir -p igra_all
+          python - <<'PY'
+          import pandas as pd
+          levels = pd.concat([
+              pd.read_csv("igra_historical_qa/igra_levels.csv"),
+              pd.read_csv("igra_recent_qa/igra_levels.csv"),
+          ], ignore_index=True)
+          diagnostics = pd.concat([
+              pd.read_csv("igra_historical_qa/igra_profile_diagnostics.csv"),
+              pd.read_csv("igra_recent_qa/igra_profile_diagnostics.csv"),
+          ], ignore_index=True)
+          levels.to_csv("igra_all/igra_levels.csv", index=False)
+          diagnostics.to_csv("igra_all/igra_profile_diagnostics.csv", index=False)
+          print(f"Combined IGRA rows: {len(levels):,}; soundings: {len(diagnostics)}")
+          PY
       - name: Inspect downloaded ERA5 artifact layout
         run: find era5_match -maxdepth 5 -type f -printf '%p %s bytes\\n'
       - name: Extract matched station profiles and compare diagnostics
@@ -96,8 +124,8 @@ jobs:
           python severe_weather_research/acquisition/extract_igra_era5_station_profiles.py \
             --data-root era5_match/raw/era5_igra_station_match \
             --manifest severe_weather_research/acquisition/igra_era5_station_match_manifest.csv \
-            --igra-levels igra_historical_qa/igra_levels.csv \
-            --igra-diagnostics igra_historical_qa/igra_profile_diagnostics.csv \
+            --igra-levels igra_all/igra_levels.csv \
+            --igra-diagnostics igra_all/igra_profile_diagnostics.csv \
             --output-dir igra_era5_match
       - name: Upload matched station profiles and comparison
         uses: actions/upload-artifact@v4
