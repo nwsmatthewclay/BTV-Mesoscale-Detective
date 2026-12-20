@@ -3,10 +3,17 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from severe_weather_research.acquisition.calculate_igra_profile_diagnostics import calculate_wind_diagnostics
+from severe_weather_research.acquisition.calculate_igra_profile_diagnostics import calculate_wind_diagnostics, _floor_cape
 
 
 class TestIGRAWindDiagnostics(unittest.TestCase):
+    def test_negative_raw_cape_is_floored_but_preserved(self):
+        floored, raw, applied = _floor_cape(-37.5)
+        self.assertEqual(floored, 0.0)
+        self.assertEqual(raw, -37.5)
+        self.assertTrue(applied)
+        self.assertEqual(_floor_cape(125.0), (125.0, 125.0, False))
+
     @staticmethod
     def profile(heights=None):
         if heights is None:
