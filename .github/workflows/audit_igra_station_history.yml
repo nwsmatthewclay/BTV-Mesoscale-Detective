@@ -1,0 +1,60 @@
+name: Audit IGRA Historical Station Locations
+
+on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - .github/workflows/audit_igra_station_history.yml
+      - severe_weather_research/acquisition/audit_igra_station_history.py
+      - severe_weather_research/tests/test_igra_station_history.py
+      - severe_weather_research/acquisition/igra_era5_station_match_manifest.csv
+
+permissions:
+  contents: read
+
+concurrency:
+  group: btv-igra-station-history-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/btv-tornado-lsr-acquisition
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download official NOAA/NCEI IGRA station history
+        run: |
+          python - <<'PY'
+          from urllib.request import Request, urlopen
+          from pathlib import Path
+          url = "https://www.ncei.noaa.gov/pub/data/igra/history/igra2-metadata.txt"
+          request = Request(url, headers={"User-Agent": "BTV-Mesoscale-Detective/1.0"})
+          with urlopen(request, timeout=120) as response, Path("igra2-metadata.txt").open("wb") as dest:
+              while True:
+                  chunk = response.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  dest.write(chunk)
+          print(f"Downloaded {Path('igra2-metadata.txt').stat().st_size:,} bytes")
+          PY
+      - name: Run station-history parser tests
+        run: python -m unittest severe_weather_research.tests.test_igra_station_history -v
+      - name: Build historical station-location audit
+        run: |
+          python severe_weather_research/acquisition/audit_igra_station_history.py \
+            --metadata igra2-metadata.txt \
+            --manifest severe_weather_research/acquisition/igra_era5_station_match_manifest.csv \
+            --output-dir igra_station_history_audit
+      - name: Upload station-history audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-igra-station-history-audit
+          path: igra_station_history_audit/
+          retention-days: 30
+          if-no-files-found: error
