@@ -5,7 +5,7 @@ Status: working research register; not a final climatological analysis.
 
 ## Scope and counting rules
 
-The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 18 event days / 22 track rows after excluding two confirmed out-of-CWA dates (July 21, 2003; August 21, 2019) and incorporating the July 26, 2011 Lemington, VT-to-Colebrook, NH EF0 cross-border event and the May 29, 2026 St. Lawrence County EF0 event. The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR; August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
+The raw catalog contained 17 historical candidate days through 2025. The 2026 additions include April 16, May 29, and June 18. The current working acquisition set is 18 event days / 22 track rows after excluding two confirmed out-of-CWA dates (July 21, 2003; August 21, 2019) and incorporating the July 26, 2011 Lemington, VT-to-Colebrook, NH EF0 cross-border event and the May 29, 2026 St. Lawrence County EF0 event. The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR; August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
 
 A case enters the verified-track subset only when supported by an NWS damage survey or official NWS public information statement. IEM LSR rows remain candidate reports until cross-checked; LSR report/valid time may be delayed from actual occurrence time.
 
@@ -117,9 +117,9 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 ## Cohort status after this audit pass
 
 - Raw catalog candidates: 17 historical event days through 2025, plus 2 in 2026.
-- Removed from BTV-only acquisition: July 21, 2003 (southern VT / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
-- No remaining dates are quarantined from the current 16-day working manifest. July 8, 2004 Mooers and August 11, 2024 Pikes Corner are included based on official NWS BTV confirmation.
-- Current ERA5 manifest: 16 days, including confirmed July 8, 2004 Mooers, June 1, 2004 Burke/Constable, and August 11, 2024 Pikes Corner; August 3, 2010 is supported by NOAA-derived county records pending retrieval of the original survey. The August 3 case includes August 4 UTC for its late-evening local occurrence.
+- Removed from BTV-only acquisition: July 21, 2003 (southern VT / ALY) and August 21, 2019 (Windham County VT / ALY). The two separate July 26, 2011 Kirkland/Oneida County NY tracks surveyed by NWS BGM remain excluded; the Lemington, VT-to-Colebrook, NH cross-border tornado is included as a BTV event.
+- The current 18-event-day / 22-track working manifest includes July 8, 2004 Mooers and August 11, 2024 Pikes Corner based on official NWS BTV confirmation. The cohort is still provisional because other historical source reviews remain open.
+- Current ERA5 manifest: 18 event days / 22 track rows, including July 26, 2011 Lemington/Colebrook and May 29, 2026 St. Lawrence County. July 8, 2004 Mooers and August 11, 2024 Pikes Corner are confirmed by official NWS BTV material; June 1, 2004 Burke/Constable is supported by the official BTV LSR. August 3, 2010 remains supported by NOAA-derived county records pending retrieval of the original survey and includes August 4 UTC for its late-evening local occurrence.
 - Do not call the cohort final: source verification remains incomplete for June 1, 2004, August 3, 2010, and the remaining later historical cases.
 
 
@@ -156,7 +156,7 @@ The earlier quarantine of July 8, 2004 was incorrect. The official NWS BTV June 
 ## Current open cohort questions
 - June 1, 2004 Franklin County NY: provisional pending primary NWS/NOAA confirmation.
 - August 3, 2010 Caledonia County VT: provisional pending primary NWS/NOAA confirmation.
-- August 11, 2024 Pikes Corner NY: quarantined pending official confirmation.
+
 - July 8, 2004 Mooers NY: confirmed event, but exact track metadata still missing.
 - July 13, 2023 Benson–Hortonia: confirmed event, but exact track metadata still missing.
 - Remaining early historical dates and the 2026 June 18 PDF need additional source-level review.
