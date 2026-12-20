@@ -23,10 +23,12 @@ rather than extrapolated if the profile does not reach the required layer top.
 - Bunkers storm motion: 0–6 km pressure-level/10-m layer mean wind plus or minus
   7.5 m s-1 perpendicular to the 0–6 km bulk-shear vector. Both right and left
   movers are retained. Directions are meteorological directions (wind-from).
-- Storm-relative helicity: trapezoidal integration of
-  (u-c_u) dv - (v-c_v) du along the observed/interpolated hodograph, for both
-  Bunkers movers, over 0–1 km and 0–3 km AGL. Positive segment contributions,
-  negative segment contributions, and their signed total are retained separately.
+- Storm-relative helicity: trapezoidal integration using the MetPy sign convention,
+  (v-c_v) du - (u-c_u) dv, equivalent to summing
+  u_next_rel * v_prev_rel - u_prev_rel * v_next_rel over adjacent hodograph
+  segments. Both Bunkers movers are evaluated over 0–1 km and 0–3 km AGL.
+  Positive segment contributions, negative segment contributions, and their
+  signed total are retained separately.
 
 ## Validation and caveats
 
