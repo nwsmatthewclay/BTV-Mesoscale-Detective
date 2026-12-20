@@ -21,6 +21,7 @@ The first control-screening pool contains **26 provisional non-tornadic severe-w
 Key research documents:
 - [30-case event-day classification](acquisition/case_classification.csv)
 - [Terrain-relative kinematics and diagnostic method notes](processing/KINEMATICS_METHOD.md)
+- [Independent IGRA sounding validation plan](SOUNDING_VALIDATION_PLAN.md)
 - [NCEI Event Footprint Catalog crosswalk review](TORNADO_EFC_CROSSWALK_REVIEW.md)
 - [Tornado control cohort method](TORNADO_CONTROL_COHORT_METHOD.md)
 - [Tornado cohort audit](TORNADO_COHORT_AUDIT.md)
