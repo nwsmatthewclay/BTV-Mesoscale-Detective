@@ -104,3 +104,29 @@ After the four-case pilot, two expanded-cohort events should be checked next:
 | 2026-05-29 St. Lawrence County, NY | 44.4953, -75.7179 | Maniwaki, Quebec (CAM00071722) | 115 mi | 00Z 2026-05-30, about 1 h 52 min after the 22:08Z event |
 
 These remain distant sounding matches and must carry the same representativeness caveats as the pilot. Add them to the observed-profile comparison only if the exact launch exists and has sufficient vertical coverage; otherwise retain them as station/time availability findings.
+
+
+## IGRA fixed-width parser and recent-sounding QA — December 20, 2026
+
+A dedicated parser is now implemented at `acquisition/parse_igra_soundings.py`, with regression tests in `tests/test_igra_parser.py`. It follows the documented fixed-width header and level fields, preserves level-type identifiers and processing flags, treats both -9999 (missing) and -8888 (removed by IGRA quality assurance) as unavailable, and converts reported units to hPa, °C, m/s, and meteorological U/V components.
+
+Important parsing distinctions:
+
+- The header's nominal observation hour and the actual release time are different fields. For the nominal 00Z soundings in this sample, launch times are on the previous UTC date, approximately 41–58 minutes before nominal 00Z. The parser resolves this midnight rollover by selecting the release timestamp nearest the nominal sounding hour.
+- Pressure levels (types 1 and 2) and non-pressure levels (type 3) are retained separately. Type-3 levels can contain height-only wind observations; these are valuable for kinematics and must not be discarded merely because pressure, temperature, and moisture are absent.
+- Temperature and dewpoint depression are converted directly to temperature and dewpoint. RH is retained independently. No hydrostatic heights are invented where reported geopotential height is absent.
+- Heights are converted from MSL to AGL using the station elevations recorded in `acquisition/igra_station_elevations.json`. These are current inventory elevations; historical station relocation/elevation changes remain a documented source of uncertainty.
+
+The parser was run locally against the four downloaded 2026 recent-data archives for May 29–30, producing **16 soundings** (four stations × two nominal launch cycles × two dates), plus a row-level level file. This is a parser/coverage smoke test, not yet the historical event validation sample.
+
+For the 2026-05-30 nominal 00Z Maniwaki sounding:
+
+- Header reports 126 total records; 55 are pressure-level records (15 standard and 40 other pressure levels), while 71 are non-pressure levels.
+- 54 pressure levels have temperature and dewpoint depression; 15 have reported geopotential height.
+- The non-pressure group contributes height-only winds. Across both pressure and non-pressure groups, 16 wind observations fall within 0–6 km AGL, with a maximum adjacent vertical gap of 670 m. This is substantially more useful for a wind-profile check than the pressure-level-only count would suggest.
+- The launch occurred at 23:17Z on May 29, 43 minutes before the nominal May 30 00Z sounding hour.
+
+Across the 16 sounding sample, the number of wind observations with height in the lowest 6 km ranges from 16 at Maniwaki to 86 at Albany; the maximum adjacent wind-level gap ranges from 267 to 870 m. These are coverage diagnostics only. Before any profile is used for a calculation comparison, inspect the actual vertical distribution, quality flags, duplicate heights, lowest observed wind level, and top of profile. The lowest observed wind is not a true 10-m surface wind and should not be silently extrapolated to the ground.
+
+The acquisition workflow now runs parser unit tests, downloads the four recent station archives, parses the May 29–30 sample, and uploads separate source and parsed-QA artifacts. The recent archives only cover 2026; they do not provide the 2004, 2008, 2012, or 2022 historical pilot soundings.
+
