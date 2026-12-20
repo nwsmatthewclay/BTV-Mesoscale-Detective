@@ -10,8 +10,11 @@ The tornado-specific workstream is now maintained separately from the initial fi
 - Structural cohort audit: 20 unique tracks, no integrity errors; two cases still require event-day-only temporal sampling because no defensible occurrence-time anchor is available.
 - Sampling plan: 211 track-hour rows and 174 deduplicated event-day/hour rows. Each event day has total composite weight 1.0.
 - Spatial coverage: 24 points across 10 tracks and 9 event days. Eight tracks have published endpoint pairs (one pair is coincident after rounding); two tracks have separately labeled report-location-only points. Ten tracks still have no defensible spatial sample.
-- First ERA5 diagnostic pass: 5 event days, 6 tracks, 28 primary rows and 224 3x3-neighborhood sensitivity rows. Core thermodynamic and kinematic fields passed 100% coverage QA after fixing MetPy parcel handling.
-- Expanded profile extraction for the 9-event-day spatial subset is being run from the existing 16-day ERA5 archive. The diagnostics workflow automatically consumes its artifact when extraction completes.
+- Expanded ERA5 extraction: 19,082 vertical-profile rows, 130 point/time samples, 10 tracks across 9 event days, zero extraction errors.
+- First expanded diagnostics: 66 primary track-hour rows and 528 separate 3x3-neighborhood sensitivity rows; all core thermodynamic and kinematic fields passed 100% coverage QA.
+- Eight time-anchored event days enter the main environmental composite. The June 5, 2010 report-time-only case is kept in a separate context table rather than mixed into touchdown-environment statistics.
+- A first control pool of 26 candidate severe-weather dates is built from the 30-case manifest. A separate IEM LSR screen is being run; none is yet labeled a confirmed non-tornadic control.
+- NOAA/NCEI Event Footprint Catalog is identified as the next source for georeferencing remaining 2010-current tracks.
 
 The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. A separate IEM LSR acquisition/crosswalk now screens these 26 dates for possible tornado reports; until that source review is complete, none is labeled a confirmed non-tornadic control.
 
