@@ -1,6 +1,15 @@
 name: Extract BTV Tornado ERA5 Profiles
 
 on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - .github/workflows/extract_btv_tornado_era5_profiles.yml
+      - severe_weather_research/acquisition/extract_tornado_era5_profiles.py
+      - severe_weather_research/acquisition/prepare_tornado_era5_samples.py
+      - severe_weather_research/acquisition/build_tornado_spatial_samples.py
+      - severe_weather_research/acquisition/tornado_era5_manifest.csv
   workflow_dispatch:
     inputs:
       acquisition_run_id:
@@ -64,7 +73,7 @@ jobs:
           assert run.get("head_branch") == branch, f"Unexpected source branch: {run.get('head_branch')}"
           assert run.get("status") == "completed" and run.get("conclusion") == "success", f"Acquisition run is not successful: {run.get('status')} / {run.get('conclusion')}"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"run_id={run_id}\\n")
+              output.write(f"run_id={run_id}\n")
           print(f"Verified successful acquisition run {run_id}: {run.get('html_url')}")
           PY
 
