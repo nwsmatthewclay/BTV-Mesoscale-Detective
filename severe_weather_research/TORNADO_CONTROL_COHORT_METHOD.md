@@ -44,3 +44,14 @@ This is encouraging screening evidence, but it is not enough to certify the 26 d
 ## Next deliverable
 
 Produce a source-verified control register, then acquire/reuse ERA5 profiles for only the validated controls. Compare event-day distributions with one equal contribution per event day and publish uncertainty/sample-size information alongside all differences.
+
+
+## 30-case pilot grouping
+
+The companion `acquisition/case_classification.csv` assigns the 30-case pilot to three distinct groups:
+
+- **4 tornado event days** — BTV004, BTV014, BTV025, BTV026.
+- **24 provisional non-tornadic severe candidates** — no explicit tornado-type LSR was matched in the first IEM screen; not yet source-verified.
+- **2 funnel-cloud candidates** — BTV011 and BTV022; retained separately rather than mixed into ordinary controls.
+
+Phase 4/5 group summaries reduce hourly/site observations to one mean per event-day case before computing group statistics. This avoids pseudo-replication from treating multiple hours or sites as independent events. The 24-hour means are environmental context, not tornado-touchdown-time samples. With only four tornado event days, the results are exploratory and should not be used to set local thresholds or probabilities.
