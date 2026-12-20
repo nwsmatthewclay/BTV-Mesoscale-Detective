@@ -1,6 +1,6 @@
 # Tornado Cohort Audit — BTV CWA Geographic Eligibility
 
-Updated: 2026-12-13
+Updated: 2026-12-20
 
 ## Purpose
 
@@ -71,13 +71,34 @@ The storm-report table contains a Richville tornado report at 4:45 PM EDT, 44.42
 - The current working ERA5 manifest therefore contains **16 BTV-CWA event days**. It remains provisional pending source-level checks of the included historical cases.
 - Track count is not equal to event-day count. Track multiplicity must be preserved separately.
 
+
+## Spatial sampling status — December 20, 2026
+
+The current register contains 16 event days and 20 individual tornado-track records. The structural audit passes with 20 unique track IDs and no integrity errors. Two tracks remain event-day-only because no defensible occurrence-time anchor is available (July 8, 2004 and July 13, 2023).
+
+The conservative spatial sample manifest now contains 24 sample points across 10 tracks and 9 event days:
+
+- Eight track records have published endpoint pairs. Seven have distinct start/end coordinates and generate start, midpoint and end samples; one pair is coincident after rounding and is retained as one point rather than a zero-length track.
+- Two additional tracks have a single explicitly sourced report location. These remain `reported_point` samples and are never labeled as surveyed endpoints or track midpoints.
+- Ten of the 20 tracks still have no spatial sample point. No town/county centroids or inferred coordinates are substituted.
+
+Newly incorporated source details:
+
+- **May 9, 2009 — Washington, VT:** the NWS PNS gives an approximate occurrence around 5 PM EDT; the official LSR table supplies one report location at 44.11 N, 72.43 W. This is retained as a report point only, not a surveyed track endpoint. PNS: https://www.weather.gov/media/btv/events/09May2009/PNS.pdf
+- **July 16, 2009 — Williamstown, VT:** the NWS PNS provides an estimated time of 7:05 PM EDT and track endpoints 44.07 N, 72.53 W to 44.06 N, 72.48 W. PNS: https://www.weather.gov/media/btv/events/16Jul2009/PNS.pdf
+- **March 26, 2021 — Middlebury, VT:** the NWS PNS provides track endpoints 44.0267 N, 73.1447 W to 44.0332 N, 73.1380 W. Its 1:50–1:55 PM EDT window differs from the event-analysis article's approximate 1:40 PM EDT touchdown description, so the register retains a widened 17:40–17:55 UTC approximate window and moderate timing confidence. PNS: https://www.weather.gov/media/btv/TORPNS_032621.pdf
+- **June 5, 2010 — Craftsbury, VT:** an IEM LSR archive candidate supplies a report location at 44.62 N, 72.41 W. This is retained as a report point only; the record remains report-time-only for temporal sampling.
+
+The ERA5 track-hour plan contains 211 rows and the deduplicated event-day plan contains 174 rows. Each of the 16 event days has a total composite sampling weight of exactly 1.0. This confirms the metadata weighting logic, not the meteorological validity of any sampled environment.
+
 ## Remaining audit priorities
 
-1. Verify every remaining historical event date against an official NWS survey or PNS and a geographic location.
+1. Complete source-level verification for all remaining historical event dates and tracks, especially the two event-day-only cases.
 2. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp.
 3. Check the original event-day source for dates that appear inconsistent with the NWS BTV event archive.
 4. Separate BTV-CWA events from broader Vermont/NY regional events.
-5. Only after these checks, freeze the cohort manifest for the final tornado composites.
+5. Georeference the remaining 10 tracks only where official survey/PNS/Storm Data sources support a location; do not force complete spatial coverage.
+6. Only after these checks, freeze the cohort manifest for the final tornado composites.
 
 ## Scientific handling
 
