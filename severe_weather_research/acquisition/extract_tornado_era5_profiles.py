@@ -167,17 +167,10 @@ def main() -> int:
                     svar = {name: find_var(st, candidates) for name, candidates in SINGLE_CANDIDATES.items()}
                     pressure_coord = "isobaricInhPa" if "isobaricInhPa" in pt.coords else "level"
                     pressures = np.asarray(pt[pressure_coord].values, dtype=float)
-                    sp = scalar(svar["sp"], y0, x0, slat, slon)
-                    sphi = scalar(svar["surface_geopotential"], y0, x0, slat, slon)
-                    if sp is None or sphi is None:
-                        raise ValueError("Missing surface pressure or surface geopotential at sample point")
-                    surface_height = sphi / G
-                    t2m = scalar(svar["t2m"], y0, x0, slat, slon)
-                    d2m = scalar(svar["d2m"], y0, x0, slat, slon)
-                    u10 = scalar(svar["u10"], y0, x0, slat, slon)
-                    v10 = scalar(svar["v10"], y0, x0, slat, slon)
-                    msl = scalar(svar["msl"], y0, x0, slat, slon)
-                    tp = scalar(svar["tp"], y0, x0, slat, slon)
+                    center_sp = scalar(svar["sp"], y0, x0, slat, slon)
+                    center_sphi = scalar(svar["surface_geopotential"], y0, x0, slat, slon)
+                    if center_sp is None or center_sphi is None:
+                        raise ValueError("Missing surface pressure or surface geopotential at nearest grid point")
 
                     for dy in (-1, 0, 1):
                         for dx in (-1, 0, 1):
@@ -186,6 +179,19 @@ def main() -> int:
                                 continue
                             grid_role = "nearest" if (dy == 0 and dx == 0) else "neighborhood_3x3"
                             glat, glon = float(lat_values[yy]), float(lon_values[xx])
+                            # Terrain and surface fields must be sampled at each
+                            # neighborhood cell, not copied from the center cell.
+                            sp = scalar(svar["sp"], yy, xx, slat, slon)
+                            sphi = scalar(svar["surface_geopotential"], yy, xx, slat, slon)
+                            if sp is None or sphi is None:
+                                raise ValueError(f"Missing local surface fields at grid offset ({dy},{dx})")
+                            surface_height = sphi / G
+                            t2m = scalar(svar["t2m"], yy, xx, slat, slon)
+                            d2m = scalar(svar["d2m"], yy, xx, slat, slon)
+                            u10 = scalar(svar["u10"], yy, xx, slat, slon)
+                            v10 = scalar(svar["v10"], yy, xx, slat, slon)
+                            msl = scalar(svar["msl"], yy, xx, slat, slon)
+                            tp = scalar(svar["tp"], yy, xx, slat, slon)
                             for k, pressure in enumerate(pressures):
                                 def pv(short):
                                     da = pvar[short].isel({pressure_coord: k})
@@ -225,8 +231,8 @@ def main() -> int:
                                 profile_rows.append(row)
                     point_audit.append({"track_id": track_id, "valid_time_utc": valid,
                         "sample_role": point["sample_role"], "nearest_grid_lat": float(lat_values[y0]),
-                        "nearest_grid_lon": float(lon_values[x0]), "surface_pressure_pa": sp,
-                        "surface_elevation_m": surface_height, "pressure_levels": len(pressures),
+                        "nearest_grid_lon": float(lon_values[x0]), "surface_pressure_pa": center_sp,
+                        "surface_elevation_m": center_sphi / G, "pressure_levels": len(pressures),
                         "grid_cells_sampled": 9})
                     files_opened.update((str(pfile), str(sfile)))
             except Exception as exc:
