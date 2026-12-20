@@ -180,62 +180,61 @@ def main() -> int:
                     else:
                         offsets = [(0, 0)]
                     for dy, dx in offsets:
-                        for _ in (0,):
-                            yy, xx = y0 + dy, x0 + dx
-                            if yy < 0 or xx < 0 or yy >= len(lat_values) or xx >= len(lon_values):
-                                continue
-                            grid_role = "nearest" if (dy == 0 and dx == 0) else "neighborhood_3x3"
-                            glat, glon = float(lat_values[yy]), float(lon_values[xx])
-                            # Terrain and surface fields must be sampled at each
-                            # neighborhood cell, not copied from the center cell.
-                            sp = scalar(svar["sp"], yy, xx, slat, slon)
-                            sphi = scalar(svar["surface_geopotential"], yy, xx, slat, slon)
-                            if sp is None or sphi is None:
-                                raise ValueError(f"Missing local surface fields at grid offset ({dy},{dx})")
-                            surface_height = sphi / G
-                            t2m = scalar(svar["t2m"], yy, xx, slat, slon)
-                            d2m = scalar(svar["d2m"], yy, xx, slat, slon)
-                            u10 = scalar(svar["u10"], yy, xx, slat, slon)
-                            v10 = scalar(svar["v10"], yy, xx, slat, slon)
-                            msl = scalar(svar["msl"], yy, xx, slat, slon)
-                            # ERA5 total precipitation is an accumulated-step field,\n                            # not part of the instantaneous surface-field dataset.\n                            # Keep it blank here rather than failing or misreading it.
-                            for k, pressure in enumerate(pressures):
-                                def pv(short):
-                                    da = pvar[short].isel({pressure_coord: k})
-                                    return scalar(da, yy, xx, plat, plon)
-                                z = pv("z")
-                                temp = pv("t")
-                                uw = pv("u")
-                                vw = pv("v")
-                                rh = pv("r")
-                                height_msl = z / G if z is not None else None
-                                height_agl = height_msl - surface_height if height_msl is not None else None
-                                row = {
-                                    "case_id": plan_row["case_id"], "event_day_id": point["event_day_id"],
-                                    "track_id": track_id, "event_date_local": point["event_date_local"],
-                                    "location": point.get("location", ""), "sample_role": point["sample_role"],
-                                    "valid_time_utc": valid, "temporal_method": plan_row["temporal_method"],
-                                    "time_basis": plan_row["time_basis"], "timing_status": plan_row["timing_status"],
-                                    "coordinate_status": point["geometry_status"],
-                                    "source_confidence": point["source_confidence"], "source_url": point["source_url"],
-                                    "point_latitude": point["latitude"], "point_longitude": point["longitude"],
-                                    "grid_sample_role": grid_role, "grid_latitude": glat, "grid_longitude": glon,
-                                    "grid_y_offset": dy, "grid_x_offset": dx, "pressure_hpa": pressure,
-                                    "temperature_k": fmt(temp), "temperature_c": fmt(temp - 273.15 if temp is not None else None),
-                                    "geopotential_m2s2": fmt(z), "height_m_msl": fmt(height_msl),
-                                    "height_m_agl": fmt(height_agl), "u_wind_ms": fmt(uw), "v_wind_ms": fmt(vw),
-                                    "relative_humidity_pct": fmt(rh), "surface_pressure_pa": fmt(sp),
-                                    "surface_pressure_hpa": fmt(sp / 100), "surface_geopotential_m2s2": fmt(sphi),
-                                    "surface_elevation_m": fmt(surface_height),
-                                    "below_ground_level": bool(pressure * 100 > sp),
-                                    "t2m_k": fmt(t2m), "t2m_c": fmt(t2m - 273.15 if t2m is not None else None),
-                                    "d2m_k": fmt(d2m), "d2m_c": fmt(d2m - 273.15 if d2m is not None else None),
-                                    "u10_ms": fmt(u10), "v10_ms": fmt(v10), "mslp_pa": fmt(msl),
-                                    "mslp_hpa": fmt(msl / 100 if msl is not None else None),
-                                    "total_precip_m": "", "pressure_source_file": str(pfile),
-                                    "single_source_file": str(sfile),
-                                }
-                                profile_rows.append(row)
+                        yy, xx = y0 + dy, x0 + dx
+                        if yy < 0 or xx < 0 or yy >= len(lat_values) or xx >= len(lon_values):
+                            continue
+                        grid_role = "nearest" if (dy == 0 and dx == 0) else "neighborhood_3x3"
+                        glat, glon = float(lat_values[yy]), float(lon_values[xx])
+                        # Terrain and surface fields must be sampled at each
+                        # neighborhood cell, not copied from the center cell.
+                        sp = scalar(svar["sp"], yy, xx, slat, slon)
+                        sphi = scalar(svar["surface_geopotential"], yy, xx, slat, slon)
+                        if sp is None or sphi is None:
+                            raise ValueError(f"Missing local surface fields at grid offset ({dy},{dx})")
+                        surface_height = sphi / G
+                        t2m = scalar(svar["t2m"], yy, xx, slat, slon)
+                        d2m = scalar(svar["d2m"], yy, xx, slat, slon)
+                        u10 = scalar(svar["u10"], yy, xx, slat, slon)
+                        v10 = scalar(svar["v10"], yy, xx, slat, slon)
+                        msl = scalar(svar["msl"], yy, xx, slat, slon)
+                        # ERA5 total precipitation is an accumulated-step field,\n                            # not part of the instantaneous surface-field dataset.\n                            # Keep it blank here rather than failing or misreading it.
+                        for k, pressure in enumerate(pressures):
+                            def pv(short):
+                                da = pvar[short].isel({pressure_coord: k})
+                                return scalar(da, yy, xx, plat, plon)
+                            z = pv("z")
+                            temp = pv("t")
+                            uw = pv("u")
+                            vw = pv("v")
+                            rh = pv("r")
+                            height_msl = z / G if z is not None else None
+                            height_agl = height_msl - surface_height if height_msl is not None else None
+                            row = {
+                                "case_id": plan_row["case_id"], "event_day_id": point["event_day_id"],
+                                "track_id": track_id, "event_date_local": point["event_date_local"],
+                                "location": point.get("location", ""), "sample_role": point["sample_role"],
+                                "valid_time_utc": valid, "temporal_method": plan_row["temporal_method"],
+                                "time_basis": plan_row["time_basis"], "timing_status": plan_row["timing_status"],
+                                "coordinate_status": point["geometry_status"],
+                                "source_confidence": point["source_confidence"], "source_url": point["source_url"],
+                                "point_latitude": point["latitude"], "point_longitude": point["longitude"],
+                                "grid_sample_role": grid_role, "grid_latitude": glat, "grid_longitude": glon,
+                                "grid_y_offset": dy, "grid_x_offset": dx, "pressure_hpa": pressure,
+                                "temperature_k": fmt(temp), "temperature_c": fmt(temp - 273.15 if temp is not None else None),
+                                "geopotential_m2s2": fmt(z), "height_m_msl": fmt(height_msl),
+                                "height_m_agl": fmt(height_agl), "u_wind_ms": fmt(uw), "v_wind_ms": fmt(vw),
+                                "relative_humidity_pct": fmt(rh), "surface_pressure_pa": fmt(sp),
+                                "surface_pressure_hpa": fmt(sp / 100), "surface_geopotential_m2s2": fmt(sphi),
+                                "surface_elevation_m": fmt(surface_height),
+                                "below_ground_level": bool(pressure * 100 > sp),
+                                "t2m_k": fmt(t2m), "t2m_c": fmt(t2m - 273.15 if t2m is not None else None),
+                                "d2m_k": fmt(d2m), "d2m_c": fmt(d2m - 273.15 if d2m is not None else None),
+                                "u10_ms": fmt(u10), "v10_ms": fmt(v10), "mslp_pa": fmt(msl),
+                                "mslp_hpa": fmt(msl / 100 if msl is not None else None),
+                                "total_precip_m": "", "pressure_source_file": str(pfile),
+                                "single_source_file": str(sfile),
+                            }
+                            profile_rows.append(row)
                     point_audit.append({"track_id": track_id, "valid_time_utc": valid,
                         "sample_role": point["sample_role"], "nearest_grid_lat": float(lat_values[y0]),
                         "nearest_grid_lon": float(lon_values[x0]), "surface_pressure_pa": center_sp,
