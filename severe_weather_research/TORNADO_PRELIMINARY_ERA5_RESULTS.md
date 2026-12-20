@@ -66,11 +66,12 @@ A coverage QA gate has also been added so future runs report valid percentages f
 
 ## Next work to close the tornado research phase
 
-1. Expand spatial coverage without inventing track coordinates. Retrieve/verify official NWS survey maps and PNS details for the remaining historical tracks.
-2. Re-extract profiles for newly georeferenced tracks and preserve the separate 3x3 sensitivity sample.
-3. Complete source-level event-day verification and freeze the BTV-only cohort.
-4. Build the equal-event-day composite and case-regime summaries only after the cohort and coverage audits pass.
-5. Add independently verified non-tornadic severe controls before evaluating whether any parameters distinguish tornado cases from other severe storms.
-6. Validate a subset of ERA5 profiles against independent observed soundings before considering any operational application.
+1. Query the NOAA/NCEI Event Footprint Catalog for 2010-current tracks. Its annual tornado GeoJSON outputs are based primarily on NWS Damage Assessment Toolkit surveys and supplemented by Storm Events Database records. Check each feature's source and geometry type before adding it; the catalog may contain lines or polygons, and it retains source-data limitations. Documentation: https://www.ncei.noaa.gov/products/event-footprint-catalog.
+2. Expand spatial coverage without inventing track coordinates. Retrieve/verify official NWS survey maps and PNS details for the remaining historical tracks.
+3. Re-extract profiles for newly georeferenced tracks and preserve the separate 3x3 sensitivity sample.
+4. Complete source-level event-day verification and freeze the BTV-only cohort.
+5. Build the equal-event-day composite and case-regime summaries only after the cohort and coverage audits pass.
+6. Add independently verified non-tornadic severe controls before evaluating whether any parameters distinguish tornado cases from other severe storms.
+7. Validate a subset of ERA5 profiles against independent observed soundings before considering any operational application.
 
 **Bottom line:** the first-pass calculation engine is working. The main remaining blockers are spatial/source completeness and the need for a larger, independently verified comparison sample—not the basic ability to calculate the environmental parameters.
