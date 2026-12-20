@@ -10,6 +10,7 @@ on:
       - "severe_weather_research/acquisition/qa_tornado_lsr_candidates.py"
       - "severe_weather_research/acquisition/tornado_control_candidates.csv"
       - "severe_weather_research/acquisition/tornado_control_candidate_days.csv"
+      - "severe_weather_research/acquisition/tornado_event_days.csv"
   workflow_dispatch:
     inputs:
       wfo:
@@ -47,7 +48,7 @@ jobs:
           with path.open(newline="", encoding="utf-8") as stream:
               rows = list(csv.DictReader(stream))
           assert len(rows) == 19, f"Expected 19 event days, found {len(rows)}"
-          assert len({row["EVENT_DAY_ID"] for row in rows}) == 17
+          assert len({row["EVENT_DAY_ID"] for row in rows}) == 19
           print(f"Validated {len(rows)} independent tornado event days")
           control_path = Path("severe_weather_research/acquisition/tornado_control_candidate_days.csv")
           with control_path.open(newline="", encoding="utf-8") as stream:
