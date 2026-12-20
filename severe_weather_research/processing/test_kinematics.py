@@ -53,6 +53,18 @@ class KinematicDiagnosticsTests(unittest.TestCase):
                 self.assertLessEqual(negative, 0.0)
                 self.assertAlmostEqual(total, positive + negative, places=8)
 
+    def test_srh_matches_metpy_sign_convention(self):
+        result = calculate_kinematics(self.profile)
+        storm_u = result["bunkers_right_u_ms"]
+        storm_v = result["bunkers_right_v_ms"]
+        # The 0-1 km layer uses the 10-m anchor and the 500-m and 1-km levels.
+        u = np.array([4.02, 4.0 + 0.002 * 500.0, 4.0 + 0.002 * 1000.0])
+        v = np.array([1.01, 1.0 + 0.001 * 500.0, 1.0 + 0.001 * 1000.0])
+        ur = u - storm_u
+        vr = v - storm_v
+        expected = np.sum(ur[1:] * vr[:-1] - ur[:-1] * vr[1:])
+        self.assertAlmostEqual(result["srh_1km_right_m2s2"], expected, places=6)
+
     def test_below_ground_pressure_levels_are_excluded(self):
         profile = {key: np.asarray(value).copy() for key, value in self.profile.items()}
         profile["pressure_hpa"][0] = 1005.0

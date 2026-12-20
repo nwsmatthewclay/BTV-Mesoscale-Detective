@@ -73,9 +73,10 @@ def _layer_samples(top_m, agl, u, v):
 def _srh(top_m, storm_u, storm_v, agl, u, v):
     h, uu, vv = _layer_samples(top_m, agl, u, v)
     ur, vr = uu - storm_u, vv - storm_v
-    # Segment-wise trapezoidal integration of (u-c_u)dv - (v-c_v)du.
-    contributions = (0.5 * (ur[1:] + ur[:-1]) * np.diff(vv)
-                     - 0.5 * (vr[1:] + vr[:-1]) * np.diff(uu))
+    # Match MetPy storm_relative_helicity sign convention:
+    # u_next_rel * v_prev_rel - u_prev_rel * v_next_rel.
+    contributions = (0.5 * (vr[1:] + vr[:-1]) * np.diff(uu)
+                     - 0.5 * (ur[1:] + ur[:-1]) * np.diff(vv))
     positive = float(np.sum(contributions[contributions > 0]))
     negative = float(np.sum(contributions[contributions < 0]))
     return positive, negative, positive + negative
