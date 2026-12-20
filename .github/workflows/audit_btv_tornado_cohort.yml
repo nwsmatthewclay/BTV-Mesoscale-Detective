@@ -1,0 +1,44 @@
+name: Audit BTV Tornado Cohort
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "severe_weather_research/acquisition/audit_tornado_cohort.py"
+      - "severe_weather_research/acquisition/tornado_tracks_historical_verified.csv"
+      - "severe_weather_research/acquisition/tornado_tracks_2026.csv"
+      - "severe_weather_research/acquisition/tornado_era5_manifest.csv"
+      - "severe_weather_research/2026_TORNADO_CASE_REGISTER.md"
+      - ".github/workflows/audit_btv_tornado_cohort.yml"
+  push:
+    branches:
+      - "feature/btv-tornado-lsr-acquisition"
+    paths:
+      - "severe_weather_research/acquisition/audit_tornado_cohort.py"
+      - "severe_weather_research/acquisition/tornado_tracks_historical_verified.csv"
+      - "severe_weather_research/acquisition/tornado_tracks_2026.csv"
+      - "severe_weather_research/acquisition/tornado_era5_manifest.csv"
+
+permissions:
+  contents: read
+
+jobs:
+  integrity-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run cohort integrity audit
+        run: python severe_weather_research/acquisition/audit_tornado_cohort.py
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-tornado-cohort-integrity-audit
+          path: severe_weather_research/data/metadata/tornado_cohort_integrity_audit.json
+          if-no-files-found: warn
+          retention-days: 30

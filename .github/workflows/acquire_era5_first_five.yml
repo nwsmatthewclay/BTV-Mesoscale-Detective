@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "severe_weather_research/acquisition/**"
+      - "severe_weather_research/acquisition/download_era5_cases.py"
+      - "severe_weather_research/acquisition/case_manifest.csv"
       - ".github/workflows/acquire_era5_first_five.yml"
 permissions:
   contents: read

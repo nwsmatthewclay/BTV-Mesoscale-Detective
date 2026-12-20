@@ -2,10 +2,36 @@
 
 Research workspace for severe convective events in the Burlington (BTV) forecast area, March–September.
 
+## BTV tornado cohort and ERA5 research
+
+The tornado-specific workstream is now maintained separately from the initial five-case acquisition pilot.
+
+- Working cohort: **16 event days / 20 individual track records** within the provisional BTV-CWA register.
+- Structural cohort audit: 20 unique tracks, no integrity errors; two cases still require event-day-only temporal sampling because no defensible occurrence-time anchor is available.
+- Sampling plan: 211 track-hour rows and 174 deduplicated event-day/hour rows. Each event day has total composite weight 1.0.
+- Spatial coverage: 24 points across 10 tracks and 9 event days. Eight tracks have published endpoint pairs (one pair is coincident after rounding); two tracks have separately labeled report-location-only points. Ten tracks still have no defensible spatial sample.
+- Expanded ERA5 extraction: 19,082 vertical-profile rows, 130 point/time samples, 10 tracks across 9 event days, zero extraction errors.
+- First expanded diagnostics: 66 primary track-hour rows and 528 separate 3x3-neighborhood sensitivity rows; all core thermodynamic and kinematic fields passed 100% coverage QA.
+- Eight time-anchored event days enter the main environmental composite. The June 5, 2010 report-time-only case is kept in a separate context table rather than mixed into touchdown-environment statistics.
+- A first control pool of 26 candidate severe-weather dates is built from the 30-case manifest. A separate IEM LSR screen is being run; none is yet labeled a confirmed non-tornadic control.
+- NOAA/NCEI Event Footprint Catalog crosswalk completed: 17 WFO BTV features across 2010–2026. It confirms several existing tracks, offers geometry upgrades for multiple cases, and reveals two new event candidates (2011-07-26 SED EF0 and 2026-05-29 DAT QC=Y EF0) pending register review.
+
+The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. The first IEM LSR screen read 26 monthly files (2,113 rows), found two matched funnel-cloud reports, and found zero matched explicit tornado-type LSR rows. This is encouraging but not proof of absence; all 26 remain pending official NWS/NCEI verification.
+
+Key research documents:
+- [NCEI Event Footprint Catalog crosswalk review](TORNADO_EFC_CROSSWALK_REVIEW.md)
+- [Tornado control cohort method](TORNADO_CONTROL_COHORT_METHOD.md)
+- [Tornado cohort audit](TORNADO_COHORT_AUDIT.md)
+- [ERA5 sampling and composite methodology](TORNADO_COMPOSITE_METHODOLOGY.md)
+- [ERA5 kinematics method](processing/KINEMATICS_METHOD.md)
+- [Preliminary ERA5 results](TORNADO_PRELIMINARY_ERA5_RESULTS.md)
+
+**Important:** The first five-event diagnostic subset is selected by coordinate availability, not a random sample. It is not a climatology and does not establish local tornado thresholds or forecast probabilities. Independent sounding validation and verified non-tornadic severe controls remain required.
+
 ## First acquisition run
 The initial manifest contains five report-driven candidate cases. These are screening dates—not an environmental classification.
 
-Run the **ERA5 First Five Cases** workflow from GitHub Actions (or it runs on pushes to this acquisition folder). It downloads ERA5 pressure-level and single-level GRIB files for each case day to an Actions artifact. Raw GRIB files are intentionally not committed.
+Run the **ERA5 First Five Cases** workflow from GitHub Actions. Push triggers are restricted to the generic case manifest and downloader files. It downloads ERA5 pressure-level and single-level GRIB files for each case day to an Actions artifact. Raw GRIB files are intentionally not committed.
 
 ### Secret
 Set repository Actions secret `CDS_API_KEY` to your Copernicus Climate Data Store personal access token. The token is passed to the downloader as an environment variable; never place it in a file or commit.
