@@ -28,7 +28,7 @@ NWS Binghamton documents **two separate EF0 tornado tracks** near Kirkland:
 
 Official source: https://www.weather.gov/bgm/pastSevereJuly262011
 
-**Decision:** Exclude from the BTV-only cohort. The survey location is in Oneida County, far outside the BTV CWA. Preserve the date and both tracks in a regional comparison archive if useful. The original catalog's one tornado-report count under-represents the two surveyed tracks.
+**Decision:** Exclude these two Kirkland tracks from the BTV-only cohort. The survey location is in Oneida County, far outside the BTV CWA. Preserve both tracks in a regional comparison archive. **This exclusion applies only to the Kirkland/Oneida County tornadoes. It does not exclude the separate July 26, 2011 Lemington, Vermont-to-Colebrook, New Hampshire EF0 tornado**, which touched down on the BTV side of the Connecticut River and is included as a distinct BTV event/track in the current EFC crosswalk. See `TORNADO_EFC_CROSSWALK_REVIEW.md` and `acquisition/tornado_tracks_historical_verified.csv`.
 
 ## Confirmed exclusions from the BTV-only cohort
 
@@ -65,31 +65,30 @@ The storm-report table contains a Richville tornado report at 4:45 PM EDT, 44.42
 
 ## Cohort accounting implications
 
-- Original historical event-day list: 17 dates through 2025.
-- Three dates are excluded from the BTV-only cohort: July 21, 2003 (southern Vermont / ALY), July 26, 2011 (Oneida County NY / BGM), and August 21, 2019 (Windham County VT / ALY).
-- The two 2026 Vermont event days remain included: April 16 (Williamstown) and June 18 (two tracks, one synoptic event day).
-- The current working ERA5 manifest therefore contains **16 BTV-CWA event days**. It remains provisional pending source-level checks of the included historical cases.
+- The current working ERA5 manifest contains **18 provisional BTV-CWA event days and 22 track records**.
+- July 21, 2003 (southern Vermont / ALY) and August 21, 2019 (Windham County VT / ALY) are excluded from the BTV-only cohort.
+- The two July 26, 2011 Kirkland/Oneida County NY tracks are excluded, but the separate Lemington, VT-to-Colebrook, NH tornado on the same date is included as a BTV-CWA border event.
+- The two 2026 additions (May 29 in St. Lawrence County and June 18 in Vermont) are included; June 18 retains two distinct tracks but one independent event-day weight.
 - Track count is not equal to event-day count. Track multiplicity must be preserved separately.
-
 
 ## Spatial sampling status — December 20, 2026
 
-The current register contains 16 event days and 20 individual tornado-track records. The structural audit passes with 20 unique track IDs and no integrity errors. Two tracks remain event-day-only because no defensible occurrence-time anchor is available (July 8, 2004 and July 13, 2023).
+The current structural register contains 18 event days and 22 individual track records. The ERA5 sampling plan contains 183 track-hour rows. The spatial manifest contains **46 sample points across 16 tracks and 14 event days**.
 
-The conservative spatial sample manifest now contains 24 sample points across 10 tracks and 9 event days:
-
-- Eight track records have published endpoint pairs. Seven have distinct start/end coordinates and generate start, midpoint and end samples; one pair is coincident after rounding and is retained as one point rather than a zero-length track.
-- Two additional tracks have a single explicitly sourced report location. These remain `reported_point` samples and are never labeled as surveyed endpoints or track midpoints.
-- Ten of the 20 tracks still have no spatial sample point. No town/county centroids or inferred coordinates are substituted.
+- Six of the 22 tracks have no defensible spatial sample point. No town/county centroids or inferred coordinates are substituted.
+- Four event days are absent from the current profile/diagnostic artifact because none of their tracks has a defensible spatial sample point: June 1, 2004 (one report-time-only track), June 9, 2004 (two radar-context-only tracks), July 8, 2004 (one event-day-only track), and July 18, 2008 (two approximate-time tracks whose endpoints have not yet been digitized).
+- The current profile extraction contains 24,273 vertical-profile rows and 221 point/time samples across 16 tracks / 14 event days. All 46 spatial sample points were processed with zero extraction errors.
+- The first MetPy diagnostics run contains 77 primary track-hour rows and 616 separate 3x3-neighborhood sensitivity rows. All reported fields have 100% coverage across the primary rows; zero diagnostic errors and zero kinematic review flags.
+- The 14 sampled event days are all time-anchored. The four unsampled event days are not silently treated as meteorological nulls or added to the touchdown-environment composite.
 
 Newly incorporated source details:
 
 - **May 9, 2009 — Washington, VT:** the NWS PNS gives an approximate occurrence around 5 PM EDT; the official LSR table supplies one report location at 44.11 N, 72.43 W. This is retained as a report point only, not a surveyed track endpoint. PNS: https://www.weather.gov/media/btv/events/09May2009/PNS.pdf
 - **July 16, 2009 — Williamstown, VT:** the NWS PNS provides an estimated time of 7:05 PM EDT and track endpoints 44.07 N, 72.53 W to 44.06 N, 72.48 W. PNS: https://www.weather.gov/media/btv/events/16Jul2009/PNS.pdf
 - **March 26, 2021 — Middlebury, VT:** the NWS PNS provides track endpoints 44.0267 N, 73.1447 W to 44.0332 N, 73.1380 W. Its 1:50–1:55 PM EDT window differs from the event-analysis article's approximate 1:40 PM EDT touchdown description, so the register retains a widened 17:40–17:55 UTC approximate window and moderate timing confidence. PNS: https://www.weather.gov/media/btv/TORPNS_032621.pdf
-- **June 5, 2010 — Craftsbury, VT:** an IEM LSR archive candidate supplies a report location at 44.62 N, 72.41 W. This is retained as a report point only; the record remains report-time-only for temporal sampling.
+- **June 5, 2010 — Craftsbury, VT:** EFC SED supplies endpoints 44.62 N, 72.42 W to 44.61 N, 72.38 W and an 18:30 UTC timestamp matching the LSR time. The time remains approximate because it matches report time; preserve the EF0–EF1 vs. EF1 rating discrepancy pending reconciliation.
 
-The ERA5 track-hour plan contains 211 rows and the deduplicated event-day plan contains 174 rows. Each of the 16 event days has a total composite sampling weight of exactly 1.0. This confirms the metadata weighting logic, not the meteorological validity of any sampled environment.
+The 46 spatial sample points and 183 track-hour plan rows represent sampling availability and metadata completeness, not proof that every tornado track is spatially resolved or that the ERA5 environment is locally representative.
 
 ## Remaining audit priorities
 
@@ -98,7 +97,7 @@ The ERA5 track-hour plan contains 211 rows and the deduplicated event-day plan c
 3. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp.
 4. Check the original event-day source for dates that appear inconsistent with the NWS BTV event archive.
 5. Separate BTV-CWA events from broader Vermont/NY regional events.
-6. Georeference the remaining 10 tracks only where official survey/PNS/Storm Data/EFC sources support a location; do not force complete spatial coverage.
+6. Georeference the remaining six tracks only where official survey/PNS/Storm Data/EFC sources support a location; do not force complete spatial coverage.
 7. Only after these checks, freeze the cohort manifest for the final tornado composites.
 
 ## Scientific handling
