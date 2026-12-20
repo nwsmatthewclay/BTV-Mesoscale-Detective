@@ -93,12 +93,13 @@ The ERA5 track-hour plan contains 211 rows and the deduplicated event-day plan c
 
 ## Remaining audit priorities
 
-1. Complete source-level verification for all remaining historical event dates and tracks, especially the two event-day-only cases.
-2. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp.
-3. Check the original event-day source for dates that appear inconsistent with the NWS BTV event archive.
-4. Separate BTV-CWA events from broader Vermont/NY regional events.
-5. Georeference the remaining 10 tracks only where official survey/PNS/Storm Data sources support a location; do not force complete spatial coverage.
-6. Only after these checks, freeze the cohort manifest for the final tornado composites.
+1. Query the NOAA/NCEI Event Footprint Catalog (EFC) for 2010-current tracks. Its tornado GeoJSON outputs are built primarily from NWS Damage Assessment Toolkit surveys and supplemented by Storm Events Database records; inspect source metadata and preserve the distinction between surveyed geometry and reconstructed SED footprints. EFC documentation: https://www.ncei.noaa.gov/products/event-footprint-catalog and https://www.ncei.noaa.gov/sites/default/files/2026-08/EFC%20Data%20Information%20Sheet_v6.pdf.
+2. Complete source-level verification for all remaining historical event dates and tracks, especially the two event-day-only cases.
+3. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp.
+4. Check the original event-day source for dates that appear inconsistent with the NWS BTV event archive.
+5. Separate BTV-CWA events from broader Vermont/NY regional events.
+6. Georeference the remaining 10 tracks only where official survey/PNS/Storm Data/EFC sources support a location; do not force complete spatial coverage.
+7. Only after these checks, freeze the cohort manifest for the final tornado composites.
 
 ## Scientific handling
 
