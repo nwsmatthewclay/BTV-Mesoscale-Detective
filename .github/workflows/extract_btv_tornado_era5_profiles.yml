@@ -27,15 +27,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: feature/btv-tornado-lsr-acquisition
-      - name: Set acquisition run
-        id: source
-        shell: bash
-        run: |
-          if [ "\${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "run_id=\${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "run_id=49158824050" >> "$GITHUB_OUTPUT"
-          fi
       - name: Download ERA5 cohort
         uses: actions/download-artifact@v4
         with:
