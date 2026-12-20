@@ -146,6 +146,7 @@ def main() -> int:
                 continue
             pfile, sfile = file_index[key]
             cache_key = (str(pfile), str(sfile))
+            try:
                 if cache_key not in dataset_cache:
                     pds0 = dataset_stack.enter_context(xr.open_dataset(pfile, engine="cfgrib",
                         backend_kwargs={"filter_by_keys": {"typeOfLevel": "isobaricInhPa"}, "indexpath": ""}))
