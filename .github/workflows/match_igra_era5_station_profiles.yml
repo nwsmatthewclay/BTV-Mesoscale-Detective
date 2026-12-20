@@ -42,7 +42,7 @@ jobs:
           repo = "nwsmatthewclay/BTV-Mesoscale-Detective"
           runs = {
               "historical_igra": 50676492382,
-              "station_era5": 50676112214,
+              "station_era5": 50676872638,
           }
           headers = {
               "Authorization": "Bearer " + os.environ["GH_TOKEN"],
@@ -78,7 +78,7 @@ jobs:
         with:
           name: btv-igra-era5-station-match-raw
           path: era5_match
-          run-id: 50676112214
+          run-id: 50676872638
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Run IGRA regression tests
         run: |
