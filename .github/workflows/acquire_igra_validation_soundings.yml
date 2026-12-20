@@ -1,0 +1,68 @@
+name: Acquire IGRA 2026 Validation Soundings
+
+on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - .github/workflows/acquire_igra_validation_soundings.yml
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/btv-tornado-lsr-acquisition
+      - name: Download recent IGRA station archives
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import hashlib
+          import zipfile
+          import io
+
+          stations = {
+              "USM00072518": "Albany County Airport, NY",
+              "CAM00071722": "Maniwaki, Quebec",
+              "USM00074389": "Gray, Maine",
+              "USM00072528": "Buffalo, NY",
+          }
+          out = Path("igra_recent")
+          out.mkdir(exist_ok=True)
+          lines = [
+              "IGRA v2.2 recent-data acquisition",
+              "Source: https://www.ncei.noaa.gov/pub/data/igra/data/data-y2d/",
+              "These archives contain records beginning in 2026; they are not full-period archives.",
+              "",
+          ]
+          for station, name in stations.items():
+              filename = f"{station}-data-beg2026.txt.zip"
+              url = "https://www.ncei.noaa.gov/pub/data/igra/data/data-y2d/" + filename
+              request = Request(url, headers={"User-Agent": "BTV-Mesoscale-Detective/1.0"})
+              with urlopen(request, timeout=60) as response:
+                  payload = response.read()
+              digest = hashlib.sha256(payload).hexdigest()
+              with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                  members = [m for m in archive.namelist() if not m.endswith("/")]
+                  if len(members) != 1:
+                      raise RuntimeError(f"Unexpected archive members for {station}: {members}")
+                  raw = archive.read(members[0])
+              target = out / f"{station}-data-beg2026.txt"
+              target.write_bytes(raw)
+              lines.append(f"{station} | {name} | {len(payload)} zip bytes | {len(raw)} text bytes | sha256 {digest}")
+              print(f"Downloaded {station}: {len(raw):,} text bytes")
+          (out / "README.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+      - name: Upload IGRA source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-igra-recent-validation-source
+          path: igra_recent/
+          retention-days: 30
+          if-no-files-found: error
