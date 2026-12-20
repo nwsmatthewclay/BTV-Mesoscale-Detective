@@ -115,9 +115,14 @@ def main():
     out=pd.DataFrame(rows); out.to_csv(args.out_dir/'hourly_environmental_parameters.csv',index=False)
     core=['sbcape_jkg','mlcape_100hpa_jkg','mucape_300hpa_jkg','pwat_mm','lcl_pressure_hpa']
     valid_rates={c:float(out[c].notna().mean()) if c in out else 0.0 for c in core}
-    report={'profile_rows':len(df),'diagnostic_rows':len(out),'cases':sorted(df.case_id.unique().tolist()),'sites':sorted(df.site.unique().tolist()),'time_count_per_case_site':int(df.groupby(['case_id','site']).valid_time_utc.nunique().median()),'pressure_levels_count':int(df.pressure_hpa.nunique()),'diagnostic_errors':errors,'valid_rates':valid_rates,'parameter_columns':list(out.columns)}
+    kinematic_core=[
+        'shear_0_1km_kt','shear_0_3km_kt','shear_0_6km_kt',
+        'bunkers_right_speed_kt','srh_1km_right_m2s2','srh_3km_right_m2s2',
+    ]
+    kinematic_valid_rates={c:float(out[c].notna().mean()) if c in out else 0.0 for c in kinematic_core}
+    report={'profile_rows':len(df),'diagnostic_rows':len(out),'cases':sorted(df.case_id.unique().tolist()),'sites':sorted(df.site.unique().tolist()),'time_count_per_case_site':int(df.groupby(['case_id','site']).valid_time_utc.nunique().median()),'pressure_levels_count':int(df.pressure_hpa.nunique()),'diagnostic_errors':errors,'valid_rates':valid_rates,'kinematic_valid_rates':kinematic_valid_rates,'parameter_columns':list(out.columns)}
     (args.out_dir/'parameter_report.json').write_text(json.dumps(report,indent=2,default=str))
-    print(json.dumps({'diagnostic_rows':len(out),'errors':len(errors),'valid_rates':valid_rates,'columns':list(out.columns)},indent=2))
+    print(json.dumps({'diagnostic_rows':len(out),'errors':len(errors),'valid_rates':valid_rates,'kinematic_valid_rates':kinematic_valid_rates,'columns':list(out.columns)},indent=2))
     if args.fail_on_errors and any(rate < 0.90 for rate in valid_rates.values()):
         raise SystemExit('Diagnostic QC failed: one or more core parameters have <90% valid coverage.')
 if __name__=='__main__': main()
