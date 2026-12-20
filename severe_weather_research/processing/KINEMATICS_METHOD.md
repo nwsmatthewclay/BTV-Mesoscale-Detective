@@ -25,7 +25,8 @@ rather than extrapolated if the profile does not reach the required layer top.
   movers are retained. Directions are meteorological directions (wind-from).
 - Storm-relative helicity: trapezoidal integration of
   (u-c_u) dv - (v-c_v) du along the observed/interpolated hodograph, for both
-  Bunkers movers, over 0–1 km and 0–3 km AGL.
+  Bunkers movers, over 0–1 km and 0–3 km AGL. Positive segment contributions,
+  negative segment contributions, and their signed total are retained separately.
 
 ## Validation and caveats
 
