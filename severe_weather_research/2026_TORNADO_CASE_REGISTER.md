@@ -5,7 +5,7 @@ Status: working research register; not a final climatological analysis.
 
 ## Scope and counting rules
 
-The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 16 event days after removing three confirmed out-of-CWA dates (July 21, 2003; July 26, 2011; August 21, 2019). The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR; August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
+The raw catalog contained 17 historical candidate days through 2025; April 16 and June 18, 2026 add two more. The current working acquisition set is 18 event days / 22 track rows after excluding two confirmed out-of-CWA dates (July 21, 2003; August 21, 2019) and incorporating the July 26, 2011 Lemington, VT-to-Colebrook, NH EF0 cross-border event and the May 29, 2026 St. Lawrence County EF0 event. The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR; August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
 
 A case enters the verified-track subset only when supported by an NWS damage survey or official NWS public information statement. IEM LSR rows remain candidate reports until cross-checked; LSR report/valid time may be delayed from actual occurrence time.
 
@@ -176,3 +176,13 @@ The earlier quarantine decision was too conservative. The official NWS BTV PNS, 
 ## Cohort review correction — June 1, 2004
 
 The official BTV storm report lists a tornado spotted on the Burke/Constable town line at 6:00 PM EDT (22:00 UTC). NOAA-derived county records list an F0 path of 0.1 mi by 10 yd. This is included as one tornado event day; no start/end track coordinates were available in the retrieved source material.
+
+
+## July 26, 2011 — Lemington, Vermont to Colebrook, New Hampshire EF0 (include)
+
+- The NWS BTV event-day summary identifies a weak, short-lived EF0 tornado near Lemington in Essex County, Vermont, along the New Hampshire border with Colebrook.
+- The NWS GYX Storm Data narrative states that the tornado touched down on the Vermont side of the Connecticut River and then crossed into Colebrook, NH. This confirms a BTV-CWA touchdown even though the path continued into the GYX CWA.
+- Event time: 5:14 PM EDT (21:14 UTC), consistent with the NOAA/NCEI EFC SED timestamp.
+- EFC SED provides a 0.48-mi BTV-side segment from 44.8933/-71.5167 to 44.8967/-71.5081. The full cross-border SPC/Storm Events track is listed as 0.9 mi x 100 yd. Preserve both source-specific lengths until their geometries are reconciled.
+- This is one BTV event day and one track record. It is not the separate pair of July 26, 2011 Kirkland/Oneida County NY tornadoes surveyed by NWS Binghamton.
+- Source crosswalk: https://archive.tornadotitans.com/2011/07/26/ (reproduces the NWS BTV and GYX event narratives and the storm-day summary).
