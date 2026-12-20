@@ -55,7 +55,7 @@ jobs:
 
       - name: Compile processing scripts
         run: |
-          python -m py_compile severe_weather_research/processing/validate_era5_pilot.py test_parameter_interpolation.py phase4_environmental_comparison.py phase5_pilot_evaluation.py qc_environmental_parameters.py --classification severe_weather_research/acquisition/case_classification.csv --classification severe_weather_research/acquisition/case_classification.csv
+          python -m py_compile severe_weather_research/processing/validate_era5_pilot.py
           python -m py_compile severe_weather_research/processing/extract_profiles.py
           python -m py_compile severe_weather_research/processing/calculate_parameters.py
           python -m py_compile severe_weather_research/processing/kinematics.py
@@ -167,13 +167,13 @@ jobs:
         run: |
           python severe_weather_research/processing/phase4_environmental_comparison.py \
             --input diagnostics_output/hourly_environmental_parameters.csv \
-            --out-dir phase4_output
+            --out-dir phase4_output --classification severe_weather_research/acquisition/case_classification.csv
 
       - name: Phase 5 pilot evaluation (expanded sample)
         run: |
           python severe_weather_research/processing/phase5_pilot_evaluation.py \
             --input diagnostics_output/hourly_environmental_parameters.csv \
-            --out-dir phase5_output
+            --out-dir phase5_output --classification severe_weather_research/acquisition/case_classification.csv
 
       - name: Build analog reference dataset (case means)
         run: |
