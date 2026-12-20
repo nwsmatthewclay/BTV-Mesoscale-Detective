@@ -16,7 +16,7 @@ The tornado-specific workstream is now maintained separately from the initial fi
 - A first control pool of 26 candidate severe-weather dates is built from the 30-case manifest. A separate IEM LSR screen is being run; none is yet labeled a confirmed non-tornadic control.
 - NOAA/NCEI Event Footprint Catalog is identified as the next source for georeferencing remaining 2010-current tracks.
 
-The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. A separate IEM LSR acquisition/crosswalk now screens these 26 dates for possible tornado reports; until that source review is complete, none is labeled a confirmed non-tornadic control.
+The first control-screening pool contains **26 provisional non-tornadic severe-weather candidates** from the 30-case severe-weather manifest. Four dates that overlap known tornado cases are excluded. The first IEM LSR screen read 26 monthly files (2,113 rows), found two matched funnel-cloud reports, and found zero matched explicit tornado-type LSR rows. This is encouraging but not proof of absence; all 26 remain pending official NWS/NCEI verification.
 
 Key research documents:
 - [Tornado control cohort method](TORNADO_CONTROL_COHORT_METHOD.md)
