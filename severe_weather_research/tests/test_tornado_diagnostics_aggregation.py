@@ -1,5 +1,5 @@
 """Regression tests for event-day tornado diagnostic weighting and timing stratification."""
-import unittest
+import unittest\nimport numpy as np\nimport pandas as pd\n\nfrom severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import calc_one
 
 from severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import (
     aggregate_event_day_diagnostics,
@@ -44,3 +44,43 @@ class TestEventDayWeighting(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMetPyProfileDiagnostics(unittest.TestCase):
+    @staticmethod
+    def synthetic_profile():
+        pressure = np.array([
+            1000, 975, 950, 925, 900, 875, 850, 825, 800, 775, 750,
+            725, 700, 675, 650, 625, 600, 575, 550, 525, 500, 475,
+            450, 425, 400, 375, 350, 325, 300, 275, 250, 225, 200,
+            175, 150, 125, 100,
+        ], dtype=float)
+        height = -8000.0 * np.log(pressure / 1000.0)
+        temperature = 288.15 - 0.0062 * height
+        rh = np.clip(82.0 - height / 350.0, 18.0, 90.0)
+        u = 3.0 + 0.0025 * height
+        v = 1.0 + 0.0015 * height
+        rows = []
+        for p, z, t, r, uu, vv in zip(pressure, height, temperature, rh, u, v):
+            rows.append({
+                "pressure_hpa": p, "height_m_agl": z, "temperature_k": t,
+                "relative_humidity_pct": r, "u_wind_ms": uu, "v_wind_ms": vv,
+                "below_ground_level": bool(p >= 1000.0),
+                "surface_pressure_hpa": 1000.0, "t2m_k": 288.15,
+                "d2m_k": 283.15, "u10_ms": 3.0, "v10_ms": 1.0,
+            })
+        return pd.DataFrame(rows)
+
+    def test_water_and_downdraft_diagnostics_are_finite(self):
+        result = calc_one(self.synthetic_profile())
+        self.assertTrue(np.isfinite(result["pwat_mm"]))
+        self.assertGreater(result["pwat_mm"], 0.0)
+        self.assertTrue(np.isfinite(result["dcape_jkg"]))
+        self.assertGreaterEqual(result["dcape_jkg"], 0.0)
+
+    def test_core_kinematics_are_finite_on_complete_profile(self):
+        result = calc_one(self.synthetic_profile())
+        self.assertEqual(result["kinematic_status"], "pass")
+        for field in ("shear01_kt", "shear03_kt", "shear06_kt",
+                      "srh01_total", "srh03_total"):
+            self.assertTrue(np.isfinite(result[field]), field)
