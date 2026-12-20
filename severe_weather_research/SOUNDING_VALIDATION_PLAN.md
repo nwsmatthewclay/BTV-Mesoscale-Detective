@@ -161,3 +161,6 @@ These outputs are independent observed-profile diagnostics. They are not yet an 
 | 2026-05-29 | Maniwaki | 115 mi | 2026-05-29 23:17Z | ERA5 23Z, 17 min before launch |
 
 All distances are approximate station-to-event distances, not gridpoint-to-track distances. The Gray 2022 profile is a relatively distant environmental proxy; the 2004 release minute is not available and must remain explicitly time-uncertain. These station comparisons validate profile calculations and broad environmental consistency, not the exact storm inflow at the tornado track.
+
+
+The latest surface-anchored QA rerun retained the same 32/32 thermodynamic and 31/32 kinematic outcomes. DCAPE was finite for all 32 profiles. One non-event-day Albany profile (2022-07-19 12Z) returned negative raw SB/ML/MU CAPE; the exported CAPE values are floored at 0 J/kg while the raw negative values and floor flags remain in the output. This preserves the calculation audit trail without reporting physically negative CAPE.
