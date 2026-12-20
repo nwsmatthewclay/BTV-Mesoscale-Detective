@@ -1,0 +1,46 @@
+name: Acquire ERA5 Profiles for IGRA Station Validation
+
+on:
+  push:
+    branches:
+      - feature/btv-tornado-lsr-acquisition
+    paths:
+      - .github/workflows/acquire_igra_era5_station_match.yml
+      - severe_weather_research/acquisition/download_igra_era5_station_match.py
+      - severe_weather_research/acquisition/igra_era5_station_match_manifest.csv
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: btv-igra-era5-station-match
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/btv-tornado-lsr-acquisition
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CDS API client
+        run: python -m pip install --upgrade pip cdsapi
+      - name: Download ERA5 station-match profiles
+        env:
+          CDS_API_KEY: ${{ secrets.CDS_API_KEY }}
+        run: python severe_weather_research/acquisition/download_igra_era5_station_match.py
+      - name: Upload ERA5 station-match source data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btv-igra-era5-station-match-raw
+          path: |
+            severe_weather_research/data/raw/era5_igra_station_match/
+            severe_weather_research/data/metadata/igra_era5_station_match_acquisition_log.csv
+          retention-days: 30
+          if-no-files-found: warn
