@@ -81,13 +81,19 @@ def parse_level(line: str, station_elevation_m: float | None = None) -> dict:
         v_wind_ms = -wind_speed_ms * math.cos(angle)
     height_agl = (height_m_msl - station_elevation_m
                   if height_m_msl is not None and station_elevation_m is not None else None)
+    height_source = "reported_gph" if height_m_msl is not None else "missing"
+    # IGRA minor level type 1 explicitly identifies the surface. Assign 0 m
+    # AGL for this level only; keep missing MSL geopotential height as missing.
+    if height_agl is None and lvl2 == 1 and pressure_hpa is not None:
+        height_agl = 0.0
+        height_source = "surface_level_assigned_zero_agl"
     return {
         "level_type_major": lvl1, "level_type_minor": lvl2,
         "level_group": "pressure" if lvl1 in (1,2) else "nonpressure" if lvl1 == 3 else "unknown",
         "elapsed_time_minsec": etime,
         "pressure_hpa": pressure_hpa, "pressure_flag": s[15:16].strip(),
         "height_m_msl": height_m_msl, "height_flag": s[21:22].strip(),
-        "height_m_agl": height_agl,
+        "height_m_agl": height_agl, "height_source": height_source,
         "temperature_c": temperature_c, "temperature_flag": s[27:28].strip(),
         "relative_humidity_pct": rh_pct, "dewpoint_depression_c": dewpoint_depression_c,
         "dewpoint_c": dewpoint_c, "wind_direction_deg": wind_direction_deg,
@@ -149,13 +155,14 @@ def summarize(header: dict, levels: list[dict], station_elevation_m: float | Non
         "level_type_1_records": sum(x["level_type_major"] == 1 for x in levels),
         "level_type_2_records": sum(x["level_type_major"] == 2 for x in levels),
         "level_type_3_records": sum(x["level_type_major"] == 3 for x in levels),
-        "pressure_levels_with_height_0_6km_agl": len(low),
+        "pressure_levels_with_reported_height_0_6km_agl": sum(x["has_height"] and x["height_m_agl"] is not None and 0 <= x["height_m_agl"] <= 6000 for x in pressure),
         "max_pressure_height_m_agl": max(heights) if heights else None,
-        "wind_levels_total_with_height": len(wind_all_heights),
+        "wind_levels_with_agl_coordinate": len(wind_all_heights),
         "wind_levels_0_6km_agl": len(wind_heights),
         "max_wind_vertical_gap_0_6km_m": max((b-a for a,b in zip(wind_heights, wind_heights[1:])), default=None),
         "max_wind_height_m_agl": max(wind_all_heights) if wind_all_heights else None,
-        "thermo_levels_0_6km_agl": sum(x["has_temperature"] and x["has_humidity_any"] and x["height_m_agl"] is not None and 0 <= x["height_m_agl"] <= 6000 for x in pressure),
+        "thermo_levels_with_reported_height_0_6km_agl": sum(x["has_temperature"] and x["has_humidity_any"] and x["has_height"] and x["height_m_agl"] is not None and 0 <= x["height_m_agl"] <= 6000 for x in pressure),
+        "pressure_levels_with_temperature_and_moisture": sum(x["has_temperature"] and x["has_humidity_any"] for x in pressure),
     }
 
 
@@ -174,7 +181,7 @@ def main():
     summaries = []
     level_fields = ["station_id", "observation_time_utc", "release_time_utc", "latitude", "longitude", "station_elevation_m_used", "level_index"]
     level_fields += ["level_type_major", "level_type_minor", "level_group", "elapsed_time_minsec",
-                     "pressure_hpa", "pressure_flag", "height_m_msl", "height_flag", "height_m_agl",
+                     "pressure_hpa", "pressure_flag", "height_m_msl", "height_flag", "height_m_agl", "height_source",
                      "temperature_c", "temperature_flag", "relative_humidity_pct",
                      "dewpoint_depression_c", "dewpoint_c", "wind_direction_deg",
                      "wind_speed_ms", "u_wind_ms", "v_wind_ms", "has_pressure",
