@@ -180,6 +180,7 @@ def main() -> int:
                     else:
                         offsets = [(0, 0)]
                     for dy, dx in offsets:
+                        for _ in (0,):
                             yy, xx = y0 + dy, x0 + dx
                             if yy < 0 or xx < 0 or yy >= len(lat_values) or xx >= len(lon_values):
                                 continue
