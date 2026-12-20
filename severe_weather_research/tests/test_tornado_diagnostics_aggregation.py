@@ -77,6 +77,7 @@ class TestMetPyProfileDiagnostics(unittest.TestCase):
         self.assertGreater(result["pwat_mm"], 0.0)
         self.assertTrue(np.isfinite(result["dcape_jkg"]))
         self.assertGreaterEqual(result["dcape_jkg"], 0.0)
+        self.assertTrue(np.isfinite(result["dcape_min_temp_c"]))
 
     def test_core_kinematics_are_finite_on_complete_profile(self):
         result = calc_one(self.synthetic_profile())
