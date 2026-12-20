@@ -70,10 +70,16 @@ def main():
             outdir = RAW / case_id / date
             outdir.mkdir(parents=True, exist_ok=True)
             target = outdir / suffix
-            if target.exists() and target.stat().st_size > 0:
+            # Single-level files must be refreshed when the required surface geopotential
+            # field is added to the request. Older cached files can otherwise pass the
+            # existence check while silently lacking geopotential (z).
+            if target.exists() and target.stat().st_size > 0 and dataset != "reanalysis-era5-single-levels":
                 print(f"SKIP existing {target}")
                 append_log(case_id, date, dataset, target, "skipped-existing")
                 continue
+            if target.exists() and dataset == "reanalysis-era5-single-levels":
+                print(f"REFRESH single-level file to ensure surface geopotential is present: {target}")
+                target.unlink()
             print(f"REQUEST {case_id} {date} {dataset}")
             try:
                 request_for_day(client, dataset, variables, date, target, extra)
