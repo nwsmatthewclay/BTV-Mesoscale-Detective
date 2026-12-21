@@ -55,6 +55,18 @@ def lapse_rate(z, t, low, high):
     if not np.isfinite(a+b): return np.nan
     return (a-b)/((high-low)/1000.0)
 
+def nonnegative_energy(value):
+    """Return a nonnegative CAPE/DCAPE value plus its unmodified raw value and floor flag.
+
+    CAPE and DCAPE are reported as nonnegative energy magnitudes. Preserve the
+    raw MetPy integral so small numerical negatives and no-buoyancy cases remain
+    auditable; do not apply this helper to signed CIN or SRH.
+    """
+    raw=float(value)
+    if not np.isfinite(raw):
+        return raw, raw, False
+    return max(raw,0.0), raw, bool(raw < 0.0)
+
 def clean_profile(g):
     g=g.copy()
     below = g["below_ground_level"].map(lambda v: str(v).strip().lower() in {"true", "1", "yes", "t"})
@@ -110,7 +122,9 @@ def calc_one(g):
     prof=mpcalc.parcel_profile(pp,tt[0],dd[0])
     cape,cin=mpcalc.cape_cin(pp,tt,dd,prof)
     lclp,lclt=mpcalc.lcl(pp[0],tt[0],dd[0])
-    out.update({"sbcape_jkg":float(cape.to('J/kg').magnitude),
+    cape_value,cape_raw,cape_floored=nonnegative_energy(cape.to('J/kg').magnitude)
+    out.update({"sbcape_jkg":cape_value,"sbcape_raw_jkg":cape_raw,
+                "sbcape_floor_applied":cape_floored,
                 "sbcin_jkg":float(cin.to('J/kg').magnitude),
                 "surface_lcl_hpa":float(lclp.to('hPa').magnitude),
                 "surface_lcl_temp_c":float(lclt.to('degC').magnitude),
@@ -123,7 +137,9 @@ def calc_one(g):
         mlprof=mpcalc.parcel_profile(pp,mlt,mld)
         mlcape,mlcin=mpcalc.cape_cin(pp,tt,dd,mlprof)
         mlclp,_=mpcalc.lcl(mlp,mlt,mld)
-        out.update({"mlcape_jkg":float(mlcape.to('J/kg').magnitude),
+        mlcape_value,mlcape_raw,mlcape_floored=nonnegative_energy(mlcape.to('J/kg').magnitude)
+        out.update({"mlcape_jkg":mlcape_value,"mlcape_raw_jkg":mlcape_raw,
+                    "mlcape_floor_applied":mlcape_floored,
                     "mlcin_jkg":float(mlcin.to('J/kg').magnitude),
                     "ml_lcl_hpa":float(mlclp.to('hPa').magnitude)})
     except Exception as e:
@@ -138,7 +154,9 @@ def calc_one(g):
         mu_td=dd[mu_index:]
         muprofile=mpcalc.parcel_profile(mu_p,mut,mud)
         mucape,mucin=mpcalc.cape_cin(mu_p,mu_t,mu_td,muprofile)
-        out.update({"mucape_jkg":float(mucape.to('J/kg').magnitude),
+        mucape_value,mucape_raw,mucape_floored=nonnegative_energy(mucape.to('J/kg').magnitude)
+        out.update({"mucape_jkg":mucape_value,"mucape_raw_jkg":mucape_raw,
+                    "mucape_floor_applied":mucape_floored,
                     "mucin_jkg":float(mucin.to('J/kg').magnitude),
                     "mu_parcel_pressure_hpa":float(mup.to('hPa').magnitude)})
     except Exception as e:
@@ -155,7 +173,9 @@ def calc_one(g):
         # MetPy 1.7 returns DCAPE, descending parcel pressure, and
         # descending parcel temperature trace (not a two-item tuple).
         dcape, down_pressure, down_parcel_trace = mpcalc.downdraft_cape(pp, tt, dd)
-        out.update({"dcape_jkg":float(dcape.to("J/kg").magnitude),
+        dcape_value,dcape_raw,dcape_floored=nonnegative_energy(dcape.to("J/kg").magnitude)
+        out.update({"dcape_jkg":dcape_value,"dcape_raw_jkg":dcape_raw,
+                    "dcape_floor_applied":dcape_floored,
                     "dcape_min_temp_c":float(np.nanmin(down_parcel_trace.to("degC").magnitude))})
     except Exception as e:
         out.update({"dcape_jkg":np.nan,"dcape_min_temp_c":np.nan,
@@ -318,11 +338,29 @@ def main():
         for col in critical_fields
         if diagnostic_coverage.get(col, {}).get("valid_pct", 0) < 90.0
     ]
+    energy_fields=["sbcape_jkg","mlcape_jkg","mucape_jkg","dcape_jkg"]
+    negative_energy={col:int((pd.to_numeric(primary_frame[col],errors="coerce") < 0).sum())
+                     for col in energy_fields if col in primary_frame}
+    if any(negative_energy.values()):
+        qa_failures.append(f"Negative floored energy values remain in primary output: {negative_energy}")
+    sensitivity_frame=pd.DataFrame(sens)
+    sensitivity_negative_energy={col:int((pd.to_numeric(sensitivity_frame[col],errors="coerce") < 0).sum())
+                                 for col in energy_fields if col in sensitivity_frame}
+    if any(sensitivity_negative_energy.values()):
+        qa_failures.append(f"Negative floored energy values remain in neighborhood output: {sensitivity_negative_energy}")
+    floor_counts={f"{col}_floor_applied":int(primary_frame.get(f"{col}_floor_applied",pd.Series(dtype=bool)).fillna(False).astype(bool).sum())
+                  for col in ["sbcape","mlcape","mucape","dcape"]}
+    sensitivity_floor_counts={f"{col}_floor_applied":int(sensitivity_frame.get(f"{col}_floor_applied",pd.Series(dtype=bool)).fillna(False).astype(bool).sum())
+                              for col in ["sbcape","mlcape","mucape","dcape"]}
     summary={"status":"pass" if results and not errors and not qa_failures else "review",
              "primary_diagnostic_rows":len(results),"neighborhood_rows":len(sens),
              "errors":len(errors),"error_examples":errors[:25],
              "kinematic_review_rows":int((primary_frame.get("kinematic_status",pd.Series(dtype=str))=="review").sum()),
              "diagnostic_coverage":diagnostic_coverage,"qa_failures":qa_failures,
+             "nonnegative_energy_audit":{"primary_negative_operational_values":negative_energy,
+                 "primary_floor_applied":floor_counts,
+                 "neighborhood_negative_operational_values":sensitivity_negative_energy,
+                 "neighborhood_floor_applied":sensitivity_floor_counts},
              "event_days":int(primary_frame.event_day_id.nunique()) if results else 0,
              "tracks":int(primary_frame.track_id.nunique()) if results else 0,
              "time_anchored_primary_rows":int(primary_frame.time_basis.isin(TIME_ANCHORED_BASES).sum()) if results else 0,
