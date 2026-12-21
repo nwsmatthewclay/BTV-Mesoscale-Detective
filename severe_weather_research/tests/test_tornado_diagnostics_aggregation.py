@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import calc_one
+from severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import calc_one, nonnegative_energy
 
 from severe_weather_research.acquisition.calculate_tornado_era5_diagnostics import (
     aggregate_event_day_diagnostics,
@@ -44,6 +44,24 @@ class TestEventDayWeighting(unittest.TestCase):
         _, event, _ = aggregate_event_day_diagnostics(rows, ["sbcape_jkg"])
         self.assertEqual(len(event), 2)
         self.assertEqual(float(event.loc[event.event_day_id == "DAY-B", "sbcape_jkg"].iloc[0]), 7.0)
+
+
+class TestNonnegativeEnergyHandling(unittest.TestCase):
+    def test_negative_raw_energy_is_preserved_and_operational_value_floored(self):
+        value, raw, floored = nonnegative_energy(-0.8011)
+        self.assertEqual(value, 0.0)
+        self.assertAlmostEqual(raw, -0.8011)
+        self.assertTrue(floored)
+
+    def test_positive_and_zero_energy_are_not_flagged(self):
+        self.assertEqual(nonnegative_energy(125.0), (125.0, 125.0, False))
+        self.assertEqual(nonnegative_energy(0.0), (0.0, 0.0, False))
+
+    def test_nonfinite_energy_remains_nonfinite(self):
+        value, raw, floored = nonnegative_energy(np.nan)
+        self.assertTrue(np.isnan(value))
+        self.assertTrue(np.isnan(raw))
+        self.assertFalse(floored)
 
 
 class TestMetPyProfileDiagnostics(unittest.TestCase):
