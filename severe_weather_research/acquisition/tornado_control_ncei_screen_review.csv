@@ -1,7 +1,7 @@
 EVENT_DAY_ID,DATE,NCEI_STATEWIDE_TORNADO_EVENTS,NCEI_EVENT_IDS,NCEI_WFO_CODES,NCEI_SCREEN_ASSESSMENT,PRIMARY_CONTROL_RECOMMENDATION,NOTES,NWS_SOURCE_REVIEW_STATUS,NWS_PRIMARY_SOURCE_URL,NWS_PRIMARY_SOURCE_FINDING
 BTV001,2011-05-26,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
-BTV002,2008-06-10,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
-BTV003,2010-07-21,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV002,2008-06-10,0,,,no_statewide_tornado_record_in_SED_window,source_reviewed_no_tornado_reported,"NWS BTV event review explicitly states no tornadoes developed across Burlington; shelf-cloud photos and radar sampling supported conclusion",primary_source_reviewed,https://www.weather.gov/media/btv/events/10June2008/10June2008.pdf,"NWS BTV event review: no tornadoes developed across Burlington on June 10, 2008"
+BTV003,2010-07-21,0,,,no_statewide_tornado_record_in_SED_window,source_reviewed_no_tornado_reported,"NWS BTV review states no tornado occurred with Brookfield supercell, verified by NWS storm survey team",primary_source_reviewed,https://www.weather.gov/media/btv/events/21Jul2010/21Jul2010.pdf,"NWS BTV event review: no tornado occurred with the Brookfield supercell; survey verified; limited broad rotation aloft and straight-line wind damage"
 BTV005,2011-07-06,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV006,2025-05-17,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV007,2019-10-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
