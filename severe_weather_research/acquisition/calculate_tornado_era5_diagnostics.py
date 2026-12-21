@@ -19,7 +19,7 @@ import metpy.calc as mpcalc
 
 GAP_LIMIT_M = 1500.0
 DIAGNOSTIC_COLUMNS = [
-    "sbcape_jkg", "sbcin_jkg", "surface_lcl_hpa", "surface_lcl_temp_c", "pwat_mm", "dcape_jkg", "dcape_min_temp_c",
+    "sbcape_jkg", "sbcape_raw_jkg", "mlcape_raw_jkg", "mucape_raw_jkg", "dcape_raw_jkg", "sbcin_jkg", "surface_lcl_hpa", "surface_lcl_temp_c", "pwat_mm", "dcape_jkg", "dcape_min_temp_c",
     "surface_lcl_height_m_agl", "mlcape_jkg", "mlcin_jkg", "ml_lcl_hpa",
     "mucape_jkg", "mucin_jkg", "mu_parcel_pressure_hpa",
     "lr03_c_km", "lr700_500_c_km", "bunkers_rm_u_ms", "bunkers_rm_v_ms",
@@ -257,10 +257,19 @@ TIME_ANCHORED_BASES={
 
 
 def aggregate_event_day_diagnostics(rows, numeric_columns):
-    """Average hours within tracks, weight tracks equally, and split by timing quality."""
+    """Average hours within tracks, weight tracks equally, and preserve energy-floor audit counts."""
     frame=pd.DataFrame(rows)
     keys=["event_day_id","event_date_local","track_id"]
+    floor_flags=[f"{name}_floor_applied" for name in ("sbcape","mlcape","mucape","dcape")
+                 if f"{name}_floor_applied" in frame.columns]
+    floor_count_columns=[name.replace("_floor_applied","_floor_count") for name in floor_flags]
+    for flag in floor_flags:
+        frame[flag]=frame[flag].fillna(False).astype(bool).astype(int)
     track_values=frame.groupby(keys,as_index=False)[numeric_columns].mean()
+    if floor_flags:
+        track_floors=frame.groupby(keys,as_index=False)[floor_flags].sum()
+        track_floors=track_floors.rename(columns=dict(zip(floor_flags,floor_count_columns)))
+        track_values=track_values.merge(track_floors,on=keys,how="left")
     metadata_columns=[c for c in ("time_basis","timing_status","source_confidence") if c in frame.columns]
     metadata=frame.groupby(keys,as_index=False)[metadata_columns].first() if metadata_columns else pd.DataFrame(columns=keys)
     track=track_values.merge(metadata,on=keys,how="left")
@@ -270,8 +279,11 @@ def aggregate_event_day_diagnostics(rows, numeric_columns):
 
     def event_means(subset):
         if subset.empty:
-            return pd.DataFrame(columns=["event_day_id","event_date_local",*numeric_columns,"tracks_in_event_day"])
+            return pd.DataFrame(columns=["event_day_id","event_date_local",*numeric_columns,*floor_count_columns,"tracks_in_event_day"])
         event=subset.groupby(["event_day_id","event_date_local"],as_index=False)[numeric_columns].mean()
+        if floor_count_columns:
+            floors=subset.groupby(["event_day_id","event_date_local"],as_index=False)[floor_count_columns].sum()
+            event=event.merge(floors,on=["event_day_id","event_date_local"],how="left")
         counts=subset.groupby(["event_day_id","event_date_local"])["track_id"].nunique().reset_index(name="tracks_in_event_day")
         return event.merge(counts,on=["event_day_id","event_date_local"],how="left")
 
