@@ -1,7 +1,7 @@
 # NOAA/NCEI Event Footprint Catalog — BTV Tornado Crosswalk Review
 
 Updated: 2026-12-20  
-Status: **initial 2010–2026 EFC crosswalk complete; provisional register/manifest integration committed; audit and ERA5 rebuild in progress**
+Status: **2010–2026 EFC crosswalk integrated into the 18-event-day / 22-track working cohort; source-scope audit and diagnostic QA updated December 21**
 
 ## Source and coverage
 
@@ -46,16 +46,16 @@ Documentation:
 - The NWS BTV event-day write-up identifies a weak, short-lived EF0 tornado near Lemington in Essex County, Vermont, along the New Hampshire border with Colebrook. The NWS GYX Storm Data narrative says the tornado touched down on the Vermont side of the Connecticut River and then crossed into Colebrook, NH.
 - The 5:14 PM EDT event time (21:14Z) agrees with the EFC SED timestamp. The broader SPC/Storm Events track is listed as 0.9 mi long and 100 yd wide; retain the 0.48-mi EFC SED geometry as the BTV-side segment and the 0.9-mi value as the full cross-border track. Do not overwrite one with the other without reconciling the source geometries.
 - This is a confirmed BTV-CWA event day because the tornado touched down on the Vermont side. It is distinct from the two July 26, 2011 Kirkland/Oneida County tornado tracks documented by NWS Binghamton; those BGM tracks remain excluded.
-- **Handling:** include one BTV event day and one track record, with moderate track-metadata confidence. Preserve the source-specific segment/full-track lengths and cross-border note.
+- **Handling:** included in the current ERA5 manifest and historical track register as one BTV event day / one BTV-side track, with moderate track-metadata confidence. The December 21 scope audit now explicitly excludes only the two separate Kirkland/Oneida County BGM tracks while retaining Lemington as a BTV-CWA event. Preserve the source-specific segment/full-track lengths and cross-border note.
 
 ### May 29, 2026 — St. Lawrence County, NY
 
 - EFC source: DAT; `qc=Y`; EF0; event time 22:08Z.
 - Line endpoints: 44.4960,-75.7181 to 44.4946,-75.7176; path length 0.0997 mi.
 - DAT comments describe a brief tornado over a corn field with an apple tree and well-cover damage.
-- **Recommendation:** add as a new high-confidence BTV tornado track/event day, subject to a final check against the source survey and local event summary.
+- **Current handling:** included provisionally in the ERA5 manifest and 2026 track register as one high-confidence DAT QC=Y geometry record. The local WFO event-summary cross-check remains open; retain the provisional note until that source review is documented.
 
-These two dates are not yet added to the production ERA5 manifest. They should be added after the candidate/source review is accepted.
+Both cases are now represented in the current 18-event-day / 22-track ERA5 working cohort. Lemington's BTV-side inclusion is separated from the excluded Kirkland tracks; the May 29, 2026 DAT case remains provisional pending local event-summary reconciliation.
 
 ## Important metadata caveats
 
@@ -67,8 +67,8 @@ These two dates are not yet added to the production ERA5 manifest. They should b
 
 ## Next actions
 
-1. Complete the structural audit and rebuild the spatial plan for the expanded 18-event-day / 22-track register.
-2. Reconcile the 2011-07-26 EFC 0.48-mi BTV-side segment with the 0.9-mi full cross-border SPC/Storm Events track; preserve both source-specific values.
-3. Finish the new ERA5 acquisition for the two added event days; then re-extract profiles and rerun the time-stratified diagnostics.
-4. Reconcile the 2023, 2025, and 2026-04-16 DAT/SED timestamp discrepancies without replacing the NWS/SED event time with an inconsistent DAT timestamp.
-5. Preserve the EFC crosswalk artifact and this before/after review so every source-driven register change remains reproducible.
+1. Reconcile the 2011-07-26 EFC 0.48-mi BTV-side segment with the 0.9-mi full cross-border SPC/Storm Events track; preserve both source-specific values and the explicit BTV-vs-BGM track distinction.
+2. Complete the local WFO event-summary cross-check for the 2026-05-29 DAT QC=Y case before promoting its source-confidence status beyond provisional.
+3. Reconcile the 2023, 2025, and 2026-04-16 DAT/SED timestamp discrepancies without replacing the NWS/SED event time with an inconsistent DAT timestamp.
+4. Revisit the five single-point-only tracks for additional official survey geometry, but do not infer endpoints from point records.
+5. Preserve the EFC crosswalk artifact and before/after review so every source-driven register change remains reproducible.
