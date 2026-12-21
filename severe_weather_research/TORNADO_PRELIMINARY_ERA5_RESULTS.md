@@ -16,7 +16,7 @@ The expanded ERA5 profile extraction and MetPy diagnostic workflow now complete 
 - All 107 primary samples are time-anchored. No context-only rows are included in the touchdown-environment composite.
 - The July 26, 2011 Lemington, VT-to-Colebrook, NH track is included as a BTV-CWA border event. It is distinct from the separate Kirkland/Oneida County NY tracks documented by NWS Binghamton, which remain excluded.
 
-The successful full-cohort workflow is [GitHub Actions run 50829881679](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679). The diagnostic artifact is [btv-tornado-era5-diagnostics](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679/artifacts/17450577501). The expanded profile artifact is [btv-tornado-era5-profiles](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679/artifacts/17448684359).
+The successful full-cohort profile extraction is [GitHub Actions run 50829881679](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679), with [profile artifact 17448684359](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679/artifacts/17448684359). The corrected diagnostic rerun is [GitHub Actions run 50850595877](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50850595877), with [diagnostic artifact 17459606248](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50850595877/artifacts/17459606248).
 
 ## Event-day mean diagnostics — sampled time-anchored cases
 
@@ -69,8 +69,8 @@ The 856 neighborhood rows provide eight surrounding grid cells for each of the 1
 
 | Parameter | Median absolute difference | 90th percentile |
 |---|---:|---:|
-| SBCAPE | 9.7% | 40.2% |
-| MLCAPE | 9.8% | 42.5% |
+| SBCAPE | 9.6% | 38.2% |
+| MLCAPE | 9.4% | 42.0% |
 | MUCAPE | 8.8% | 32.3% |
 | PWAT | 0.9% | 3.3% |
 | DCAPE | 3.6% | 13.1% |
@@ -105,11 +105,13 @@ These patterns justify preserving multiple environmental regimes in later analys
 ## Processing and QA notes
 
 - Fixed MetPy 1.7.1 API compatibility for precipitable water and downdraft CAPE.
+- **December 21 numerical/physical audit:** the prior 856-row neighborhood artifact contained two raw MLCAPE values of -0.8011 J/kg and one raw DCAPE value of -4.9690 J/kg. The diagnostic now preserves each raw SBCAPE/MLCAPE/MUCAPE/DCAPE result, exports a nonnegative energy magnitude, and records a parameter-specific floor-applied flag. CIN and SRH remain signed and are not clipped.
+- The corrected rerun (run 50850595877; artifact 17459606248) passed all **9 tornado diagnostic regression tests**, processed all 107 primary and 856 neighborhood rows, and reported zero negative exported energy values, zero calculation errors, zero kinematic review rows, and zero QA failures. No primary-row energy value required flooring; the neighborhood output records two MLCAPE floors and one DCAPE floor. The central-point event-day composite is unchanged; the neighborhood sensitivity summary was recalculated using the corrected energy values.
 - Added regression tests for shear, SRH, PWAT, DCAPE, and retaining thermodynamics when kinematic depth is inadequate.
 - Kinematic failures are now isolated from thermodynamic diagnostics and explicitly flagged for review.
 - Track-hour samples are averaged within tracks, then tracks are weighted equally within event days.
 - The 3x3 neighborhood output remains a separate sensitivity sample and is not pooled into the primary event-day composite.
-- The expanded diagnostic QA summary reports all 107 primary rows valid for all diagnostic fields, with zero calculation errors, zero kinematic review rows, and no QA failures.
+- The corrected diagnostic QA summary reports all 107 primary rows valid for all diagnostic fields, with zero negative exported CAPE/DCAPE values, zero calculation errors, zero kinematic review rows, and no QA failures. Raw energy values and floor-applied flags are retained in the track-hour and neighborhood CSVs.
 
 ## Next research gates — December 21, 2026
 
