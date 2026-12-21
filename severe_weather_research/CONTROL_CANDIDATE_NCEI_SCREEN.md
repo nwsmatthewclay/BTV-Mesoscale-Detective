@@ -42,6 +42,21 @@ These five candidate dates should **not** be treated as clean, regionally non-to
 
 These events are documented regional tornado activity, not BTV-CWA tornadoes. Their presence is still relevant to regional control selection: a day may be non-tornadic in the BTV CWA while tornadoes occur elsewhere in the broader region.
 
+## Broader Northeast regional screen and proximity tiers
+
+A second, deliberately broader screen was run against the same downloaded annual NCEI details files for nine Northeast states: Connecticut, Maine, Massachusetts, New Hampshire, New Jersey, New York, Pennsylvania, Rhode Island, and Vermont. This is a regional sensitivity screen, not a replacement for the Vermont/New York screen above.
+
+The archive-level review found **63 tornado records across 14 of the 26 candidate dates** in the +/-1 local-calendar-day window. To keep distant regional activity from being treated as equivalent to nearby activity, event start coordinates were measured from KBTV airport (44.4719 N, 73.1533 W) using great-circle distance. A **250 km proximity tier** is used as a working near-field screen; it is a reproducible review threshold, not a CWA boundary or a meteorological definition.
+
+- **5 candidate dates** had 14 tornado records within 250 km of KBTV: BTV003 (4), BTV009 (1), BTV022 (4), BTV027 (2), and BTV028 (3).
+- **9 additional candidate dates** had 49 tornado records in the broader Northeast region, all more than 250 km from KBTV: BTV001 (11), BTV006 (3), BTV007 (1), BTV008 (1), BTV010 (1), BTV018 (1), BTV021 (14), BTV023 (2), and BTV029 (1).
+- **12 candidate dates** had no Northeast regional tornado record in the reviewed window.
+- Threshold sensitivity: at 200 km, 3 dates / 6 records; at 250 km, 5 dates / 14 records; at 300 km, 7 dates / 18 records.
+
+The near-field dates should be held out of a strict regional clean-control pool pending review. The farther-away dates should remain in a separately labeled broad-Northeast sensitivity group rather than being automatically excluded from BTV-local controls. For example, BTV001 had 11 Pennsylvania tornado records in the broad screen, but none was within 250 km of KBTV; the BGM Milan, PA EF1 is about 396 km from KBTV. BTV003 is another important distinction: the BTV event review found no tornado with the Brookfield supercell, but the broader screen finds tornadoes in Connecticut and Maine on the same date, including four within 250 km.
+
+The regional screen is reproducible in the updated acquisition script and will emit event-level distances and per-candidate proximity tiers. The 250 km radius is intentionally explicit so it can be varied in sensitivity analyses.
+
 ## Primary-source reviews completed
 
 Five of the 21 candidates without a statewide NCEI tornado record now have direct NWS Burlington event/survey reviews. Three explicitly support no tornado touchdown for the described storms:
