@@ -149,5 +149,5 @@ The separate station-history artifact contains the raw event records, match audi
 1. Add more independent observed profiles and nearby stations where actual launches exist.
 2. Investigate the Maniwaki historical coordinate discrepancy using independent station-history sources before assigning a definitive historical location.
 3. Expand vertical moisture-profile review and determine whether CAPE/DCAPE differences are driven by moisture, parcel definition, or profile resolution.
-4. Complete the six unsampled tornado-track locations only where source documentation supports defensible coordinates.
+4. Extend independent IGRA–ERA5 comparisons to the newly geolocated June 1, June 9, and July 8, 2004 and July 18, 2008 cases where a suitable station and launch time can be justified; do not force distant or mismatched soundings into the validation sample.
 5. Complete official source review of the severe-weather control candidates before any tornado-versus-control composite inference.
