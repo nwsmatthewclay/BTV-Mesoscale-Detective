@@ -59,9 +59,14 @@ NWS Burlington's event archive explicitly identifies the June 9, 2004 event as i
 Official BTV event index: https://www.weather.gov/btv/recentwx  
 Official BTV storm-report table: https://www.weather.gov/media/btv/events/09June2004/LSRBTV.pdf
 
-The storm-report table contains a Richville tornado report at 4:45 PM EDT, 44.42 N, 75.39 W, with the remark “Tornado hit a house.” This LSR is a candidate link to the survey record, but available material does not establish a one-to-one match between the Richville report and either surveyed tornado track.
+The storm-report table contains a Richville tornado report at 4:45 PM EDT, 44.42 N, 75.39 W, with the remark “Tornado hit a house.” NCEI Storm Events provides two separate BTV-assigned tornado records that align with the NWS survey:
 
-**Decision:** Keep the event day in the BTV cohort and represent two surveyed tracks. Do not infer that one LSR row equals one tornado track.
+- **Event 5408602 — Chippewa Bay:** F0; NCEI coordinates 44.45000 N, 75.75000 W to 44.43000 N, 75.71667 W; 15:15–15:25 local standard time, converted to 20:15–20:25 UTC. NCEI lists 2.0 mi x 350 yd, while the NWS BTV event review describes approximately 3 mi x 1/4 mi; preserve this dimension discrepancy.
+- **Event 5408603 — southeast of Gouverneur:** F0; NCEI single-point location 44.32000 N, 75.43333 W; 15:40–15:45 local standard time, converted to 20:40–20:45 UTC. NWS BTV describes a roughly 900-ft x 300-ft track; NCEI lists 0.2 mi x 100 yd. Treat the NCEI coordinate as a point, not endpoints.
+
+The NCEI times overlap the radar TVS/circulation windows discussed in the BTV review. The Richville LSR is still not assigned one-to-one to either surveyed track.
+
+**Decision:** Keep the event day in the BTV cohort and represent two distinct tracks. Use the NCEI endpoint pair for Chippewa Bay and the NCEI point for Gouverneur; preserve the NWS/NCEI size discrepancies.
 
 ## Cohort accounting implications
 
@@ -71,15 +76,14 @@ The storm-report table contains a Richville tornado report at 4:45 PM EDT, 44.42
 - The two 2026 additions (May 29 in St. Lawrence County and June 18 in Vermont) are included; June 18 retains two distinct tracks but one independent event-day weight.
 - Track count is not equal to event-day count. Track multiplicity must be preserved separately.
 
-## Spatial sampling status — December 20, 2026
+## Spatial sampling status — December 21, 2026
 
-The current structural register contains 18 event days and 22 individual track records. The ERA5 sampling plan contains 183 track-hour rows. The spatial manifest contains **46 sample points across 16 tracks and 14 event days**.
+The current structural register contains 18 event days and 22 individual track records. The rebuilt ERA5 sampling plan contains **107 track-hour rows** and **91 event-day composite rows** across all 18 event days; each event-day composite's weights sum to 1.0. The spatial manifest contains **56 sample points across all 22 tracks and all 18 event days**: 17 tracks with endpoint pairs (51 points) and five tracks with sourced single-point locations.
 
-- Six of the 22 tracks have no defensible spatial sample point. No town/county centroids or inferred coordinates are substituted.
-- Four event days are absent from the current profile/diagnostic artifact because none of their tracks has a defensible spatial sample point: June 1, 2004 (one report-time-only track), June 9, 2004 (two radar-context-only tracks), July 8, 2004 (one event-day-only track), and July 18, 2008 (two approximate-time tracks whose endpoints have not yet been digitized).
-- The current profile extraction contains 24,273 vertical-profile rows and 221 point/time samples across 16 tracks / 14 event days. All 46 spatial sample points were processed with zero extraction errors.
-- The first MetPy diagnostics run contains 77 primary track-hour rows and 616 separate 3x3-neighborhood sensitivity rows. All reported fields have 100% coverage across the primary rows; zero diagnostic errors and zero kinematic review flags.
-- The 14 sampled event days are all time-anchored. The four unsampled event days are not silently treated as meteorological nulls or added to the touchdown-environment composite.
+- **Zero of the 22 tracks remain without a sourced spatial sample point.** The six previously unresolved tracks were matched to NCEI Storm Events records: June 1, 2004 Constable; June 9, 2004 Chippewa Bay and Gouverneur; July 8, 2004 Mooers; and July 18, 2008 North Cambridge EF0 and EF1. Four are single-point geometries and two have endpoint pairs; no endpoints were fabricated.
+- The previous profile extraction contains 24,273 vertical-profile rows and 221 point/time samples across 16 tracks / 14 event days. It processed the prior 46 spatial points with zero extraction errors. The newly expanded 56-point manifest has not yet been processed by the follow-on profile extraction workflow.
+- The first MetPy diagnostics run contains 77 primary track-hour rows and 616 separate 3x3-neighborhood sensitivity rows. All reported fields have 100% coverage across the primary rows; zero diagnostic errors and zero kinematic review flags. These are the prior diagnostic outputs and do not yet include the six newly geolocated tracks.
+- All 18 event days now have at least one time-anchored track and spatial point in the sampling plan. The four previously unsampled event days are eligible for the next profile extraction, but are not yet represented in the existing diagnostic composites.
 
 Newly incorporated source details:
 
@@ -88,7 +92,7 @@ Newly incorporated source details:
 - **March 26, 2021 — Middlebury, VT:** the NWS PNS provides track endpoints 44.0267 N, 73.1447 W to 44.0332 N, 73.1380 W. Its 1:50–1:55 PM EDT window differs from the event-analysis article's approximate 1:40 PM EDT touchdown description, so the register retains a widened 17:40–17:55 UTC approximate window and moderate timing confidence. PNS: https://www.weather.gov/media/btv/TORPNS_032621.pdf
 - **June 5, 2010 — Craftsbury, VT:** EFC SED supplies endpoints 44.62 N, 72.42 W to 44.61 N, 72.38 W and an 18:30 UTC timestamp matching the LSR time. The time remains approximate because it matches report time; preserve the EF0–EF1 vs. EF1 rating discrepancy pending reconciliation.
 
-The 46 spatial sample points and 183 track-hour plan rows represent sampling availability and metadata completeness, not proof that every tornado track is spatially resolved or that the ERA5 environment is locally representative.
+The 56 spatial sample points and 107 track-hour plan rows represent sampling availability and metadata completeness, not proof that every tornado track is fully spatially resolved or that the ERA5 environment is locally representative. Five tracks remain single-point-only; those samples must not be described as complete path sampling.
 
 ## Remaining audit priorities
 
