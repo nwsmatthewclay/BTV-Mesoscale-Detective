@@ -151,3 +151,15 @@ The separate station-history artifact contains the raw event records, match audi
 3. Expand vertical moisture-profile review and determine whether CAPE/DCAPE differences are driven by moisture, parcel definition, or profile resolution.
 4. Extend independent IGRA–ERA5 comparisons to the newly geolocated June 1, June 9, and July 8, 2004 and July 18, 2008 cases where a suitable station and launch time can be justified; do not force distant or mismatched soundings into the validation sample.
 5. Complete official source review of the severe-weather control candidates before any tornado-versus-control composite inference.
+
+
+## Follow-on 2004 sounding targets added — December 21, 2026
+
+The expanded tornado-track geolocation enables two additional event-day candidates for independent profile validation:
+
+- **BTV-20040601 — Constable, NY:** NCEI event 5408506; point 44.93333 N, 74.28333 W; 22:05–22:08Z. The nearest usable current-inventory IGRA station is Maniwaki (CAM00071722), approximately 113 mi away. Target 23Z as the primary ERA5 timing proxy and 00Z the following day as sensitivity.
+- **BTV-20040708 — Mooers, NY:** NCEI event 5413920; point 44.95000 N, 73.56667 W; 19:15–19:20Z. Maniwaki is approximately 147 mi away. Target 23Z as the primary timing proxy and 00Z the following day as sensitivity.
+- **BTV-20040609:** update the event window to 20:15–20:45Z from NCEI events 5408602/5408603; Maniwaki is approximately 125 mi from the mean of the two track centers.
+- **BTV-20080718:** existing Gray/Albany sounding comparisons remain applicable; NCEI events 128100/128102 now refine the two tornado-specific track locations and times.
+
+The official IGRA station inventory lists Montreal CAM00071627 only through 1995, so it cannot provide a 2004 sounding. The historical IGRA acquisition workflow now includes Maniwaki target dates June 1–2 and July 8–9, 2004. Because Maniwaki release minutes are unavailable in the existing sample, 23Z is a timing proxy and 00Z is a sensitivity point. These follow-on comparisons are pending; the existing 48-sounding / 10-row comparison results above have not been silently changed.
