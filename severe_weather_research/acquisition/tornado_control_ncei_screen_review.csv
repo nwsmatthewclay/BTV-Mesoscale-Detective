@@ -1,4 +1,4 @@
-EVENT_DAY_ID,DATE,NCEI_STATEWIDE_TORNADO_EVENTS,NCEI_EVENT_IDS,NCEI_WFO_CODES,NCEI_SCREEN_ASSESSMENT,PRIMARY_CONTROL_RECOMMENDATION,NOTES
+EVENT_DAY_ID,DATE,NCEI_STATEWIDE_TORNADO_EVENTS,NCEI_EVENT_IDS,NCEI_WFO_CODES,NCEI_SCREEN_ASSESSMENT,PRIMARY_CONTROL_RECOMMENDATION,NOTES,NWS_SOURCE_REVIEW_STATUS,NWS_PRIMARY_SOURCE_URL,NWS_PRIMARY_SOURCE_FINDING
 BTV001,2011-05-26,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV002,2008-06-10,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV003,2010-07-21,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
@@ -8,7 +8,7 @@ BTV007,2019-10-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only
 BTV008,2013-09-11,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV009,2012-07-23,1,400156,BGM,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,EF1 Oneida County NY; WFO BGM
 BTV010,2014-05-27,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
-BTV011,2007-08-16,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,"IEM funnel-cloud report north of South Hero; touchdown not confirmed"
+BTV011,2007-08-16,0,,,no_statewide_tornado_record_in_SED_window,source_reviewed_no_tornado_touchdown_reported,"IEM funnel-cloud report north of South Hero; NWS BTV survey states observed funnels appeared not to touch down and surveyed damage was straight-line wind",primary_source_reviewed,https://www.weather.gov/media/btv/events/16Aug2007/PNSBTV.pdf,"August 17 2007 NWS BTV PNS: funnel clouds observed in Plattsburgh/Cumberland Head area but none appeared to touch down; surveyed damage attributed to straight-line thunderstorm winds"
 BTV012,2007-07-09,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV013,2004-07-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV015,2003-06-29,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
