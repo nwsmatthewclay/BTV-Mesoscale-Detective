@@ -79,6 +79,8 @@ class TestEventDayWeighting(unittest.TestCase):
         self.assertAlmostEqual(float(btv016["sbcape_jkg"]), 300.0)
         self.assertEqual(float(btv002["event_day_weight"]), 0.25)
         self.assertEqual(btv002["control_tier"], "strict_local_control_candidate")
+        self.assertEqual(btv002["time_basis"], "NCEI_report_time_standard_time_converted_to_UTC")
+        self.assertEqual(btv002["timing_status"], "report_time_context_only")
         self.assertEqual(int(btv002["tracks_in_event_day"]), 2)
 
     def test_each_event_day_is_one_output_row(self):
