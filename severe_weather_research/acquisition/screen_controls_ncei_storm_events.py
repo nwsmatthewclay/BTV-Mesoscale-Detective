@@ -18,6 +18,8 @@ FILE_RE = re.compile(r"StormEvents_details-ftp_v1\.0_d(\d{4})_c(\d{8})\.csv\.gz"
 STATES = {"VERMONT", "NEW YORK"}
 # Broader Northeast screen used only to identify regional tornado-day confounding.
 REGIONAL_STATES = {"CONNECTICUT", "MAINE", "MASSACHUSETTS", "NEW HAMPSHIRE", "NEW JERSEY", "NEW YORK", "PENNSYLVANIA", "RHODE ISLAND", "VERMONT"}
+KBTV_REFERENCE = (44.4719, -73.1533)
+NEAR_FIELD_RADIUS_KM = 250.0
 REQUIRED = {"EVENT_ID", "STATE", "EVENT_TYPE", "BEGIN_DATE_TIME"}
 
 
@@ -79,6 +81,20 @@ def filter_tornado_events(frames: list[pd.DataFrame], states: set[str] | None = 
     return events.drop_duplicates(subset=["EVENT_ID"], keep="last")
 
 
+def distance_from_kbtv_km(latitude, longitude) -> float:
+    """Great-circle distance from KBTV airport; a proximity aid, not a CWA boundary."""
+    try:
+        lat1, lon1 = map(float, KBTV_REFERENCE)
+        lat2, lon2 = float(latitude), float(longitude)
+    except (TypeError, ValueError):
+        return float("nan")
+    from math import asin, cos, radians, sin, sqrt
+    lat1, lon1, lat2, lon2 = map(radians, (lat1, lon1, lat2, lon2))
+    dlat, dlon = lat2 - lat1, lon2 - lon1
+    a = sin(dlat / 2) ** 2 + cos(lat1) * cos(lat2) * sin(dlon / 2) ** 2
+    return 6371.0 * 2 * asin(sqrt(a))
+
+
 def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     event_rows = []
     summary_rows = []
@@ -88,6 +104,17 @@ def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.Da
         matched = tornadoes[
             tornadoes["BEGIN_DATE_LOCAL"].between(start, end, inclusive="both")
         ].copy()
+        if not matched.empty:
+            matched["DISTANCE_FROM_KBTV_KM"] = matched.apply(
+                lambda event: distance_from_kbtv_km(event.get("BEGIN_LAT"), event.get("BEGIN_LON")),
+                axis=1,
+            )
+        else:
+            matched["DISTANCE_FROM_KBTV_KM"] = pd.Series(dtype=float)
+        distance = pd.to_numeric(matched["DISTANCE_FROM_KBTV_KM"], errors="coerce")
+        near_field_count = int((distance <= NEAR_FIELD_RADIUS_KM).sum())
+        far_field_count = int((distance > NEAR_FIELD_RADIUS_KM).sum())
+        no_coordinate_count = int(distance.isna().sum())
         for _, event in matched.iterrows():
             event_rows.append({
                 "EVENT_DAY_ID": control["EVENT_DAY_ID"],
@@ -99,6 +126,7 @@ def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.Da
                 "NCEI_CZ_TIMEZONE": event.get("CZ_TIMEZONE", ""),
                 "NCEI_EVENT_DATE_LOCAL": event["BEGIN_DATE_LOCAL"].strftime("%Y-%m-%d"),
                 "NCEI_EVENT_TIME_LOCAL": event.get("BEGIN_TIME", ""),
+                "DISTANCE_FROM_KBTV_KM": event.get("DISTANCE_FROM_KBTV_KM", ""),
                 "STATE": event.get("STATE", ""),
                 "CZ_NAME": event.get("CZ_NAME", ""),
                 "CZ_TYPE": event.get("CZ_TYPE", ""),
@@ -133,6 +161,9 @@ def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.Da
             "WINDOW_START_LOCAL_DATE": start.strftime("%Y-%m-%d"),
             "WINDOW_END_LOCAL_DATE": end.strftime("%Y-%m-%d"),
             "NCEI_STATEWIDE_TORNADO_EVENTS_IN_WINDOW": int(len(matched)),
+            "NCEI_TORNADO_EVENTS_WITHIN_250KM_OF_KBTV": near_field_count,
+            "NCEI_TORNADO_EVENTS_OVER_250KM_FROM_KBTV": far_field_count,
+            "NCEI_TORNADO_EVENTS_WITHOUT_COORDINATES": no_coordinate_count,
             "NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW": int(len(btv_matches)),
             "NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW": int(len(other_wfo_matches)),
             "NCEI_UNKNOWN_WFO_TORNADO_EVENTS_IN_WINDOW": int(len(unknown_wfo_matches)),
@@ -188,12 +219,24 @@ def main():
     regional_summary, regional_details = build_screen(controls, regional_tornadoes)
     regional_summary = regional_summary.rename(columns={
         "NCEI_STATEWIDE_TORNADO_EVENTS_IN_WINDOW": "NCEI_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
+        "NCEI_TORNADO_EVENTS_WITHIN_250KM_OF_KBTV": "NCEI_REGIONAL_TORNADO_EVENTS_WITHIN_250KM_OF_KBTV",
+        "NCEI_TORNADO_EVENTS_OVER_250KM_FROM_KBTV": "NCEI_REGIONAL_TORNADO_EVENTS_OVER_250KM_FROM_KBTV",
+        "NCEI_TORNADO_EVENTS_WITHOUT_COORDINATES": "NCEI_REGIONAL_TORNADO_EVENTS_WITHOUT_COORDINATES",
         "NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW": "NCEI_BTV_WFO_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
         "NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW": "NCEI_OTHER_WFO_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
         "NCEI_UNKNOWN_WFO_TORNADO_EVENTS_IN_WINDOW": "NCEI_UNKNOWN_WFO_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
     })
     regional_summary["OFFICIAL_SCREEN_STATUS"] = regional_summary["OFFICIAL_SCREEN_STATUS"].str.replace(
         "statewide", "regional", regex=False
+    )
+    regional_summary["REGIONAL_CONFOUNDING_TIER"] = regional_summary.apply(
+        lambda row: (
+            "near_field_tornado_activity_within_250km_hold_out_primary"
+            if row["NCEI_REGIONAL_TORNADO_EVENTS_WITHIN_250KM_OF_KBTV"] > 0 else
+            "broad_northeast_tornado_activity_over_250km_sensitivity_only"
+            if row["NCEI_REGIONAL_TORNADO_EVENTS_IN_WINDOW"] > 0 else
+            "no_northeast_tornado_record_in_window_not_verified_control"
+        ), axis=1
     )
     regional_summary["INTERPRETATION"] = regional_summary["INTERPRETATION"].str.replace(
         "Statewide", "Northeast regional", regex=False
