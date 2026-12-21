@@ -65,7 +65,7 @@ SRH uses the ERA5-derived Bunkers right mover. Shear is vector bulk shear. DCAPE
 
 ## Spatial representativeness — 3x3 sensitivity
 
-The 616 neighborhood rows provide eight surrounding grid cells plus the central grid cell for the 77 primary track-hour samples. Comparing the central nearest-gridpoint value with the 3x3 neighborhood mean:
+The 856 neighborhood rows provide eight surrounding grid cells for each of the 107 primary track-hour samples. Comparing the central nearest-gridpoint value with the 3x3 neighborhood mean:
 
 | Parameter | Median absolute difference | 90th percentile |
 |---|---:|---:|
@@ -84,7 +84,7 @@ CAPE is notably more spatially variable than PWAT or deep-layer shear in this sa
 
 ## Preliminary interpretation — descriptive only
 
-The 14 sampled event days span multiple environmental regimes:
+The 18 sampled event days span multiple environmental regimes:
 
 - Some cases have appreciable buoyancy with moderate shear, such as July 16, 2009 and May 29, 2012.
 - Several cases have modest or very small surface-based buoyancy but stronger shear/helicity, including March 26, 2021, May 29, 2026 and June 18, 2026.
