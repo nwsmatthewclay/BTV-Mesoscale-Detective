@@ -20,6 +20,20 @@ Results:
 
 The NCEI bulk format documentation defines `WFO` as the NWS forecast office / County Warning Area in which the event occurred, and documents `BEGIN_DATE_TIME` as local standard time in the county or zone. This screen therefore preserves local calendar dates and uses the WFO field as a CWA review aid rather than shifting times to UTC. Source: [NCEI Storm Data Bulk CSV Format](https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/Storm-Data-Bulk-csv-Format.pdf).
 
+## NCEI severe-report context for the 21 no-statewide-tornado candidates
+
+The same annual NCEI details files were also queried for **all event types**, restricted to WFO BTV and Vermont/New York, using the candidate's local-standard-time date. This confirms that these are documented severe-weather days rather than dates with no storm reports. Exact-date report counts and event-type breakdowns are in `acquisition/tornado_control_ncei_btv_report_counts.csv`.
+
+Examples:
+- **BTV001 / May 26, 2011:** 96 exact-date BTV-WFO records (64 hail, 25 thunderstorm wind, 6 flash flood, 1 flood).
+- **BTV005 / July 6, 2011:** 59 records (51 thunderstorm wind, 6 hail, 2 lightning); the NCEI episode narrative describes the Vermont squall line and widespread wind damage.
+- **BTV006 / May 17, 2025:** 26 records (13 thunderstorm wind, 7 hail, 6 flash flood).
+- **BTV012 / July 9, 2007:** 29 records on July 9, plus 31 on the adjacent July 10–11 dates in the three-day event window.
+- **BTV013 / July 1, 2004:** 21 records (17 hail, 3 thunderstorm wind, 1 lightning).
+- **BTV030 / July 4, 2012:** 46 records (38 thunderstorm wind, 6 hail, 1 lightning, 1 heavy rain).
+
+All 21 rows in this count register have zero Vermont/New York NCEI Tornado records in the +/-1 local-day screen. This is a database result, not proof that no unreported or unclassified tornado occurred. The report counts establish the severe-event mode and provide a reproducible cross-check for the candidate descriptions; they do not by themselves certify a non-tornadic control.
+
 ## Regional tornado activity found
 
 These five candidate dates should **not** be treated as clean, regionally non-tornadic control days without additional justification. The records are outside the BTV WFO assignment, but they may still represent a broader regional severe-weather regime.
