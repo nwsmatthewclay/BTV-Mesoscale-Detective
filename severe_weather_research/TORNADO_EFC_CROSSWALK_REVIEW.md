@@ -26,7 +26,7 @@ Documentation:
 
 | Event day | EFC evidence | Recommended handling |
 |---|---|---|
-| 2010-06-05 | SED EF1; 18:30Z; endpoints 44.6200,-72.4200 to 44.6100,-72.3800; 2.09 mi | Replace the single report-location point with SED endpoint samples. Promote timing from report-time-only to approximate occurrence time, but retain moderate confidence because the EFC time matches the LSR report time. Preserve the existing EF0–EF1 rating range pending rating reconciliation. |
+| 2010-06-05 | SED EF1; 18:30Z; endpoints 44.6200,-72.4200 to 44.6100,-72.3800; 2.09 mi | Replace the single report-location point with SED endpoint samples. Promote timing from report-time-only to approximate occurrence time, but retain moderate confidence because the EFC time matches the LSR report time. Resolve the rating to EF1: the final NCEI Storm Events record (event 224127) explicitly lists Craftsbury Common EF1 and its episode narrative identifies a brief EF1 tornado; this agrees with the EFC SED rating. |
 | 2010-08-03 | SED EF0; 01:35Z Aug 4; endpoints 44.3359,-72.2191 to 44.3369,-72.2168; 0.14 mi | Add endpoint geometry to the existing time-anchored case. |
 | 2012-05-29 | SED EF0; 19:25Z; endpoints 44.6965,-72.2609 to 44.6928,-72.2592; 0.27 mi | Replace the identical rounded PNS endpoints with the more precise SED coordinates. Keep the NWS PNS timing and note the small path-length difference. |
 | 2021-03-26 | DAT, QC=Y; 17:50–17:55Z; endpoints match the NWS PNS | Independent geometry confirmation; no material register change needed. |
