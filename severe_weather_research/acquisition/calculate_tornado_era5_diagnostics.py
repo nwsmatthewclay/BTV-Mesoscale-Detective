@@ -272,7 +272,7 @@ def aggregate_event_day_diagnostics(rows, numeric_columns):
         track_floors=frame.groupby(keys,as_index=False)[floor_flags].sum()
         track_floors=track_floors.rename(columns=dict(zip(floor_flags,floor_count_columns)))
         track_values=track_values.merge(track_floors,on=keys,how="left")
-    metadata_columns=[c for c in ("time_basis","timing_status","source_confidence") if c in frame.columns]
+    metadata_columns=[c for c in ("time_basis","timing_status","source_confidence","event_day_weight","control_tier") if c in frame.columns]
     metadata=frame.groupby(keys,as_index=False)[metadata_columns].first() if metadata_columns else pd.DataFrame(columns=keys)
     track=track_values.merge(metadata,on=keys,how="left")
     track["timing_class"]=track["time_basis"].apply(
@@ -287,6 +287,10 @@ def aggregate_event_day_diagnostics(rows, numeric_columns):
             floors=subset.groupby(["event_day_id","event_date_local"],as_index=False)[floor_count_columns].sum()
             event=event.merge(floors,on=["event_day_id","event_date_local"],how="left")
         counts=subset.groupby(["event_day_id","event_date_local"])["track_id"].nunique().reset_index(name="tracks_in_event_day")
+        event_meta_columns=[c for c in ("event_day_weight","control_tier","sample_role") if c in subset.columns]
+        if event_meta_columns:
+            event_meta=subset.groupby(["event_day_id","event_date_local"],as_index=False)[event_meta_columns].first()
+            event=event.merge(event_meta,on=["event_day_id","event_date_local"],how="left")
         return event.merge(counts,on=["event_day_id","event_date_local"],how="left")
 
     anchored=event_means(track[track["timing_class"]=="time_anchored"])
