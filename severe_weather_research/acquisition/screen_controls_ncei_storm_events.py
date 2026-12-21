@@ -16,6 +16,8 @@ import pandas as pd
 INDEX_URL = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/"
 FILE_RE = re.compile(r"StormEvents_details-ftp_v1\.0_d(\d{4})_c(\d{8})\.csv\.gz")
 STATES = {"VERMONT", "NEW YORK"}
+# Broader Northeast screen used only to identify regional tornado-day confounding.
+REGIONAL_STATES = {"CONNECTICUT", "MAINE", "MASSACHUSETTS", "NEW HAMPSHIRE", "NEW JERSEY", "NEW YORK", "PENNSYLVANIA", "RHODE ISLAND", "VERMONT"}
 REQUIRED = {"EVENT_ID", "STATE", "EVENT_TYPE", "BEGIN_DATE_TIME"}
 
 
@@ -57,10 +59,11 @@ def read_controls(path: Path) -> pd.DataFrame:
     return controls
 
 
-def filter_tornado_events(frames: list[pd.DataFrame]) -> pd.DataFrame:
+def filter_tornado_events(frames: list[pd.DataFrame], states: set[str] | None = None) -> pd.DataFrame:
     if not frames:
         return pd.DataFrame()
     events = pd.concat(frames, ignore_index=True, sort=False)
+    states = STATES if states is None else {state.upper().strip() for state in states}
     missing = REQUIRED - set(events.columns)
     if missing:
         raise ValueError(f"NCEI details data missing required fields: {sorted(missing)}")
@@ -68,7 +71,7 @@ def filter_tornado_events(frames: list[pd.DataFrame]) -> pd.DataFrame:
     events["EVENT_TYPE"] = events["EVENT_TYPE"].fillna("").astype(str).str.strip()
     events["BEGIN_DATE_LOCAL"] = parse_local_event_date(events["BEGIN_DATE_TIME"])
     events = events[
-        events["STATE"].isin(STATES) &
+        events["STATE"].isin(states) &
         events["EVENT_TYPE"].str.casefold().eq("tornado") &
         events["BEGIN_DATE_LOCAL"].notna()
     ].copy()
@@ -181,16 +184,36 @@ def main():
               for year, filename in sorted(annual_files.items())]
     tornadoes = filter_tornado_events(frames)
     summary, details = build_screen(controls, tornadoes)
+    regional_tornadoes = filter_tornado_events(frames, states=REGIONAL_STATES)
+    regional_summary, regional_details = build_screen(controls, regional_tornadoes)
+    regional_summary = regional_summary.rename(columns={
+        "NCEI_STATEWIDE_TORNADO_EVENTS_IN_WINDOW": "NCEI_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
+        "NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW": "NCEI_BTV_WFO_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
+        "NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW": "NCEI_OTHER_WFO_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
+        "NCEI_UNKNOWN_WFO_TORNADO_EVENTS_IN_WINDOW": "NCEI_UNKNOWN_WFO_REGIONAL_TORNADO_EVENTS_IN_WINDOW",
+    })
+    regional_summary["OFFICIAL_SCREEN_STATUS"] = regional_summary["OFFICIAL_SCREEN_STATUS"].str.replace(
+        "statewide", "regional", regex=False
+    )
+    regional_summary["INTERPRETATION"] = regional_summary["INTERPRETATION"].str.replace(
+        "Statewide", "Northeast regional", regex=False
+    )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     summary.to_csv(args.output_dir / "ncei_control_tornado_screen.csv", index=False)
     details.to_csv(args.output_dir / "ncei_control_tornado_matches.csv", index=False)
+    regional_summary.to_csv(args.output_dir / "ncei_regional_tornado_screen.csv", index=False)
+    regional_details.to_csv(args.output_dir / "ncei_regional_tornado_matches.csv", index=False)
     pd.DataFrame([{"YEAR": year, "FILENAME": filename}
                   for year, filename in sorted(annual_files.items())]).to_csv(
                       args.output_dir / "ncei_source_file_manifest.csv", index=False)
     print(summary.to_string(index=False))
     print(f"Downloaded {len(annual_files)} annual NCEI files; "
           f"{len(tornadoes)} VT/NY tornado events screened; "
-          f"{len(details)} control-window matches.")
+          f"{len(details)} BTV-area control-window matches.")
+    print(f"Northeast regional screen ({len(REGIONAL_STATES)} states): "
+          f"{len(regional_tornadoes)} tornado events screened; "
+          f"{len(regional_details)} control-window matches.")
+    print(regional_summary.to_string(index=False))
     print(f"BTV-WFO matches: {int(summary['NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW'].sum())}; "
           f"other-WFO matches: {int(summary['NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW'].sum())}; "
           f"unknown-WFO matches: {int(summary['NCEI_UNKNOWN_WFO_TORNADO_EVENTS_IN_WINDOW'].sum())}")
