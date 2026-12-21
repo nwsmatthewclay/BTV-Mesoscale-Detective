@@ -100,7 +100,7 @@ These patterns justify preserving multiple environmental regimes in later analys
 3. **The cohort is still provisional.** Some historical cases require additional source-level review and the EFC/NWS track crosswalk must remain explicit. The 2011 Lemington event must not be conflated with the separate Kirkland/Oneida County tracks outside the BTV CWA.
 4. **Controls are not validated.** Twenty-six candidate severe-weather control dates have been screened against NCEI in Vermont/New York and across a broader nine-state Northeast region. Five dates have near-field tornado activity within 250 km of KBTV; nine others have only broad-region activity beyond 250 km; twelve have no regional record. These are screening labels, not verified clean-control labels. Absence of a tornado LSR or NCEI record is not proof of no tornado.
 5. **ERA5 is a 0.25° reanalysis.** It describes synoptic/mesoscale environments and cannot resolve tornado-scale circulations or damage-path intensity. Pressure-level vertical spacing is relatively coarse; the 0–6 km wind profiles are interpolated to a 250-m grid for calculation, which does not create new observed vertical information.
-6. **Independent validation remains outstanding.** A subset of profiles should be compared with nearby observed soundings, with station distance, launch time, and representativeness limitations documented.
+6. **Independent profile validation has a completed first pass, but representativeness remains limited.** The IGRA workflow parsed 32 historical and 16 recent 2026 soundings; 10 matched IGRA–ERA5 comparison rows across six primary event days passed thermodynamic and kinematic status checks. The 32-profile historical QA had 32/32 thermodynamic passes and 31/32 kinematic coverage passes; one Albany profile remains excluded from kinematic comparison because of a 2,119-m low-level wind gap. Candidate stations are approximately 93–151 miles from the tornado locations, so this validates calculation behavior and broad environmental consistency—not collocated storm inflow or local tornado-scale conditions. Station-history coordinate and launch-time sensitivities remain part of the comparison.
 
 ## Processing and QA notes
 
@@ -111,13 +111,13 @@ These patterns justify preserving multiple environmental regimes in later analys
 - The 3x3 neighborhood output remains a separate sensitivity sample and is not pooled into the primary event-day composite.
 - The expanded diagnostic QA summary reports all 107 primary rows valid for all diagnostic fields, with zero calculation errors, zero kinematic review rows, and no QA failures.
 
-## Next research gates
+## Next research gates — December 21, 2026
 
-1. Independently validate selected ERA5 profiles against observed soundings.
-2. Finish source-level cohort and geographic QA, especially the historical 2004 and 2008 cases.
-3. Revisit the five single-point-only tracks for additional official survey geometry where available; do not invent endpoints or track midpoints.
-4. Complete independent screening and labeling of the non-tornadic severe control cohort.
-5. Only after control labels and coverage audits pass, build the equal-event-day tornado-versus-severe comparison.
-6. Keep all outputs descriptive until the sample is larger and validation supports stronger conclusions.
+1. **Close the source-level tornado cohort audit.** All 22 tracks now have sourced spatial sample points, but five remain single-point-only and six historical additions retain approximate time/location metadata. Reconcile the NWS survey, NCEI Storm Events, EFC, and local LSR crosswalks without promoting report points to surveyed track geometry.
+2. **Finish control adjudication.** The 26-date candidate pool has been screened against NCEI statewide and nine-state regional records. Seven dates have direct NWS BTV source reviews documenting no tornado, straight-line wind, or microburst outcomes; regional-tornado dates and near-miss/rotation-present cases must remain separate from strict clean controls. The remaining provisional dates need source review before any control label is assigned.
+3. **Tighten the ERA5 numerical/physical audit.** Re-run the expanded 107/856 diagnostic artifact checks for raw-versus-exported CAPE sign handling, near-zero SRH sensitivity, below-ground filtering, profile-depth requirements, and event-day weighting. Preserve raw values and QC flags; do not silently clip signed SRH or CIN.
+4. **Document the IGRA validation limits and retain it as a calculation check.** The first pass is complete; additional nearby/representative soundings would strengthen it, but the current distant stations cannot validate storm-inflow conditions.
+5. **Build the equal-event-day tornado-versus-severe comparison only after the control register is adjudicated.** Keep near-miss/rotation-present cases as a separate sensitivity cohort.
+6. Keep all results descriptive; the 18-day working cohort and ERA5 resolution do not support local thresholds, probabilities, or operational guidance.
 
-**Bottom line:** the MetPy calculation pipeline now runs end-to-end across all 18 event days / 22 tracks with 107 primary track-hour rows, 856 separate neighborhood sensitivity rows, 100% diagnostic coverage, zero errors, and zero kinematic review flags. The remaining scientific blockers are independent profile validation, source-level cohort review, and verified control labels—not missing spatial sample points or the core MetPy calculation pipeline.
+**Bottom line:** the full working tornado cohort now has 18 event days / 22 tracks, 107 primary track-hour rows, 856 neighborhood sensitivity rows, and a successful full-cohort MetPy run. The first independent IGRA–ERA5 calculation-validation pass is also complete (10 matched comparisons; 25 automated validation tests passed in the comparison workflow). The remaining blockers are source-level track adjudication, defensible control labels, and a final expanded-artifact physical/QC review—not basic profile extraction or the core kinematic calculation pipeline.
