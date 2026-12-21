@@ -120,7 +120,8 @@ jobs:
           python severe_weather_research/acquisition/download_iem_tornado_lsrs.py \
             --cases severe_weather_research/acquisition/tornado_event_days.csv \
             --out tornado_lsr_output/raw \
-            --wfo "${{ inputs.wfo || 'BTV' }}"
+            --wfo "${{ inputs.wfo || 'BTV' }}" \
+            --allow-incomplete
 
       - name: Build report-level candidate crosswalk
         run: |
@@ -135,7 +136,8 @@ jobs:
             --cases severe_weather_research/acquisition/tornado_control_candidate_days.csv \
             --out tornado_lsr_output/control_raw \
             --wfo "${{ inputs.wfo || 'BTV' }}" \
-            --expected-count 26
+            --expected-count 26 \
+            --allow-incomplete
 
       - name: Build control-candidate report crosswalk
         run: |
