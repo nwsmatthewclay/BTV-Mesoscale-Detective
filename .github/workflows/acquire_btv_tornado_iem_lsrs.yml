@@ -12,6 +12,7 @@ on:
       - "severe_weather_research/acquisition/tornado_control_candidate_days.csv"
       - "severe_weather_research/acquisition/tornado_event_days.csv"
       - "severe_weather_research/acquisition/screen_controls_ncei_storm_events.py"
+      - "severe_weather_research/acquisition/download_iem_tornado_lsrs.py"
       - "severe_weather_research/acquisition/build_tornado_control_report_samples.py"
       - "severe_weather_research/acquisition/build_tornado_control_era5_metadata.py"
       - "severe_weather_research/acquisition/download_tornado_era5.py"
@@ -42,6 +43,9 @@ permissions:
 jobs:
   acquire-and-qa:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     timeout-minutes: 35
     steps:
       - name: Checkout
@@ -80,6 +84,21 @@ jobs:
 
       - name: Test strict local control report-time sampling
         run: python -m unittest severe_weather_research.tests.test_tornado_control_report_samples -v
+
+      - name: Restore validated NCEI and IEM source archive
+        uses: actions/download-artifact@v4
+        with:
+          name: BTV-tornado-IEM-LSR-QA-122
+          github-token: ${{ github.token }}
+          run-id: 50828128238
+          path: prior_source_cache
+
+      - name: Seed cached source files
+        run: |
+          mkdir -p ncei_control_screen/raw tornado_lsr_output/raw tornado_lsr_output/control_raw
+          cp -n prior_source_cache/ncei_control_screen/raw/*.csv.gz ncei_control_screen/raw/
+          cp -n prior_source_cache/tornado_lsr_output/raw/*.csv tornado_lsr_output/raw/
+          cp -n prior_source_cache/tornado_lsr_output/control_raw/*.csv tornado_lsr_output/control_raw/
 
       - name: Download and screen controls against NOAA/NCEI Storm Events
         run: |
