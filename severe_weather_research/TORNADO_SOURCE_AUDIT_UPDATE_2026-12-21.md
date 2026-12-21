@@ -42,3 +42,18 @@ The 85 control report samples span only the four candidate event days and are we
 3. Continue manual source reconciliation for the May 29, 2026 DAT QC=Y case, the June 5, 2010 rating discrepancy, and remaining DAT/SED timestamp differences.
 4. Retain the five single-point-only track geometries without inferred endpoints.
 5. Do not promote the tornado cohort to final/frozen status until those source checks are documented.
+
+
+## June 18, 2026 event-date reconciliation — important source metadata conflict
+
+A closer review of the two-track 2026-06-18 event found a date-field conflict in the preliminary NWS PNS for the South Lincoln tornado. The PNS was issued on June 19 and its structured `Start Date` field also says 06/19/2026 at 1:31 PM EDT. However, the dedicated NWS BTV event write-up is explicitly titled **The Vermont Tornadoes of 18 June 2026** and describes both the Lincoln tornado (approximately 1731–1733 UTC) and the Woodstock tornado (approximately 1835–1838 UTC) as occurring on June 18. It states that the damage surveys were conducted on June 19. The PNS structured date therefore conflicts with the dedicated event chronology.
+
+The working cohort retains **June 18, 2026** as the event date and retains the two existing occurrence windows because the dedicated NWS event write-up explicitly dates both tornadoes to June 18. This is a source discrepancy, not a reason to silently shift the ERA5 samples by 24 hours. Keep the PNS field conflict visible in the source notes until the issuing office's original event records / DAT timestamps are reconciled.
+
+Sources:
+- NWS BTV recent event archive, listing “The Vermont Tornadoes of 18 June 2026”: https://www.weather.gov/btv/recentwx
+- Dedicated event summary PDF: https://www.weather.gov/media/btv/events/18June2026_Vermont_Tornadoes.pdf
+- Full-text mirror of the preliminary event write-up: https://www.researchgate.net/publication/408311360_The_Vermont_Tornadoes_of_18_June_2026
+- NWS PNS for South Lincoln, issued 19 June 2026: https://preview-forecast.weather.gov/product.php?format=TXT&glossary=0&issuedby=BTV&product=PNS&site=PPG&version=8
+
+The dedicated event write-up identifies the two tornadoes as EF1, with Lincoln near York Hill Road and Woodstock in the Ottauquechee River Valley. The PNS provides Lincoln's 0.31-mi / 200-yd survey geometry and 105-mph peak wind, while the EFC DAT QC=Y line feature provides the Woodstock endpoints and 1.3442-mi path. Preserve these source-specific details and the date conflict; do not change the cohort date or time based on the PNS field alone.
