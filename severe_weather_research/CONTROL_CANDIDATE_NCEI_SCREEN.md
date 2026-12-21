@@ -75,7 +75,7 @@ These seven are the strongest event-specific primary-source findings. BTV028 is 
 
 ## Additional NWS event-summary reviews — December 21, 2026
 
-Twelve additional candidates now have a first-pass review of an official NWS BTV event summary or post-storm review. These findings are recorded in `acquisition/tornado_control_source_review_addendum.csv`. They are **not equivalent to an explicit no-tornado survey finding**; the summaries generally describe the dominant hazards without stating that every storm was non-tornadic.
+Thirteen additional candidates now have a first-pass review of an official NWS BTV event summary or post-storm review. These findings are recorded in `acquisition/tornado_control_source_review_addendum.csv`. They are **not equivalent to an explicit no-tornado survey finding**; the summaries generally describe the dominant hazards without stating that every storm was non-tornadic.
 
 | Candidate | Date | Primary-source finding | Handling |
 |---|---|---|---|
@@ -84,6 +84,7 @@ Twelve additional candidates now have a first-pass review of an official NWS BTV
 | BTV007 | 2019-10-01 | Large hail near Massena; radar showed a mid-level mesocyclone/rotation; no touchdown identified in summary. | Rotation-present sensitivity. |
 | BTV008 | 2013-09-11 | Multiple mini-supercells and a bow echo produced wind damage and large hail; no touchdown identified in review. | Organized-convection sensitivity. |
 | BTV012 | 2007-07-09 | Three-day review documents severe storms, hail, wind, and flooding; no touchdown identified in text. | Provisional; July 9 not explicitly cleared. |
+| BTV013 | 2004-07-01 | Event review documents numerous hail reports, wind damage, multiple storm clusters, and pulse-like cells; no touchdown identified. | Provisional event-summary review only. |
 | BTV015 | 2003-06-29 | Event review documents severe wind, hail, and heavy rainfall; no touchdown identified in text. | Provisional event-summary review only. |
 | BTV017 | 2022-07-21 | Strong low-level rotation prompted a tornado warning; review does not identify a confirmed touchdown. | Near-miss sensitivity; not a clean control. |
 | BTV019 | 2019-07-30 | Damaging winds, including 76 mph at North Hero; no touchdown identified in review. | Provisional event-summary review only. |
@@ -92,7 +93,7 @@ Twelve additional candidates now have a first-pass review of an official NWS BTV
 | BTV029 | 2013-06-02 | Damaging winds and hail; SPC outlook had 2% tornado probability; no touchdown identified in review. | Provisional; retain broad-region sensitivity. |
 | BTV030 | 2012-07-04 | Widespread wind, hail, a bow echo, and a St. Lawrence Valley supercell; no touchdown identified in review. | Organized-convection sensitivity; provisional. |
 
-Two of the 21 no-statewide-record candidates still lack an identified event-summary source review: **BTV005 (July 6, 2011)** and **BTV013 (July 1, 2004)**. Continue source retrieval for these dates. For the other 12, the event-summary review narrows the questions but does not certify a null label; complete local storm-report, Storm Data, and survey/DAT cross-checks before promotion to a strict control.
+One of the 21 no-statewide-record candidates still lacks an identified event-summary source review: **BTV005 (July 6, 2011)**. Continue source retrieval for that date. For the other 13, the event-summary review narrows the questions but does not certify a null label; complete local storm-report, Storm Data, and survey/DAT cross-checks before promotion to a strict control.
 
 ## Near-miss / rotation-present sensitivity cohort
 
@@ -108,7 +109,7 @@ This group can help separate "no tornado and little rotation" controls from "rot
 
 ## Candidates with no statewide NCEI tornado record in the review window
 
-The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Seven have direct survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings; 12 additional candidates have event-summary-only reviews; two remain without an identified NWS event-summary review:
+The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Seven have direct survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings; 13 additional candidates have event-summary-only reviews; one remains without an identified NWS event-summary review:
 
 BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, BTV013, BTV015, BTV016, BTV017, BTV019, BTV020, BTV021, BTV024, BTV027, BTV029, and BTV030.
 
@@ -118,7 +119,7 @@ This is a **database screen only**, not a verified non-tornadic label. The exist
 
 1. Keep all 26 dates in the candidate register with their original provenance.
 2. Exclude the five regional-tornado dates from the **primary clean-control pool** for now. Preserve them in a separate regional-tornado-activity sensitivity group.
-3. Complete the two outstanding NWS event-summary searches (BTV005 and BTV013), then perform direct LSR/Storm Data/DAT cross-checks for the 12 event-summary-reviewed cases. Only the seven survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings can advance toward a strict non-tornadic label, and even those findings apply to the described/surveyed storms rather than every location in the region.
+3. Complete the outstanding NWS event-summary search for BTV005, then perform direct LSR/Storm Data/DAT cross-checks for the 13 event-summary-reviewed cases. Only the seven survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings can advance toward a strict non-tornadic label, and even those findings apply to the described/surveyed storms rather than every location in the region.
 4. Review the WFO assignment and county/track for every regional match. Do not equate statewide NY tornado activity with a BTV-CWA tornado.
 5. Do not label a candidate as a verified null solely because no NCEI or IEM tornado record was found. Storm Events and LSR archives are valuable source checks, not proof of absence.
 
