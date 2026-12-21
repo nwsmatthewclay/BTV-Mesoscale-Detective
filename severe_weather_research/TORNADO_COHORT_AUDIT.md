@@ -94,6 +94,20 @@ Newly incorporated source details:
 
 The 56 spatial sample points and 107 track-hour plan rows represent sampling availability and metadata completeness, not proof that every tornado track is fully spatially resolved or that the ERA5 environment is locally representative. Five tracks remain single-point-only; those samples must not be described as complete path sampling.
 
+## Single-point track geometry review — five tracks
+
+These five tracks have a sourced location and occurrence-time context but no defensible coordinate pair in the current verified register. A report point is not a track endpoint, midpoint, or path geometry. The ERA5 workflow samples the documented point only; no endpoints are inferred from path length, county, narrative direction, or neighboring tracks.
+
+| Track ID | Event | Current point source | Geometry limitation / disposition |
+|---|---|---|---|
+| BTV-TOR-20040601-01 | June 1, 2004 — Constable, NY | NCEI event 5408506; point 44.93333 N, 74.28333 W; BTV LSR reports a tornado near the Burke/Constable town line. | Point-only. No coordinate-bearing endpoint pair in the current BTV LSR/NCEI record. Retain the Fountain Street point. |
+| BTV-TOR-20040609-02 | June 9, 2004 — southeast of Gouverneur, NY | NCEI event 5408603; point 44.32000 N, 75.43333 W; NWS BTV survey describes a roughly 900-ft by 300-ft path. | Point-only. The survey dimensions do not establish track orientation or endpoints. Preserve the NWS/NCEI size discrepancy. |
+| BTV-TOR-20040708-01 | July 8, 2004 — Mooers, NY | NCEI event 5413920; point 44.95000 N, 73.56667 W; retrospective NWS BTV 2025 review identifies the prior Clinton County tornado near Mooers. | Point-only. Original 2004 primary survey geometry remains a source-review priority; do not treat the NCEI point as an endpoint. |
+| BTV-TOR-20080718-01 | July 18, 2008 — North Cambridge Road, VT (EF0) | NCEI event 128100; point 44.6993 N, 72.8428 W; NWS BTV survey provides the first touchdown location and shared eyewitness time window. | Point-only. Keep separate from the second EF1 touchdown, which has its own endpoint pair. |
+| BTV-TOR-20090509-01 | May 9, 2009 — Washington Village, VT | NWS BTV PNS and LSR; point 44.11 N, 72.43 W; approximate 5 PM EDT occurrence and 0.5-mi path. | Point-only. The cited PNS/LSR location is a report point; no endpoint pair is supplied. |
+
+**Current disposition:** retain all five point-only geometries as sourced sample locations. Continue looking for primary survey maps or coordinate-bearing records, but do not delay the cohort or manufacture line geometry. If new official endpoints are found, update the track register and sampling manifest together and rerun the affected ERA5 samples.
+
 ## Remaining audit priorities
 
 1. **Complete — EFC 2010–2026 crosswalk:** the 17 WFO BTV-associated features have been reviewed as SED vs. DAT records, with geometry and timestamp discrepancies retained in `TORNADO_EFC_CROSSWALK_REVIEW.md`. EFC documentation: https://www.ncei.noaa.gov/products/event-footprint-catalog and https://www.ncei.noaa.gov/sites/default/files/2026-08/EFC%20Data%20Information%20Sheet_v6.pdf.
@@ -101,7 +115,7 @@ The 56 spatial sample points and 107 track-hour plan rows represent sampling ava
 3. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp, especially cross-midnight cases and EFC DAT/SED discrepancies.
 4. Check original event-day sources for dates that appear inconsistent with the NWS BTV event archive, including the provisional May 29, 2026 DAT case.
 5. Maintain track-level CWA decisions for dates containing both BTV and neighboring-WFO events. The July 26, 2011 Lemington track is included; the two separate Kirkland/Oneida County BGM tracks are excluded.
-6. Revisit the five single-point-only tracks for any additional official survey geometry, but retain sourced points as the current defensible sampling locations; do not fabricate endpoints or path midpoints.
+6. Revisit the five explicitly listed single-point tracks only if a primary survey map or coordinate-bearing source becomes available; retain the current sourced points and do not fabricate endpoints or path midpoints.
 7. Only after these checks, freeze the cohort manifest for the final tornado composites.
 
 ## Scientific handling
