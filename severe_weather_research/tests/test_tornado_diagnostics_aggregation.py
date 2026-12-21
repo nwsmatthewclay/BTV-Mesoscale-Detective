@@ -55,6 +55,32 @@ class TestEventDayWeighting(unittest.TestCase):
         self.assertEqual(int(event.iloc[0]["mlcape_floor_count"]), 1)
         self.assertAlmostEqual(float(event.iloc[0]["mlcape_raw_jkg"]), 12.3)
 
+    def test_ncei_report_time_context_stays_separate_from_tornado_time_anchored_sample(self):
+        rows = [
+            {"event_day_id": "BTV002", "event_date_local": "2008-06-10", "track_id": "R1",
+             "sbcape_jkg": 100.0, "time_basis": "NCEI_report_time_standard_time_converted_to_UTC",
+             "timing_status": "report_time_context_only", "event_day_weight": "0.25",
+             "control_tier": "strict_local_control_candidate"},
+            {"event_day_id": "BTV002", "event_date_local": "2008-06-10", "track_id": "R2",
+             "sbcape_jkg": 200.0, "time_basis": "NCEI_report_time_standard_time_converted_to_UTC",
+             "timing_status": "report_time_context_only", "event_day_weight": "0.25",
+             "control_tier": "strict_local_control_candidate"},
+            {"event_day_id": "BTV016", "event_date_local": "2022-08-30", "track_id": "R3",
+             "sbcape_jkg": 300.0, "time_basis": "NCEI_report_time_standard_time_converted_to_UTC",
+             "timing_status": "report_time_context_only", "event_day_weight": "0.25",
+             "control_tier": "strict_local_control_candidate"},
+        ]
+        track, anchored, context = aggregate_event_day_diagnostics(rows, ["sbcape_jkg"])
+        self.assertTrue(anchored.empty)
+        self.assertEqual(len(context), 2)
+        btv002 = context.loc[context.event_day_id == "BTV002"].iloc[0]
+        btv016 = context.loc[context.event_day_id == "BTV016"].iloc[0]
+        self.assertAlmostEqual(float(btv002["sbcape_jkg"]), 150.0)
+        self.assertAlmostEqual(float(btv016["sbcape_jkg"]), 300.0)
+        self.assertEqual(float(btv002["event_day_weight"]), 0.25)
+        self.assertEqual(btv002["control_tier"], "strict_local_control_candidate")
+        self.assertEqual(int(btv002["tracks_in_event_day"]), 2)
+
     def test_each_event_day_is_one_output_row(self):
         rows = [
             {"event_day_id": "DAY-A", "event_date_local": "2020-01-01", "track_id": "A1", "sbcape_jkg": 2.0, "time_basis": "verified_occurrence_window"},
