@@ -149,3 +149,11 @@ The new `acquisition/validate_tornado_event_day_register.py` check requires exac
 - Track-level event-day IDs, dates, and per-day track counts in the historical and 2026 track registers.
 
 The acquisition workflow now runs this validator and its unit tests before downloading IEM reports. The validation and test steps passed in [workflow run 50861946777](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50861946777). This is a register-consistency correction; it does not change the underlying 18-day ERA5 diagnostic artifact, which already used the current track/manifest cohort.
+
+## IEM source-window coverage verification — December 21, 2026
+
+The corrected acquisition workflow completed successfully in [run 50890728516](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50890728516). The register validator passed with **18 event days and 22 tracks**; the five event-register unit tests and four IEM archive-coverage tests all passed.
+
+The IEM tornado archive has 18 requested monthly files, with **April 2026 and June 2026 unavailable**. The generated crosswalk marks exactly two event windows as `SOURCE_GAP`: April 16, 2026 and June 18, 2026. The other 16 event windows have complete requested-month coverage. The IEM QA summary reports 1,494 raw rows and 16 candidate rows; candidate counts remain source-audit leads, not independent event confirmation. The April Williamstown EF1 and June 18 Vermont tornadoes remain supported by their separate official NWS event sources; the June 18/19 PNS date-field discrepancy remains unresolved and explicitly documented above.
+
+The separate control IEM archive is complete for all 26 requested monthly files and all 26 control candidate windows. This source coverage result does not convert the four strict-local comparison cases into a climatological null sample; their ERA5 values remain report-time context only.
