@@ -45,7 +45,7 @@ jobs:
           runs = {
               "historical_igra": 50831874904,
               "recent_igra": 50676492384,
-              "station_era5": 50831882398,
+              "station_era5": 50832429227,
           }
           headers = {
               "Authorization": "Bearer " + os.environ["GH_TOKEN"],
@@ -88,7 +88,7 @@ jobs:
         with:
           name: btv-igra-era5-station-match-raw
           path: era5_match
-          run-id: 50831882398
+          run-id: 50832429227
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Run IGRA regression tests
         run: |
