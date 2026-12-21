@@ -87,12 +87,13 @@ Seven of the 21 candidates without a statewide NCEI tornado record have direct N
 
 These seven are the strongest event-specific primary-source findings. BTV028 is a separate regional-match case: NWS BTV documented no tornadoes in its CWA on May 4, even though the NCEI buffer finds tornado activity in nearby/adjacent regions. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
 
-## Additional NWS event-summary reviews — December 21, 2026
+## Additional event-summary and limited-scope survey reviews — December 21, 2026
 
-Fourteen additional candidates now have a first-pass review of an official NWS BTV event summary or post-storm review. These findings are recorded in `acquisition/tornado_control_source_review_addendum.csv`. They are **not equivalent to an explicit no-tornado survey finding**; the summaries generally describe the dominant hazards without stating that every storm was non-tornadic.
+Fourteen additional candidates now have limited-scope primary-source reviews, comprising event summaries, an NCEI/Climate Office episode narrative, and one survey-specific no-tornado finding for a single supercell. These findings are recorded in `acquisition/tornado_control_source_review_addendum.csv`. They are **not equivalent to an explicit no-tornado survey finding**; the summaries generally describe the dominant hazards without stating that every storm was non-tornadic.
 
 | Candidate | Date | Primary-source finding | Handling |
 |---|---|---|---|
+| BTV001 | 2011-05-26 | NWS survey found straight-line wind damage and states no tornado developed with the Passumpsic/Orange supercell despite a TVS/rotation signature. | Near-miss sensitivity; no blanket all-event clearance. |
 | BTV001 | 2011-05-26 | NWS survey found straight-line wind damage and explicitly states no tornado developed with the Passumpsic/Orange supercell despite a TVS/rotation signature. | Near-miss sensitivity; not a clean control. |
 | BTV005 | 2011-07-06 | NCEI episode narrative and Vermont Climate Office review document an organized squall line and widespread wind damage; no touchdown identified in the narratives. | Provisional severe-wind candidate; no dedicated NWS event-summary PDF located. |
 | BTV006 | 2025-05-17 | Large hail, isolated wind damage, flash flooding, and a long-lived supercell; no touchdown identified in summary. | Provisional event-summary review only. |
@@ -124,7 +125,7 @@ This group can help separate "no tornado and little rotation" controls from "rot
 
 ## Candidates with no statewide NCEI tornado record in the review window
 
-The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Seven have direct survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings; 14 additional candidates have event-summary/narrative-only reviews; none remains without an event-source narrative review:
+The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Seven have direct survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings; 14 additional candidates have limited-scope event/survey narrative reviews; none remains without an event-source narrative review:
 
 BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, BTV013, BTV015, BTV016, BTV017, BTV019, BTV020, BTV021, BTV024, BTV027, BTV029, and BTV030.
 
