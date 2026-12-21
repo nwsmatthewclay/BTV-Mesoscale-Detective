@@ -21,6 +21,7 @@ on:
       - "severe_weather_research/tests/test_ncei_control_screen.py"
       - "severe_weather_research/tests/test_tornado_control_report_samples.py"
       - "severe_weather_research/tests/test_tornado_control_era5_metadata.py"
+      - "severe_weather_research/tests/test_tornado_diagnostics_aggregation.py"
   workflow_dispatch:
     inputs:
       wfo:
@@ -162,6 +163,9 @@ jobs:
 
       - name: Test control ERA5 metadata adapter
         run: python -m unittest severe_weather_research.tests.test_tornado_control_era5_metadata -v
+
+      - name: Test diagnostic aggregation and context separation
+        run: python -m unittest severe_weather_research.tests.test_tornado_diagnostics_aggregation -v
 
       - name: Build control ERA5 metadata
         run: |
