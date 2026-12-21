@@ -23,6 +23,18 @@ The initial automated screen completed for all 26 candidate dates:
 
 This is encouraging screening evidence, but it is not enough to certify the 26 dates as non-tornadic. The IEM archive is incomplete; absence of a matched LSR does not establish absence of a tornado. The two funnel-cloud dates remain review items and should not be silently treated as ordinary controls.
 
+## NWS source-review progress — December 21, 2026
+
+The 26-candidate NCEI screen remains unchanged: 21 dates have no Vermont/New York NCEI tornado record in the +/-1-day window, while five have out-of-BTV regional tornado activity. Primary-source review now has three levels:
+
+- **Seven survey/event reviews with explicit event-specific findings:** BTV002, BTV003, BTV010, BTV011, BTV016, BTV020, and BTV024. Findings include explicit no-tornado/no-touchdown statements for the described storms, surveyed straight-line-wind damage, or surveyed microburst damage. These are the strongest current candidates, but the findings are not blanket proof that every storm/location in the wider region was tornado-free.
+- **Twelve additional event-summary reviews:** BTV001, BTV006, BTV007, BTV008, BTV012, BTV015, BTV017, BTV019, BTV021, BTV027, BTV029, and BTV030. These summaries document the dominant severe-weather modes but generally do not explicitly state that no tornado occurred. Their findings and limitations are in `acquisition/tornado_control_source_review_addendum.csv`.
+- **Two dates still lacking an identified NWS event-summary source:** BTV005 (July 6, 2011) and BTV013 (July 1, 2004).
+
+Near-miss/rotation-present cases now include BTV001 (TVS/rotation but surveyed straight-line wind), BTV003 (Brookfield supercell), BTV007 (mid-level mesocyclone), BTV010 (isolated supercell), BTV011 (funnel clouds without touchdown), and BTV017 (low-level rotation/tornado warning). Keep these separate from strict clean controls. BTV008, BTV006, and BTV030 are also retained as organized-supercell/bow-echo sensitivity cases. BTV027 has a BTV-local wet-microburst survey, but two GYX tornado records occur within 250 km; hold it out of a strict regional clean-control pool.
+
+**Important:** an event summary that does not mention a tornado is not an explicit no-tornado finding. Do not promote the 12 summary-only cases to verified null controls solely on that basis. Complete local LSR, Storm Data narrative, and available survey/DAT/EFC cross-checks first.
+
 ## Required verification before control status
 
 1. Search NWS Local Storm Reports for tornado/funnel-cloud reports in the BTV CWA on each date.
@@ -43,7 +55,7 @@ This is encouraging screening evidence, but it is not enough to certify the 26 d
 
 ## Next deliverable
 
-Produce a source-verified control register, then acquire/reuse ERA5 profiles for only the validated controls. Compare event-day distributions with one equal contribution per event day and publish uncertainty/sample-size information alongside all differences.
+Resolve BTV005 and BTV013 source retrieval, complete report-level and survey/DAT cross-checks for the 12 event-summary-reviewed cases, and promote only explicitly supported dates into a source-verified control register. Then acquire/reuse ERA5 profiles for validated controls. Compare event-day distributions with one equal contribution per event day and publish uncertainty/sample-size information alongside all differences.
 
 
 ## 30-case pilot grouping
