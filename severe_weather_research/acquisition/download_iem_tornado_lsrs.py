@@ -64,8 +64,28 @@ def main() -> None:
         start = datetime(year, month, 1, tzinfo=timezone.utc)
         end = datetime(year + (month == 12), (month % 12) + 1, 1, tzinfo=timezone.utc)
         filename = f"iem_lsr_{args.wfo}_{year}{month:02d}.csv"
+        target = out / filename
         params = {"wfo": args.wfo, "sts": start.strftime("%Y-%m-%dT%H:%MZ"),
                   "ets": end.strftime("%Y-%m-%dT%H:%MZ"), "fmt": "csv"}
+        if target.exists() and target.stat().st_size > 0:
+            try:
+                cached_raw = target.read_bytes()
+                cached_frame = pd.read_csv(BytesIO(cached_raw), low_memory=False)
+                missing = REQUIRED - set(cached_frame.columns)
+                if not missing:
+                    manifest["files"].append({
+                        "filename": filename, "url": BASE, "parameters": params,
+                        "retrieved_utc": datetime.fromtimestamp(target.stat().st_mtime, timezone.utc).isoformat(),
+                        "sha256": hashlib.sha256(cached_raw).hexdigest(), "bytes": len(cached_raw),
+                        "rows": int(len(cached_frame)), "columns": list(cached_frame.columns),
+                        "cache_reused": True,
+                    })
+                    total_rows += len(cached_frame)
+                    print(f"REUSED {filename}: {len(cached_frame)} rows")
+                    continue
+                print(f"INVALID CACHE {filename}: missing columns {sorted(missing)}; redownloading")
+            except Exception as exc:
+                print(f"INVALID CACHE {filename}: {exc}; redownloading")
         last_error = None
         for attempt in range(1, args.retries + 1):
             try:
@@ -84,6 +104,7 @@ def main() -> None:
                     "retrieved_utc": datetime.now(timezone.utc).isoformat(),
                     "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
                     "rows": int(len(frame)), "columns": list(frame.columns),
+                    "cache_reused": False,
                 })
                 total_rows += len(frame)
                 print(f"DOWNLOADED {filename}: {len(frame)} rows")
