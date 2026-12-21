@@ -17,11 +17,13 @@ on:
       - "severe_weather_research/acquisition/download_tornado_era5.py"
       - "severe_weather_research/acquisition/extract_tornado_era5_profiles.py"
       - "severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py"
+      - "severe_weather_research/processing/compare_tornado_vs_control_era5.py"
       - "severe_weather_research/acquisition/tornado_control_disposition.csv"
       - "severe_weather_research/tests/test_ncei_control_screen.py"
       - "severe_weather_research/tests/test_tornado_control_report_samples.py"
       - "severe_weather_research/tests/test_tornado_control_era5_metadata.py"
       - "severe_weather_research/tests/test_tornado_diagnostics_aggregation.py"
+      - "severe_weather_research/tests/test_tornado_vs_control_comparison.py"
   workflow_dispatch:
     inputs:
       wfo:
@@ -137,6 +139,9 @@ jobs:
     needs: acquire-and-qa
     if: github.event_name == 'push' || inputs.wfo == 'BTV'
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     timeout-minutes: 360
     steps:
       - name: Checkout
@@ -167,6 +172,9 @@ jobs:
       - name: Test diagnostic aggregation and context separation
         run: python -m unittest severe_weather_research.tests.test_tornado_diagnostics_aggregation -v
 
+      - name: Test descriptive tornado-control comparison
+        run: python -m unittest severe_weather_research.tests.test_tornado_vs_control_comparison -v
+
       - name: Build control ERA5 metadata
         run: |
           python severe_weather_research/acquisition/build_tornado_control_era5_metadata.py \
@@ -195,6 +203,27 @@ jobs:
             --profiles control_era5_profiles/tornado_era5_profiles.csv \
             --output-dir control_era5_diagnostics
 
+      - name: Download latest successful tornado event-day diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DIAG_RUN_ID=$(gh run list --workflow calculate_btv_tornado_era5_diagnostics.yml \
+            --branch "${GITHUB_REF_NAME}" --status completed --limit 20 \
+            --json databaseId,conclusion --jq '[.[] | select(.conclusion=="success")][0].databaseId')
+          if [ -z "$DIAG_RUN_ID" ] || [ "$DIAG_RUN_ID" = "null" ]; then
+            echo "No successful tornado diagnostics run found on this branch."
+            exit 1
+          fi
+          echo "Using tornado diagnostics run $DIAG_RUN_ID"
+          gh run download "$DIAG_RUN_ID" --name btv-tornado-era5-diagnostics --dir tornado_era5_diagnostics_artifact
+
+      - name: Compare tornado and strict local control event days
+        run: |
+          python severe_weather_research/processing/compare_tornado_vs_control_era5.py \
+            --tornado-event-days tornado_era5_diagnostics_artifact/tornado_event_day_diagnostics.csv \
+            --control-event-days control_era5_diagnostics/tornado_event_day_context_diagnostics.csv \
+            --out-dir tornado_vs_control_comparison
+
       - name: Upload strict-control ERA5 profiles and QA
         if: always()
         uses: actions/upload-artifact@v4
@@ -205,5 +234,6 @@ jobs:
             control_era5_raw/
             control_era5_profiles/
             control_era5_diagnostics/
+            tornado_vs_control_comparison/
           retention-days: 90
           if-no-files-found: warn
