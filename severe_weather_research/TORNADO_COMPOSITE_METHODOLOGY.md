@@ -62,6 +62,8 @@ ERA5 is used to describe the synoptic and mesoscale environment surrounding the 
 
 All derived values must retain units, valid time, source dataset and calculation method. ERA5-derived diagnostics must be clearly distinguished from values quoted in NWS event reviews or SPC mesoanalysis.
 
+**Energy sign and audit convention:** SBCAPE, MLCAPE, MUCAPE, and DCAPE are exported as nonnegative energy magnitudes. Preserve the unmodified MetPy integral in a separate `*_raw_jkg` field and a parameter-specific `*_floor_applied` flag whenever a negative numerical result is floored to 0 J/kg. CIN remains signed. Positive and negative SRH contributions and total SRH remain signed and must never be clipped. QA must verify both that the exported energy values are nonnegative and that any floor operation is traceable to its raw value.
+
 ## 6. Planned composite products
 
 The expanded extraction and MetPy diagnostics now run successfully across the full working cohort: **107 primary track-hour rows across 18 event days / 22 tracks**, plus **856 separate 3x3-neighborhood sensitivity rows**. All 18 event days have time-anchored rows and every event-day composite receives a total weight of 1.0. No event day or track is excluded from the current diagnostic run for missing spatial points. After independent profile validation:
@@ -80,7 +82,7 @@ The expanded extraction and MetPy diagnostics now run successfully across the fu
 - All 22 tracks are time-anchored: 10 approximate occurrence windows, six approximate occurrence times, and six verified occurrence windows. No report-time-only, radar-context-only, or event-day-only tracks remain in the current working cohort.
 - Event-day diagnostics average hourly values within each track, then average track means equally within each event day. Cross-event distributions use one row per sampled event day.
 - Twenty-six candidate severe-weather control dates have been assembled from the 30-case manifest and screened against NCEI in Vermont/New York and across nine Northeast states. Five dates have near-field regional tornado activity within 250 km of KBTV, nine more have only broad-region activity beyond 250 km, and twelve have no Northeast record. None is yet a verified clean control; do not infer control status from the absence of an LSR.
-- Independent observed-sounding validation remains outstanding. ERA5 pressure-level spacing and 0.25-degree grid representativeness also need to be described alongside any composite.
+- A first independent IGRA–ERA5 calculation-validation pass is complete (56 IGRA soundings acquired/parsed; prior 10-row comparison baseline plus expanded station matching underway). Candidate stations are distant from the tornado locations, so they test calculation behavior and broad environmental consistency rather than local storm inflow. ERA5 pressure-level spacing and 0.25-degree grid representativeness must also be described alongside any composite.
 - No local threshold, probability, or operational guidance has been established.
 
-The next scientific gates are to validate a subset of ERA5 profiles against observed soundings, finish source-level cohort and geographic QA, revisit the five single-point-only tracks for any additional official survey geometry, and independently verify the severe-weather control cohort before comparison.
+The next scientific gates are to complete the expanded IGRA–ERA5 station match, finish source-level cohort and geographic QA, revisit the five single-point-only tracks for any additional official survey geometry, and independently verify the severe-weather control cohort before comparison.
