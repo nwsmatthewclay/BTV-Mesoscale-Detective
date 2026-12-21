@@ -53,7 +53,7 @@ Documentation:
 - EFC source: DAT; `qc=Y`; EF0; event time 22:08Z.
 - Line endpoints: 44.4960,-75.7181 to 44.4946,-75.7176; path length 0.0997 mi.
 - DAT comments describe a brief tornado over a corn field with an apple tree and well-cover damage.
-- **Current handling:** included provisionally in the ERA5 manifest and 2026 track register as one high-confidence DAT QC=Y geometry record. The local WFO event-summary cross-check remains open; retain the provisional note until that source review is documented.
+- **Current handling (December 21, 2026):** retain as one BTV event day / track with high-confidence NWS DAT QC=Y survey geometry. The DAT feature supplies EF0, a 0.0997-mi line, endpoints, and 22:08Z; the NCEI Storm Events narrative describes video indicating a tornado in a corn field with an apple tree toppled and a well cover lifted into a barn window. An independent survey digest of the NWS DAT reports 22:07–22:08Z, EF0, 75-mph peak wind, 0.1-mi path, and 40-yd width. The track register now uses a 22:07–22:08Z occurrence window and retains the DAT endpoints. No separate BTV event-summary narrative was located; final NCEI Storm Data publication is still pending, so keep the event-day inclusion supported by the QC=Y NWS DAT survey and NCEI narrative while treating final Storm Data values as provisional. Secondary summary: https://nationalstorms.com/tornadoes/new-york/2026-05-29-st-lawrence-county/.
 
 Both cases are now represented in the current 18-event-day / 22-track ERA5 working cohort. Lemington's BTV-side inclusion is separated from the excluded Kirkland tracks; the May 29, 2026 DAT case remains provisional pending local event-summary reconciliation.
 
@@ -68,7 +68,7 @@ Both cases are now represented in the current 18-event-day / 22-track ERA5 worki
 ## Next actions
 
 1. Reconcile the 2011-07-26 EFC 0.48-mi BTV-side segment with the 0.9-mi full cross-border SPC/Storm Events track; preserve both source-specific values and the explicit BTV-vs-BGM track distinction.
-2. Complete the local WFO event-summary cross-check for the 2026-05-29 DAT QC=Y case before promoting its source-confidence status beyond provisional.
+2. Complete any remaining local-office follow-up for the 2026-05-29 case if a standalone BTV event summary or final Storm Data entry becomes available; the current inclusion is supported by the QC=Y NWS DAT survey and NCEI narrative, with final Storm Data still pending.
 3. Reconcile the 2023, 2025, and 2026-04-16 DAT/SED timestamp discrepancies without replacing the NWS/SED event time with an inconsistent DAT timestamp.
 4. Revisit the five single-point-only tracks for additional official survey geometry, but do not infer endpoints from point records.
 5. Preserve the EFC crosswalk artifact and before/after review so every source-driven register change remains reproducible.
