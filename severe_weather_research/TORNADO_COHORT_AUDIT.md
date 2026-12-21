@@ -94,6 +94,21 @@ Newly incorporated source details:
 
 The 56 spatial sample points and 107 track-hour plan rows represent sampling availability and metadata completeness, not proof that every tornado track is fully spatially resolved or that the ERA5 environment is locally representative. Five tracks remain single-point-only; those samples must not be described as complete path sampling.
 
+## Six historical additions with approximate occurrence windows
+
+The six tracks added to the spatially sampled cohort have explicit but approximate occurrence windows. NCEI `BEGIN_DATE_TIME` values are local standard time in these records and were converted to UTC using the reported `CZ_TIMEZONE` offset (EST-5, therefore +5 hours). The windows remain classified as approximate; the conversion does not make the original report time exact.
+
+| Track ID | Event | Approximate UTC window | Spatial status | Source note |
+|---|---|---|---|---|
+| BTV-TOR-20040601-01 | June 1, 2004 — Constable, NY | 22:05–22:08Z | Single point | NCEI event 5408506; BTV LSR near Burke/Constable town line at about 22Z. |
+| BTV-TOR-20040609-01 | June 9, 2004 — Chippewa Bay, NY | 20:15–20:25Z | Endpoint pair | NCEI event 5408602; NWS survey confirms F0; NWS path length about 3 mi versus NCEI 2 mi. |
+| BTV-TOR-20040609-02 | June 9, 2004 — southeast of Gouverneur, NY | 20:40–20:45Z | Single point | NCEI event 5408603; NWS survey confirms second F0 and describes a roughly 900-ft by 300-ft path. |
+| BTV-TOR-20040708-01 | July 8, 2004 — Mooers, NY | 19:15–19:20Z | Single point | NCEI event 5413920; retrospective NWS BTV review confirms the prior Mooers F0. |
+| BTV-TOR-20080718-01 | July 18, 2008 — North Cambridge Road, VT (EF0) | 19:27–19:35Z | Single point | NCEI event 128100; first touchdown in the NWS shared eyewitness window. |
+| BTV-TOR-20080718-02 | July 18, 2008 — Route 108 farmstead, VT (EF1) | 19:28–19:29Z | Endpoint pair | NCEI event 128102; second touchdown, kept separate from the broader damage corridor. |
+
+The six time windows are retained as `approximate_occurrence_window` in the verified track register. Do not silently promote them to exact touchdown times. The NCEI standard-time conversion is documented per track in the source notes and should be preserved if the sample manifest is regenerated.
+
 ## Single-point track geometry review — five tracks
 
 These five tracks have a sourced location and occurrence-time context but no defensible coordinate pair in the current verified register. A report point is not a track endpoint, midpoint, or path geometry. The ERA5 workflow samples the documented point only; no endpoints are inferred from path length, county, narrative direction, or neighboring tracks.
