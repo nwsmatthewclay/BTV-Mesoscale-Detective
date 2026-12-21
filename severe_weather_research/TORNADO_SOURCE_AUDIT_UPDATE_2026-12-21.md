@@ -92,3 +92,19 @@ A closer comparison of the EFC DAT stormdate fields against the official BTV/SED
 These examples reinforce the provenance rule: EFC combines DAT survey footprints and Storm Events records; DAT geometry can be valuable while individual timestamp fields require separate validation. The official NWS/SED occurrence chronology remains primary. The EFC itself describes the distinction between DAT and SED inputs and notes that the catalog is for research/informational use, not a substitute for certified Storm Events records: https://www.ncei.noaa.gov/products/event-footprint-catalog.
 
 The EFC crosswalk review now records the offsets and explicit handling. No event date, track geometry, ERA5 valid time, or cohort count was changed by this documentation update.
+
+## Register, sampling-plan, and EFC rebuild verification
+
+The source-register updates triggered three successful GitHub Actions workflows from the latest source-data commits:
+
+- [Sampling plan run 50898569591](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50898569591) — success; artifact 17479053160.
+- [EFC download/crosswalk run 50898569585](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50898569585) — success; artifact 17478724662.
+- [Cohort integrity audit run 50898570411](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50898570411) — success; artifact 17480836028.
+
+The rebuilt integrity artifact reports 18 event days, 22 track records, 22 unique track IDs, 17 tracks with complete endpoint pairs, five tracks with sourced report points only, zero errors, and zero warnings. The sampling-plan artifact reports 107 track-hour rows, 91 event-day composite rows across all 18 event days, all 22 tracks time-anchored, zero full-event-day-only samples, and event-day composite weights summing to 1.0. The spatial summary reports 56 sample points (17 start/midpoint/end triplets plus five sourced report points); the five report points remain explicitly distinct from path geometry.
+
+The EFC artifact redownloaded all 17 annual files (2010–2026; 72,564,402 bytes) and returned 17 WFO BTV-associated features: eight SED and nine DAT, with all nine DAT features marked QC=Y. The refreshed crosswalk preserves the July 2023 and June 2025 DAT timestamp anomalies as unmatched next-date rows rather than silently joining them to the wrong event day. It also confirms the 2026 May 29 and June 18 line geometries and the April 16 SED/DAT records. The automated same-local-date crosswalk is still a first-pass aid; manual source reconciliation remains the gate for all register changes.
+
+The five point-only tracks are now explicitly enumerated in TORNADO_COHORT_AUDIT.md: June 1, 2004 Constable; June 9, 2004 southeast of Gouverneur; July 8, 2004 Mooers; July 18, 2008 North Cambridge EF0; and May 9, 2009 Washington Village. The audit table was corrected to include Washington Village and to distinguish the four newly resolved point-only records from the five total point-only tracks in the complete cohort.
+
+The May 29, 2026 track window update (22:07–22:08Z) and the June 5/August 3 historical metadata updates did not change the selected ERA5 hour for their tracks. These successful runs rebuild the sampling plan and integrity artifacts; they do not recalculate the previously generated ERA5 diagnostics.
