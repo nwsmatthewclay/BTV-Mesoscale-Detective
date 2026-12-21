@@ -18,6 +18,15 @@ TEXT_COLS = ["VALID", "TYPETEXT", "LAT", "LON", "MAG", "WFO", "TYPECODE",
              "CITY", "COUNTY", "STATE", "SOURCE", "REMARK", "UGC", "UGCNAME", "QUALIFIER"]
 
 
+def missing_months_for_window(event_date: pd.Timestamp, missing_months: set[str] | list[str]) -> list[str]:
+    """Return unavailable YYYY-MM months intersecting an event +/-1-day window."""
+    window_months = {
+        (event_date + pd.Timedelta(days=offset)).strftime("%Y-%m")
+        for offset in (-1, 0, 1)
+    }
+    return sorted(window_months.intersection(set(missing_months)))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", default="severe_weather_research/acquisition/tornado_event_days.csv")
@@ -93,8 +102,7 @@ def main() -> None:
     for _, case in cases.iterrows():
         matched = candidates[candidates["MATCH_EVENT_DAY_ID"] == case["EVENT_DAY_ID"]]
         explicit = matched[matched["EXPLICIT_TORNADO_TYPE"]]
-        window_months = {(case["DATE"] + pd.Timedelta(days=offset)).strftime("%Y-%m") for offset in (-1, 0, 1)}
-        missing_for_window = sorted(window_months.intersection(missing_months))
+        missing_for_window = missing_months_for_window(case["DATE"], missing_months)
         rows.append({
             "EVENT_DAY_ID": case["EVENT_DAY_ID"],
             "EVENT_DATE": case["DATE"].strftime("%Y-%m-%d"),
