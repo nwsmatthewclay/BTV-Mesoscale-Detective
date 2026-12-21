@@ -39,6 +39,8 @@ def json_default(value):
 META = ["case_id","event_day_id","track_id","event_date_local","location",
         "sample_role","valid_time_utc","time_basis","timing_status",
         "coordinate_status","source_confidence","source_url",
+        "report_id","event_type","report_severity","magnitude","magnitude_type",
+        "report_source","event_day_weight","within_event_day_weight","sample_weight","control_tier",
         "point_latitude","point_longitude","grid_sample_role",
         "grid_latitude","grid_longitude","grid_y_offset","grid_x_offset"]
 
@@ -301,10 +303,18 @@ def main():
     # Only midpoint nearest grid point forms the primary case sample.
     primary=df[(df.sample_role=="midpoint")&(df.grid_sample_role=="nearest")].copy()
     # Single reported-point cases are eligible when no distinct endpoints exist.
-    primary=pd.concat([primary,df[(df.sample_role=="reported_point")&(df.grid_sample_role=="nearest")]],ignore_index=True)
+    primary=pd.concat([
+        primary,
+        df[(df.sample_role=="reported_point")&(df.grid_sample_role=="nearest")],
+        df[(df.sample_role=="severe_report_context")&(df.grid_sample_role=="nearest")],
+    ],ignore_index=True)
     # Separate midpoint 3x3 neighborhood sensitivity output.
     sensitivity=df[(df.sample_role=="midpoint")&(df.grid_sample_role=="neighborhood_3x3")].copy()
-    sensitivity=pd.concat([sensitivity,df[(df.sample_role=="reported_point")&(df.grid_sample_role=="neighborhood_3x3")]],ignore_index=True)
+    sensitivity=pd.concat([
+        sensitivity,
+        df[(df.sample_role=="reported_point")&(df.grid_sample_role=="neighborhood_3x3")],
+        df[(df.sample_role=="severe_report_context")&(df.grid_sample_role=="neighborhood_3x3")],
+    ],ignore_index=True)
     results=[]; errors=[]
     keys=["track_id","sample_role","valid_time_utc","grid_sample_role","grid_latitude","grid_longitude"]
     for key,g in primary.groupby(keys,dropna=False):
@@ -381,7 +391,8 @@ def main():
              "context_only_event_days":int(context_event.event_day_id.nunique()) if results and not context_event.empty else 0,
              "time_anchored_tracks":int(track[track.timing_class=="time_anchored"].track_id.nunique()) if results else 0,
              "context_only_tracks":int(track[track.timing_class=="context_only"].track_id.nunique()) if results else 0,
-             "notes":["Primary sample: midpoint nearest grid point; reported point used only where no resolved line exists.",
+             "notes":["Primary tornado sample: midpoint nearest grid point; reported point used only where no resolved line exists.",
+                       "Severe-report context points are processed only in a separate control artifact and remain context-only; they are never pooled with tornado touchdown samples.",
                       "Neighborhood sensitivity is separate and is not pooled into primary sample.",
                       "Only verified/approximate occurrence-time tracks enter the time-anchored event-day composite; report-time-only and event-day-only tracks are written to a separate context table.",
                       "Surface parcel uses ERA5 surface pressure and 2-m temperature/dewpoint with 10-m wind.",
