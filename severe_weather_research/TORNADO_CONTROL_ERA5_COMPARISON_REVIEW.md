@@ -75,6 +75,29 @@ The comparison uses 18 time-anchored tornado event days versus four strict-local
 
 In this first small sample, the tornado event-day medians are lower for SBCAPE, MUCAPE, PWAT, DCAPE, 0–1/0–3 km shear, SRH, and surface LCL. MLCAPE is broadly similar, 0–6 km shear is nearly identical, and the 700–500 hPa lapse-rate medians are nearly identical. These contrasts are descriptive observations only; they are not tornado discriminators or thresholds.
 
+
+## 3a. Control-sample neighborhood sensitivity
+
+For each of the 85 report samples, the nearest gridpoint was compared with the mean of the full 3x3 grid neighborhood (nearest cell plus the eight surrounding cells). The neighborhood file stores the eight surrounding cells separately; the nearest-cell primary value was included when calculating the nine-cell mean.
+
+| Parameter | Median absolute difference | 90th-percentile absolute difference | Median absolute difference (%) |
+|---|---:|---:|---:|
+| SBCAPE | 133 J/kg | 507 J/kg | 14.55% |
+| MLCAPE | 35 J/kg | 98 J/kg | 7.50% |
+| MUCAPE | 144 J/kg | 528 J/kg | 9.26% |
+| PWAT | 0.43 mm | 1.09 mm | 1.10% |
+| DCAPE | 21 J/kg | 45 J/kg | 2.42% |
+| 0–1 km shear | 0.51 kt | 1.55 kt | 2.18% |
+| 0–3 km shear | 0.42 kt | 1.27 kt | 1.18% |
+| 0–6 km shear | 0.48 kt | 1.12 kt | 1.27% |
+| 0–1 km SRH | 4.67 m²/s² | 11.02 m²/s² | 5.80% |
+| 0–3 km SRH | 4.84 m²/s² | 14.46 m²/s² | 3.04% |
+| Surface LCL | 57 m | 188 m | 5.11% |
+| 0–3 km lapse rate | 0.13 °C/km | 0.42 °C/km | 1.65% |
+| 700–500 hPa lapse rate | 0.03 °C/km | 0.07 °C/km | 0.51% |
+
+The control-sample sensitivity has the same broad structure seen in the tornado sample: CAPE is more grid-sensitive than moisture-column, shear, or lapse-rate diagnostics. Relative CAPE differences can become large when the nearest-gridpoint value is small; both absolute and relative differences should be retained. This is a spatial-representativeness sensitivity, not an uncertainty interval or an estimate of forecast error.
+
 ## 4. Interpretation limits and required next checks
 
 1. **Four control event days are not a robust control climatology.** The comparison is a pilot descriptive contrast, not a population-level result.
