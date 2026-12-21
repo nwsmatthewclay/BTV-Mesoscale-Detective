@@ -33,6 +33,8 @@ The 26-candidate NCEI screen remains unchanged: 21 dates have no Vermont/New Yor
 
 Near-miss/rotation-present cases now include BTV001 (TVS/rotation but surveyed straight-line wind), BTV003 (Brookfield supercell), BTV007 (mid-level mesocyclone), BTV010 (isolated supercell), BTV011 (funnel clouds without touchdown), and BTV017 (low-level rotation/tornado warning). Keep these separate from strict clean controls. BTV008, BTV006, and BTV030 are also retained as organized-supercell/bow-echo sensitivity cases. BTV027 has a BTV-local wet-microburst survey, but two GYX tornado records occur within 250 km; hold it out of a strict regional clean-control pool.
 
+The NCEI annual details files were additionally queried for all event types at WFO BTV in Vermont/New York on the exact local-standard-time candidate date. `acquisition/tornado_control_ncei_btv_report_counts.csv` records exact-date report counts and type breakdowns for all 21 no-statewide-tornado candidates, with adjacent-day counts shown separately. These records establish the documented severe-weather mode (wind, hail, flood, lightning) but do not independently certify a non-tornadic null.
+
 **Important:** an event summary that does not mention a tornado is not an explicit no-tornado finding. Do not promote the 12 summary-only cases to verified null controls solely on that basis. Complete local LSR, Storm Data narrative, and available survey/DAT/EFC cross-checks first.
 
 ## Required verification before control status
