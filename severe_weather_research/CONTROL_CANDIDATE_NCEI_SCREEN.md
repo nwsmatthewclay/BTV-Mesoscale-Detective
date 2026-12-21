@@ -48,13 +48,13 @@ The following 21 candidates had no matching Vermont or New York NCEI Tornado eve
 
 BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, BTV013, BTV015, BTV016, BTV017, BTV019, BTV020, BTV021, BTV024, BTV027, BTV029, and BTV030.
 
-This is a **database screen only**, not a verified non-tornadic label. The existing IEM screen identified a funnel-cloud report for BTV011 north of South Hero; the remark did not confirm touchdown. That report needs to be reconciled with the original NWS product before BTV011 can be considered a clean control.
+This is a **database screen only**, not a verified non-tornadic label. The existing IEM screen identified a funnel-cloud report for BTV011 north of South Hero. The original NWS Burlington storm-survey PNS issued August 17, 2007 explicitly states that funnel clouds were observed in the Plattsburgh/Cumberland Head storm but none appeared to touch down; the survey attributed the damage in the reviewed areas to straight-line thunderstorm winds. This is strong primary-source evidence against a tornado touchdown for the surveyed August 16 outbreak, although the date should remain labeled as a source-reviewed candidate rather than a universal proof of no tornado anywhere. [NWS BTV PNSBTV, August 17, 2007](https://www.weather.gov/media/btv/events/16Aug2007/PNSBTV.pdf).
 
 ## Recommended cohort handling
 
 1. Keep all 26 dates in the candidate register with their original provenance.
 2. Exclude the five regional-tornado dates from the **primary clean-control pool** for now. Preserve them in a separate regional-tornado-activity sensitivity group.
-3. Continue source review of the 21 dates without a statewide NCEI tornado record. Prioritize official NWS PNS/event summaries, local storm reports, and any available survey/DAT/EFC material.
+3. Continue source review of the remaining 20 dates without a statewide NCEI tornado record. BTV011 has now received a primary-source review: the NWS survey reported funnel clouds but no apparent touchdowns and classified surveyed damage as straight-line winds. Prioritize official NWS PNS/event summaries, local storm reports, and any available survey/DAT/EFC material for the other candidates.
 4. Review the WFO assignment and county/track for every regional match. Do not equate statewide NY tornado activity with a BTV-CWA tornado.
 5. Do not label a candidate as a verified null solely because no NCEI or IEM tornado record was found. Storm Events and LSR archives are valuable source checks, not proof of absence.
 
