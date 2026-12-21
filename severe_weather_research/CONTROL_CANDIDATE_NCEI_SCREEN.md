@@ -38,7 +38,7 @@ These five candidate dates should **not** be treated as clean, regionally non-to
 - **BTV018 / 2022-07-12:** NCEI Event 1044208 occurred on July 13 in Ulster County, NY, and is assigned to WFO ALY. It is included because the screen uses a +/-1 calendar-day window.
 - **BTV022 / 2014-07-08:** five tornado records occurred across Lewis, Warren, Madison, and Oneida Counties. The WFO assignments are BUF, ALY, and BGM. The existing IEM candidate notes also mention a funnel cloud near Potsdam that reportedly remained aloft; that report is not itself a touchdown confirmation.
 - **BTV023 / 2013-07-19:** NCEI Event 471107 describes a waterspout that briefly crossed a small section of land near Braddock Bay in Monroe County, NY. It is included in the NCEI Tornado event type and assigned to WFO BUF.
-- **BTV028 / 2018-05-04:** NCEI Event 759729 began May 3 in Yates County, NY, assigned to WFO BGM; it falls within the candidate's one-day buffer.
+- **BTV028 / 2018-05-04:** NCEI Event 759729 began May 3 in Yates County, NY, assigned to WFO BGM; it falls within the candidate's one-day buffer. The official NWS BTV May 4 event review states that the convective evolution precluded tornadoes in the BTV CWA. The broader regional screen also identifies nearby New Hampshire tornadoes on May 4, so retain this as a locally reviewed non-tornadic BTV event day but not a clean regional control. [NWS BTV May 4, 2018 event review](https://www.weather.gov/btv/Summary-of-the-Severe-High-Wind-and-Hydro-Event-on-May-4-2018).
 
 These events are documented regional tornado activity, not BTV-CWA tornadoes. Their presence is still relevant to regional control selection: a day may be non-tornadic in the BTV CWA while tornadoes occur elsewhere in the broader region.
 
@@ -52,7 +52,7 @@ Five of the 21 candidates without a statewide NCEI tornado record now have direc
 - **BTV010 — May 27, 2014:** The official BTV post-storm review says the NWS damage survey attributed the surveyed damage to straight-line winds. This supports the classification of the surveyed damage, but is not a blanket statement that no tornado occurred anywhere in the region. [NWS BTV May 27, 2014 supercell review](https://www.weather.gov/media/btv/events/2014-05-27/Isolated_Supercell.pdf).
 - **BTV024 — May 18, 2004:** The official BTV event review says the survey team attributed the Rutland County damage to thunderstorm straight-line winds. This is strong evidence for the surveyed damage mechanism, but not a universal proof of no tornado anywhere on the date. [NWS BTV May 18, 2004 event review](https://www.weather.gov/media/btv/events/18May2004.pdf).
 
-These are strong event-specific primary-source findings. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
+These are strong event-specific primary-source findings. BTV028 is a separate regional-match case: NWS BTV documented no tornadoes in its CWA on May 4, even though the NCEI buffer finds tornado activity in nearby/adjacent regions. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
 
 ## Candidates with no statewide NCEI tornado record in the review window
 
