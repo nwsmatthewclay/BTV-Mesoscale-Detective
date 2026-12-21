@@ -48,7 +48,9 @@ jobs:
           # for the nearest stations and one useful alternate where available.
           targets = {
               "CAM00071722": {
+                  "2004-06-01", "2004-06-02",
                   "2004-06-09", "2004-06-10",
+                  "2004-07-08", "2004-07-09",
               },
               "USM00074389": {
                   "2008-07-18", "2008-07-19",
