@@ -101,7 +101,7 @@ The 56 spatial sample points and 107 track-hour plan rows represent sampling ava
 3. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp.
 4. Check the original event-day source for dates that appear inconsistent with the NWS BTV event archive.
 5. Separate BTV-CWA events from broader Vermont/NY regional events.
-6. Georeference the remaining six tracks only where official survey/PNS/Storm Data/EFC sources support a location; do not force complete spatial coverage.
+6. Revisit the five single-point-only tracks for any additional official survey geometry, but retain the sourced points as the current defensible sampling locations; do not fabricate endpoints or path midpoints.
 7. Only after these checks, freeze the cohort manifest for the final tornado composites.
 
 ## Scientific handling
