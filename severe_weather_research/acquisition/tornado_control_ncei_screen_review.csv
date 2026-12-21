@@ -7,7 +7,7 @@ BTV006,2025-05-17,0,,,no_statewide_tornado_record_in_SED_window,provisional_only
 BTV007,2019-10-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV008,2013-09-11,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV009,2012-07-23,1,400156,BGM,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,EF1 Oneida County NY; WFO BGM
-BTV010,2014-05-27,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV010,2014-05-27,0,,,no_statewide_tornado_record_in_SED_window,source_reviewed_survey_straight_line_wind_damage,"NWS BTV survey review attributes surveyed damage to straight-line winds; no blanket no-tornado statement",primary_source_reviewed,https://www.weather.gov/media/btv/events/2014-05-27/Isolated_Supercell.pdf,"NWS BTV May 27 2014 event review: damage survey determined surveyed wind damage was straight-line thunderstorm wind"
 BTV011,2007-08-16,0,,,no_statewide_tornado_record_in_SED_window,source_reviewed_no_tornado_touchdown_reported,"IEM funnel-cloud report north of South Hero; NWS BTV survey states observed funnels appeared not to touch down and surveyed damage was straight-line wind",primary_source_reviewed,https://www.weather.gov/media/btv/events/16Aug2007/PNSBTV.pdf,"August 17 2007 NWS BTV PNS: funnel clouds observed in Plattsburgh/Cumberland Head area but none appeared to touch down; surveyed damage attributed to straight-line thunderstorm winds"
 BTV012,2007-07-09,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV013,2004-07-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
@@ -20,7 +20,7 @@ BTV020,2017-05-18,0,,,no_statewide_tornado_record_in_SED_window,provisional_only
 BTV021,2017-05-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV022,2014-07-08,5,"538088;531897;520552;520553;520551","ALY;BGM;BUF",regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"Five EF0-EF2 tornadoes in Lewis/Warren/Madison/Oneida Counties NY; all WFO assignments outside BTV"
 BTV023,2013-07-19,1,471107,BUF,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"EF0 waterspout briefly crossed land in Monroe County NY; WFO BUF"
-BTV024,2004-05-18,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV024,2004-05-18,0,,,no_statewide_tornado_record_in_SED_window,source_reviewed_survey_straight_line_wind_damage,"NWS BTV survey team attributed surveyed Rutland County damage to thunderstorm straight-line winds",primary_source_reviewed,https://www.weather.gov/media/btv/events/18May2004.pdf,"NWS BTV May 18 2004 event review: survey team determined damage was from thunderstorm straight-line winds"
 BTV027,2018-06-18,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
 BTV028,2018-05-04,1,759729,BGM,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"EF1 Yates County NY; event date 2018-05-03; WFO BGM"
 BTV029,2013-06-02,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
