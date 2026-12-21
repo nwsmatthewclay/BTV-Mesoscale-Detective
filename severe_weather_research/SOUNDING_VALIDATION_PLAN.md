@@ -179,11 +179,11 @@ The NCEI geolocation update makes two additional 2004 event days suitable for a 
 
 | Event day | Tornado location | Nearest usable IGRA station | Distance | Event window (UTC) | ERA5 timing candidates |
 |---|---|---|---:|---|---|
-| 2004-06-01 | Constable, NY | Maniwaki (CAM00071722) | 113 mi | 22:05–22:08Z | 23Z primary proxy; 00Z next-day sensitivity |
+| 2004-06-01 | Constable, NY | Maniwaki (CAM00071722) | 121 mi | 22:05–22:08Z | 23Z primary proxy; 00Z next-day sensitivity |
 | 2004-07-08 | Mooers, NY | Maniwaki (CAM00071722) | 147 mi | 19:15–19:20Z | 23Z primary proxy; 00Z next-day sensitivity |
 
 The June 9, 2004 event window is also refined to 20:15–20:45Z using the two NCEI track records; Maniwaki is approximately 125 mi from the mean of the two track centers. The 2008-07-18 validation case already includes Gray and Albany station profiles; the new NCEI coordinates now distinguish the two tornado tracks but do not change the existing sounding targets.
 
-The current official IGRA station inventory lists the Montreal station CAM00071627 only through 1995, so it is not a valid 2004 sounding source. Maniwaki remains the nearest usable current-inventory station for these two added dates. Station coordinates and period-of-record checks use the [official NCEI IGRA v2.2 station list](https://www.ncei.noaa.gov/pub/data/igra/igra2-station-list.txt).
+The current official IGRA station inventory lists the Montreal station CAM00071627 only through 1995, so it is not a valid 2004 sounding source. Maniwaki remains the nearest usable current-inventory station for these added dates. The station-history audit also retains an undated historical Maniwaki coordinate (46.3830 N, 75.9670 W; 170 m), 28.2 km from the current inventory coordinate. Because no dated move record is available, this alternate location should be tested as a sensitivity for all 2004 Maniwaki comparisons. Station coordinates and period-of-record checks use the [official NCEI IGRA v2.2 station list](https://www.ncei.noaa.gov/pub/data/igra/igra2-station-list.txt).
 
 The historical sounding acquisition workflow now targets the Maniwaki archive for June 1–2 and July 8–9, 2004. Actual IGRA release minutes remain missing for Maniwaki in the existing comparison sample, so 23Z is treated as a timing proxy and 00Z as a sensitivity case—not as observed launch times. Follow-on ERA5 station extraction and profile matching are pending; no new comparison result is claimed yet.
