@@ -42,9 +42,19 @@ These five candidate dates should **not** be treated as clean, regionally non-to
 
 These events are documented regional tornado activity, not BTV-CWA tornadoes. Their presence is still relevant to regional control selection: a day may be non-tornadic in the BTV CWA while tornadoes occur elsewhere in the broader region.
 
+## Primary-source reviews completed
+
+Three of the 21 candidates without a statewide NCEI tornado record now have direct NWS Burlington source reviews:
+
+- **BTV002 — June 10, 2008:** The official BTV event review states that no tornadoes developed across Burlington on June 10. It notes that photographs of the low shelf cloud showed no vertical rotating column and that radar sampling supported the no-tornado conclusion. [NWS BTV June 10, 2008 event review](https://www.weather.gov/media/btv/events/10June2008/10June2008.pdf).
+- **BTV003 — July 21, 2010:** The official BTV review states that no tornado occurred with the Brookfield supercell, as verified by the NWS storm survey team. The review describes limited/broad rotation aloft and straight-line wind damage. [NWS BTV July 21, 2010 event review](https://www.weather.gov/media/btv/events/21Jul2010/21Jul2010.pdf).
+- **BTV011 — August 16, 2007:** The official BTV survey states that funnel clouds were observed near Plattsburgh/Cumberland Head but none appeared to touch down; the surveyed damage was attributed to straight-line thunderstorm winds. [NWS BTV August 16, 2007 survey PNS](https://www.weather.gov/media/btv/events/16Aug2007/PNSBTV.pdf).
+
+These are strong event-specific primary-source findings. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
+
 ## Candidates with no statewide NCEI tornado record in the review window
 
-The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window:
+The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Three of these have now received the direct NWS source reviews listed above; 18 remain pending source review:
 
 BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, BTV013, BTV015, BTV016, BTV017, BTV019, BTV020, BTV021, BTV024, BTV027, BTV029, and BTV030.
 
@@ -54,7 +64,7 @@ This is a **database screen only**, not a verified non-tornadic label. The exist
 
 1. Keep all 26 dates in the candidate register with their original provenance.
 2. Exclude the five regional-tornado dates from the **primary clean-control pool** for now. Preserve them in a separate regional-tornado-activity sensitivity group.
-3. Continue source review of the remaining 20 dates without a statewide NCEI tornado record. BTV011 has now received a primary-source review: the NWS survey reported funnel clouds but no apparent touchdowns and classified surveyed damage as straight-line winds. Prioritize official NWS PNS/event summaries, local storm reports, and any available survey/DAT/EFC material for the other candidates.
+3. Continue source review of the remaining 18 dates without a statewide NCEI tornado record. BTV002, BTV003, and BTV011 now have direct NWS Burlington source reviews supporting no tornado touchdown for the described storms. Prioritize official NWS PNS/event summaries, local storm reports, and any available survey/DAT/EFC material for the other candidates.
 4. Review the WFO assignment and county/track for every regional match. Do not equate statewide NY tornado activity with a BTV-CWA tornado.
 5. Do not label a candidate as a verified null solely because no NCEI or IEM tornado record was found. Storm Events and LSR archives are valuable source checks, not proof of absence.
 
