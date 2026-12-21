@@ -39,9 +39,13 @@ def latest_annual_files(index_html: str, years: set[int]) -> dict[int, str]:
 def parse_local_event_date(values: pd.Series) -> pd.Series:
     """Parse NCEI local begin date/time fields without converting to UTC."""
     text = values.astype("string").str.strip()
-    parsed = pd.to_datetime(text, format="%d-%b-%y %H:%M:%S", errors="coerce")
+    # Official NCEI bulk details format documents MM/DD/YYYY HH:MM:SS,
+    # with local standard time for the county/zone. Keep this local calendar
+    # date; do not shift it to UTC for the +/-1-day event screen.
+    parsed = pd.to_datetime(text, format="%m/%d/%Y %H:%M:%S", errors="coerce")
+    legacy = pd.to_datetime(text, format="%d-%b-%y %H:%M:%S", errors="coerce")
     fallback = pd.to_datetime(text, errors="coerce")
-    return parsed.fillna(fallback).dt.normalize()
+    return parsed.fillna(legacy).fillna(fallback).dt.normalize()
 
 
 def read_controls(path: Path) -> pd.DataFrame:
