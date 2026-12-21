@@ -1,14 +1,14 @@
 # Independent IGRA–ERA5 Validation Results
 
-Updated: December 20, 2026
+Updated: December 21, 2026
 
 ## Executive summary
 
 The first independent observed-sounding comparison is complete. NOAA/NCEI IGRA v2.2 profiles were parsed and checked, ERA5 profiles were extracted at the candidate station coordinates and launch times, and both scalar diagnostics and vertical profiles were compared.
 
-- **48 soundings parsed:** 32 targeted historical soundings and 16 recent 2026 soundings.
-- **10 matched comparison rows:** six primary event-day cases, one 2004 timing sensitivity, one alternate-station comparison, and two historical-location sensitivities.
-- **All 10 matched rows passed** the thermodynamic and kinematic calculation-status checks.
+- **Prior completed comparison baseline:** 48 soundings (32 historical + 16 recent 2026) and 10 matched comparison rows.
+- **Expanded historical archive:** 40 soundings, including eight additional Maniwaki records for June 1–2 and July 8–9, 2004. Combined with the 16 recent 2026 profiles, the updated source set contains 56 soundings; the expanded station-match comparison is still running.
+- **Historical profile QA:** 40/40 thermodynamic passes and 39/40 kinematic passes. The single kinematic review is the existing Albany 2012-05-29 00Z sounding with a 2,119 m low-level wind gap.
 - Five primary event-day comparisons have actual IGRA release times within 19 minutes of the ERA5 analysis time. The 2004 Maniwaki release minute is missing, so its 23Z analysis is explicitly treated as a timing proxy, not an exact launch match.
 - The candidate stations are approximately 93–151 miles from their associated tornado locations. These profiles support calculation validation and broad environmental consistency checks, not collocated storm-inflow validation.
 
@@ -18,18 +18,19 @@ The results are encouraging for profile temperature and wind calculations, but m
 
 ### IGRA sample
 
-- 32 historical soundings extracted from the full-period archives for Maniwaki, Gray, and Albany.
-- 16 recent 2026 soundings parsed from the NOAA/NCEI recent-data archives for Maniwaki, Albany, Gray, and Buffalo.
+- Updated historical archive: 40 soundings extracted from the full-period archives for Maniwaki, Gray, and Albany, including eight new Maniwaki launches across June 1–2 and July 8–9, 2004.
+- Recent 2026 archive: 16 soundings parsed from the NOAA/NCEI recent-data archives for Maniwaki, Albany, Gray, and Buffalo.
+- The prior 10-row comparison used 32 historical plus 16 recent soundings. The new 56-sounding comparison has not completed yet.
 - The fixed-width parser retains level types and quality flags, converts pressure/temperature/dewpoint/wind units, handles 00Z release-time rollover, anchors the surface level at 0 m AGL, and retains height-only wind levels for kinematic calculations.
-- The historical QA pass found 32/32 thermodynamic calculation passes and 31/32 kinematic coverage passes. Albany 2012-05-29 00Z is held from kinematic comparison because its largest low-level wind gap is 2,119 m.
+- The expanded historical QA pass found 40/40 thermodynamic calculation passes and 39/40 kinematic coverage passes. Albany 2012-05-29 00Z is held from kinematic comparison because its largest low-level wind gap is 2,119 m; all eight new Maniwaki 2004 soundings passed both profile checks.
 
 ### ERA5 matching
 
-The ERA5 station acquisition covers seven UTC dates and eight original station/time matches. The expanded comparison includes two additional historical-coordinate sensitivity rows, for ten total comparison rows.
+The prior completed ERA5 station acquisition covered seven UTC dates and eight original station/time matches, plus two historical-coordinate sensitivities (10 comparison rows). The updated manifest adds June 1 and July 8, 2004, refines the June 9 event window, and carries historical Maniwaki-coordinate sensitivities for all three 2004 dates. The refreshed station acquisition and comparison are pending.
 
 | Event day | Primary station | Approx. station-to-event distance | ERA5 time offset |
 |---|---|---:|---:|
-| 2004-06-09 | Maniwaki | 114 mi | 23Z proxy; IGRA release minute missing |
+| 2004-06-09 | Maniwaki | 124 mi | 23Z proxy; IGRA release minute missing |
 | 2008-07-18 | Gray | 143 mi | 8 min before launch |
 | 2011-07-26 | Gray | 93 mi | 18 min before launch |
 | 2012-05-29 | Gray | 113 mi | nominal ERA5 hour equals launch minute |
@@ -38,17 +39,28 @@ The ERA5 station acquisition covers seven UTC dates and eight original station/t
 
 Nearest ERA5 gridpoint offsets from the current inventory coordinates range from about 4.1 to 13.6 km. ERA5 gridpoint terrain differs from the listed station elevation by roughly -35 to +55 m in these matches.
 
+
+### Follow-on 2004 station matches (pending updated ERA5 acquisition)
+
+| Event day | Primary station | Distance | Event window (UTC) | Sounding / ERA5 match |
+|---|---|---:|---|---|
+| 2004-06-01 | Maniwaki | 121 mi | 22:05–22:08Z | RELTIME missing; 23Z proxy primary, 00Z sensitivity |
+| 2004-06-09 | Maniwaki | 124 mi | 20:15–20:45Z | RELTIME missing; 23Z proxy primary, 00Z sensitivity |
+| 2004-07-08 | Maniwaki | 147 mi | 19:15–19:20Z | Actual IGRA release 23:15Z July 8; 23Z primary (15 min before), 00Z sensitivity (45 min after) |
+
+The current official IGRA station inventory lists Montreal CAM00071627 only through 1995, so it cannot supply 2004 soundings. The undated historical Maniwaki coordinate (46.3830 N, 75.9670 W; 170 m) is retained as a sensitivity for all three 2004 event days; no dated move record establishes when that location applied.
+
 ## Historical station-location audit
 
 The IGRA station-history archive contains location records that do not always agree with the current station inventory. The audit deliberately does not overwrite station coordinates; it exposes the discrepancy and runs selected alternatives as sensitivity-only comparisons.
 
 | Station | Current inventory location/elevation | Historical metadata location/elevation | Difference | Treatment |
 |---|---|---|---:|---|
-| Maniwaki | 46.1417, -76.0811; 199 m | 46.3830, -75.9670; 170 m | 28.2 km | No dated move record establishes when the historical coordinates applied; retained as a 2004 sensitivity only. |
+| Maniwaki | 46.1417, -76.0811; 199 m | 46.3830, -75.9670; 170 m | 28.2 km | No dated move record establishes when the historical coordinates applied; retained as a sensitivity for the 2004 June 1, June 9, and July 8 cases. |
 | Albany | 42.7500, -73.8000; 88 m | 42.7000, -73.8333; 93 m | 6.2 km | A 1997 STATION MOVED record is retained as a sensitivity only; same-day metadata also contains a different coordinate record. |
 | Gray | 43.8925, -70.2572; 124.5 m | 47.8925, about -70.2578; about 123 m | 444.8 km | Historical latitude is inconsistent with the current inventory; an opening record is flagged questionable. It is not used for ERA5 matching. |
 
-The Albany historical coordinate snaps to the same 0.25-degree ERA5 grid cell as the current inventory coordinate, so its ERA5 profile is effectively unchanged. The Maniwaki alternative moves the ERA5 sample one grid row north and produces measurable sensitivity.
+The Albany historical coordinate snaps to the same 0.25-degree ERA5 grid cell as the current inventory coordinate, so its ERA5 profile is effectively unchanged. The Maniwaki alternative moves the ERA5 sample one grid row north; the refreshed comparison tests this sensitivity across all three 2004 event days.
 
 For the 2004 Maniwaki case, switching from the current to the historical metadata coordinate changes the ERA5 diagnostics by approximately:
 
