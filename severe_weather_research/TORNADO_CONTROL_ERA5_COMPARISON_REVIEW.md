@@ -114,3 +114,31 @@ Keep this 18-versus-4 comparison as a reproducible pilot baseline. Before promot
 ## Reproducible output files
 
 The workflow artifact contains the control ERA5 manifest and acquisition log, 85-point spatial audit, 22,185-row vertical-profile file, primary and 3x3 diagnostic files, four event-day context composites, and the tornado-versus-control CSV/JSON/Markdown outputs.
+
+
+## Control candidate source review — December 21, 2026
+
+The four report-time control candidates now have direct NWS BTV event-review support in addition to the archived NCEI Storm Events screen. The NCEI screen found no Vermont/New York tornado records and no broader Northeast tornado records in the inclusive local-calendar +/-1-day windows for these four dates. This is negative catalog evidence, not proof that every storm on each date was tornado-free.
+
+| Event day | NCEI severe-report samples | Counties represented | Source interpretation |
+|---|---:|---:|---|
+| BTV002 — 2008-06-10 | 59 | 14 | Two-round severe outbreak. The BTV review explicitly concludes that no tornadoes developed across Burlington; the radar discussion notes no outbound velocity couplet in the examined Champlain Valley storm. |
+| BTV016 — 2022-08-30 | 8 | 4 | BTV review attributes the narrow corridor of extensive damage to a wet microburst / straight-line wind. |
+| BTV020 — 2017-05-18 | 16 | 7 | BTV survey attributes the Addison damage to an 80–100 mph microburst; the event review also documents a second microburst near South Burlington. |
+| BTV024 — 2004-05-18 | 2 | 1 | BTV survey attributes the Rutland County damage to straight-line thunderstorm winds, estimated above 80–90 mph in the greatest-damage area. |
+
+Official NWS BTV event reviews:
+- 2008-06-10: https://www.weather.gov/media/btv/events/10June2008/10June2008.pdf
+- 2022-08-30: https://www.weather.gov/btv/Review-of-the-Widespread-Wind-Damage-in-the-Champlain-Valley-on-August-30th-2022
+- 2017-05-18: https://www.weather.gov/media/btv/events/2017-05-18%20Microbursts/summary.pdf
+- 2004-05-18: https://www.weather.gov/media/btv/events/18May2004.pdf
+
+The report samples span BTV CWA counties in Vermont and northern New York; they are not a single storm's inflow samples. Their event-day weights remain equal at 0.25 each, and all rows remain `severe_report_context_only`. The four-case control set is defensible for this narrowly scoped exploratory pilot, with the explicit limitations above; it is not a climatological null population.
+
+## IEM source-acquisition gap — April 2026
+
+Workflow run [50861946777](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50861946777) failed twice at the IEM monthly CSV request for April 2026 because the GitHub runner could not reach `mesonet.agron.iastate.edu`. Cached historical and May 2026 files were preserved. The April gap must not be interpreted as no LSR.
+
+The official NWS BTV LSR independently confirms the April 16, 2026 Williamstown EF1 tornado: https://mesonet.agron.iastate.edu/wx/afos/p.php?e=202604180204&pil=LSRBTV. The NWS event review is at https://www.weather.gov/btv/Williamstown-Vermont-EF-1-Tornado-April-16-2026.
+
+The downloader and candidate crosswalk now record missing monthly archive coverage explicitly. Rows whose +/-1-day window intersects a missing IEM month are marked `SOURCE_GAP`; no absence inference is permitted for those windows. See `TORNADO_SOURCE_AUDIT_UPDATE_2026-12-21.md`.
