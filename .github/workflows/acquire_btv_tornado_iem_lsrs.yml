@@ -32,7 +32,7 @@ on:
 
 concurrency:
   group: btv-tornado-control-source-audit
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
