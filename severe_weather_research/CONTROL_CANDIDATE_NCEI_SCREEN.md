@@ -70,6 +70,18 @@ Six of the 21 candidates without a statewide NCEI tornado record now have direct
 
 These are strong event-specific primary-source findings. BTV028 is a separate regional-match case: NWS BTV documented no tornadoes in its CWA on May 4, even though the NCEI buffer finds tornado activity in nearby/adjacent regions. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
 
+## Near-miss / rotation-present sensitivity cohort
+
+These dates should not be mixed into a strict clean-control pool. They are useful as a separate comparison group for storms that displayed rotation, funnel features, or supercell structure without a confirmed BTV-area tornado record:
+
+- **BTV003 — July 21, 2010:** The NWS BTV survey explicitly found no tornado with the Brookfield supercell, despite broad rotation aloft. The regional screen nevertheless finds four tornado records within 250 km in Connecticut/Maine.
+- **BTV010 — May 27, 2014:** The isolated supercell had a hook-like reflectivity structure and rotation; the NWS survey attributed the reviewed damage to straight-line winds. This is a strong near-miss case for storm-structure comparison.
+- **BTV011 — August 16, 2007:** Funnel clouds were observed, but the NWS survey states none appeared to touch down.
+- **BTV017 — July 21, 2022:** The NWS BTV review documents long-tracked supercells and a tornado warning prompted by strong low-level rotation. The NCEI regional screen has no tornado record for the date, but this case still needs an explicit source review before assigning a final no-tornado label.
+- **BTV028 — May 4, 2018:** The NWS BTV review states the convective evolution precluded tornadoes in the BTV CWA, while the regional screen finds nearby New Hampshire tornadoes and a Yates County, NY event in the one-day buffer.
+
+This group can help separate "no tornado and little rotation" controls from "rotation present but no confirmed touchdown" cases. Keep the near-miss group separate from both confirmed tornado cases and clean non-tornadic controls.
+
 ## Candidates with no statewide NCEI tornado record in the review window
 
 The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Six of these have now received the direct NWS source reviews listed above; 15 remain pending source review:
