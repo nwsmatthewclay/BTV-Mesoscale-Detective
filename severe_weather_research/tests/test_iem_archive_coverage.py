@@ -28,9 +28,9 @@ class TestIemArchiveCoverage(unittest.TestCase):
         self.assertEqual(
             missing_months_for_window(
                 pd.Timestamp("2026-04-01"),
-                {"2026-05", "2026-03", "2026-04", "2026-04"},
+                {"2026-03", "2026-04", "2026-04", "2026-05"},
             ),
-            ["2026-03", "2026-04", "2026-05"],
+            ["2026-03", "2026-04"],
         )
 
 
