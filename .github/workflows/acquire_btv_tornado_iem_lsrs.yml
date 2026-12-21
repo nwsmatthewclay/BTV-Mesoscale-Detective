@@ -16,6 +16,7 @@ on:
       - "severe_weather_research/acquisition/build_tornado_control_era5_metadata.py"
       - "severe_weather_research/acquisition/download_tornado_era5.py"
       - "severe_weather_research/acquisition/extract_tornado_era5_profiles.py"
+      - "severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py"
       - "severe_weather_research/acquisition/tornado_control_disposition.csv"
       - "severe_weather_research/tests/test_ncei_control_screen.py"
       - "severe_weather_research/tests/test_tornado_control_report_samples.py"
@@ -157,7 +158,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libeccodes0
           python -m pip install --upgrade pip
-          python -m pip install cdsapi eccodes cfgrib xarray numpy pandas
+          python -m pip install cdsapi eccodes cfgrib xarray numpy pandas scipy metpy
 
       - name: Test control ERA5 metadata adapter
         run: python -m unittest severe_weather_research.tests.test_tornado_control_era5_metadata -v
@@ -184,6 +185,12 @@ jobs:
             --metadata-dir control_era5_metadata \
             --output-dir control_era5_profiles
 
+      - name: Calculate control severe-report context diagnostics
+        run: |
+          python severe_weather_research/acquisition/calculate_tornado_era5_diagnostics.py \
+            --profiles control_era5_profiles/tornado_era5_profiles.csv \
+            --output-dir control_era5_diagnostics
+
       - name: Upload strict-control ERA5 profiles and QA
         if: always()
         uses: actions/upload-artifact@v4
@@ -193,5 +200,6 @@ jobs:
             control_era5_metadata/
             control_era5_raw/
             control_era5_profiles/
+            control_era5_diagnostics/
           retention-days: 90
           if-no-files-found: warn
