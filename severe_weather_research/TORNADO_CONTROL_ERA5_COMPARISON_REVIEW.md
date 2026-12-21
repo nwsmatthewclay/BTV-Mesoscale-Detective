@@ -142,3 +142,11 @@ Workflow run [50861946777](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detec
 The official NWS BTV LSR independently confirms the April 16, 2026 Williamstown EF1 tornado: https://mesonet.agron.iastate.edu/wx/afos/p.php?e=202604180204&pil=LSRBTV. The NWS event review is at https://www.weather.gov/btv/Williamstown-Vermont-EF-1-Tornado-April-16-2026.
 
 The downloader and candidate crosswalk now record missing monthly archive coverage explicitly. Rows whose +/-1-day window intersects a missing IEM month are marked `SOURCE_GAP`; no absence inference is permitted for those windows. See `TORNADO_SOURCE_AUDIT_UPDATE_2026-12-21.md`.
+
+## Reproducibility update — December 21, 2026
+
+The updated source/control workflow completed successfully in [run 50890728516](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50890728516). The control IEM acquisition manifest confirms all 26 requested monthly files are present, with zero missing months and complete +/-1-day coverage across all 26 candidate dates. The downstream control ERA5 acquisition, profile extraction, diagnostics, neighborhood sensitivity, and 18-vs-4 comparison were regenerated in [artifact 17478506305](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50890728516/artifacts/17478506305).
+
+The regenerated diagnostic QA retains 85 report-context primary rows across four event days, with 100% valid coverage for all reported diagnostic fields, zero diagnostic QA failures, zero kinematic review rows, and no negative exported operational CAPE/DCAPE values or floor operations. All 85 rows remain report-time context only. The comparison output remains `descriptive_only`, with 18 tornado event days and four strict-local control days; control event-day weights sum to 1.0. No operational thresholds, tornado probabilities, causal relationships, or predictive skill are derived.
+
+The separate tornado IEM archive has two known source gaps (April and June 2026); those affect the tornado report crosswalk only and do not affect the control archive's complete monthly coverage or the existing ERA5 control calculations.
