@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Screen provisional BTV non-tornadic control days against NOAA/NCEI Storm Events.
+
+This is a conservative state-wide +/-1 local-calendar-day screen. A match
+triggers manual review; no match is not proof that no tornado occurred.
+"""
+from __future__ import annotations
+import argparse
+import re
+from datetime import timedelta
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+import pandas as pd
+
+INDEX_URL = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/"
+FILE_RE = re.compile(r"StormEvents_details-ftp_v1\.0_d(\d{4})_c(\d{8})\.csv\.gz")
+STATES = {"VERMONT", "NEW YORK"}
+REQUIRED = {"EVENT_ID", "STATE", "EVENT_TYPE", "BEGIN_DATE_TIME"}
+
+
+def latest_annual_files(index_html: str, years: set[int]) -> dict[int, str]:
+    found: dict[int, tuple[str, str]] = {}
+    for filename in re.findall(r'href=["\']([^"\']+\.csv\.gz)["\']', index_html, flags=re.I):
+        match = FILE_RE.fullmatch(filename.split("/")[-1])
+        if not match:
+            continue
+        year, revision = int(match.group(1)), match.group(2)
+        if year not in years:
+            continue
+        if year not in found or revision > found[year][0]:
+            found[year] = (revision, filename.split("/")[-1])
+    missing = years - set(found)
+    if missing:
+        raise RuntimeError(f"NCEI Storm Events annual details files not found for years: {sorted(missing)}")
+    return {year: item[1] for year, item in found.items()}
+
+
+def parse_local_event_date(values: pd.Series) -> pd.Series:
+    """Parse NCEI local begin date/time fields without converting to UTC."""
+    text = values.astype("string").str.strip()
+    parsed = pd.to_datetime(text, format="%d-%b-%y %H:%M:%S", errors="coerce")
+    fallback = pd.to_datetime(text, errors="coerce")
+    return parsed.fillna(fallback).dt.normalize()
+
+
+def read_controls(path: Path) -> pd.DataFrame:
+    controls = pd.read_csv(path, dtype={"EVENT_DAY_ID": str})
+    required = {"EVENT_DAY_ID", "DATE"}
+    if not required.issubset(controls.columns):
+        raise ValueError(f"Control manifest missing columns: {sorted(required - set(controls.columns))}")
+    controls["DATE"] = pd.to_datetime(controls["DATE"], errors="raise").dt.normalize()
+    return controls
+
+
+def filter_tornado_events(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    if not frames:
+        return pd.DataFrame()
+    events = pd.concat(frames, ignore_index=True, sort=False)
+    missing = REQUIRED - set(events.columns)
+    if missing:
+        raise ValueError(f"NCEI details data missing required fields: {sorted(missing)}")
+    events["STATE"] = events["STATE"].fillna("").astype(str).str.upper().str.strip()
+    events["EVENT_TYPE"] = events["EVENT_TYPE"].fillna("").astype(str).str.strip()
+    events["BEGIN_DATE_LOCAL"] = parse_local_event_date(events["BEGIN_DATE_TIME"])
+    events = events[
+        events["STATE"].isin(STATES) &
+        events["EVENT_TYPE"].str.casefold().eq("tornado") &
+        events["BEGIN_DATE_LOCAL"].notna()
+    ].copy()
+    events["EVENT_ID"] = events["EVENT_ID"].astype(str)
+    return events.drop_duplicates(subset=["EVENT_ID"], keep="last")
+
+
+def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    event_rows = []
+    summary_rows = []
+    for _, control in controls.iterrows():
+        event_date = control["DATE"]
+        start, end = event_date - timedelta(days=1), event_date + timedelta(days=1)
+        matched = tornadoes[
+            tornadoes["BEGIN_DATE_LOCAL"].between(start, end, inclusive="both")
+        ].copy()
+        for _, event in matched.iterrows():
+            event_rows.append({
+                "EVENT_DAY_ID": control["EVENT_DAY_ID"],
+                "CONTROL_DATE_LOCAL": event_date.strftime("%Y-%m-%d"),
+                "NCEI_EVENT_ID": event.get("EVENT_ID", ""),
+                "NCEI_EVENT_DATE_LOCAL": event["BEGIN_DATE_LOCAL"].strftime("%Y-%m-%d"),
+                "NCEI_EVENT_TIME_LOCAL": event.get("BEGIN_TIME", ""),
+                "STATE": event.get("STATE", ""),
+                "CZ_NAME": event.get("CZ_NAME", ""),
+                "CZ_TYPE": event.get("CZ_TYPE", ""),
+                "BEGIN_LOCATION": event.get("BEGIN_LOCATION", ""),
+                "END_LOCATION": event.get("END_LOCATION", ""),
+                "BEGIN_LAT": event.get("BEGIN_LAT", ""),
+                "BEGIN_LON": event.get("BEGIN_LON", ""),
+                "END_LAT": event.get("END_LAT", ""),
+                "END_LON": event.get("END_LON", ""),
+                "TOR_F_SCALE": event.get("TOR_F_SCALE", ""),
+                "MAGNITUDE": event.get("MAGNITUDE", ""),
+                "EPISODE_ID": event.get("EPISODE_ID", ""),
+                "EVENT_NARRATIVE": event.get("EVENT_NARRATIVE", ""),
+                "EPISODE_NARRATIVE": event.get("EPISODE_NARRATIVE", ""),
+                "SOURCE_FILE": event.get("SOURCE_FILE", ""),
+            })
+        status = ("statewide_tornado_record_in_review_window"
+                  if len(matched) else
+                  "no_statewide_tornado_record_in_SED_window_not_verified_control")
+        summary_rows.append({
+            "EVENT_DAY_ID": control["EVENT_DAY_ID"],
+            "CONTROL_DATE": event_date.strftime("%Y-%m-%d"),
+            "WINDOW_START_LOCAL_DATE": start.strftime("%Y-%m-%d"),
+            "WINDOW_END_LOCAL_DATE": end.strftime("%Y-%m-%d"),
+            "NCEI_STATEWIDE_TORNADO_EVENTS_IN_WINDOW": int(len(matched)),
+            "NCEI_TORNADO_EVENT_IDS": ";".join(matched["EVENT_ID"].astype(str).tolist()),
+            "OFFICIAL_SCREEN_STATUS": status,
+            "INTERPRETATION": (
+                "Review each event's county, location, timing, and narrative; statewide match may be outside BTV CWA."
+                if len(matched) else
+                "No matching statewide NCEI tornado record found in this date window; absence is not proof of no tornado."
+            ),
+        })
+    return pd.DataFrame(summary_rows), pd.DataFrame(event_rows)
+
+
+def download_year_file(year: int, filename: str, output_dir: Path) -> pd.DataFrame:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / filename
+    if not path.exists():
+        request = Request(INDEX_URL + filename, headers={"User-Agent": "BTV-Mesoscale-Detective/1.0"})
+        with urlopen(request, timeout=180) as response, path.open("wb") as dest:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                dest.write(chunk)
+    frame = pd.read_csv(path, compression="gzip", low_memory=False)
+    frame["SOURCE_FILE"] = filename
+    return frame
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--controls", type=Path, required=True)
+    ap.add_argument("--output-dir", type=Path, required=True)
+    args = ap.parse_args()
+    controls = read_controls(args.controls)
+    years = set(controls["DATE"].dt.year.astype(int))
+    request = Request(INDEX_URL, headers={"User-Agent": "BTV-Mesoscale-Detective/1.0"})
+    with urlopen(request, timeout=120) as response:
+        index_html = response.read().decode("utf-8", errors="replace")
+    annual_files = latest_annual_files(index_html, years)
+    raw_dir = args.output_dir / "raw"
+    frames = [download_year_file(year, filename, raw_dir)
+              for year, filename in sorted(annual_files.items())]
+    tornadoes = filter_tornado_events(frames)
+    summary, details = build_screen(controls, tornadoes)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(args.output_dir / "ncei_control_tornado_screen.csv", index=False)
+    details.to_csv(args.output_dir / "ncei_control_tornado_matches.csv", index=False)
+    pd.DataFrame([{"YEAR": year, "FILENAME": filename}
+                  for year, filename in sorted(annual_files.items())]).to_csv(
+                      args.output_dir / "ncei_source_file_manifest.csv", index=False)
+    print(summary.to_string(index=False))
+    print(f"Downloaded {len(annual_files)} annual NCEI files; "
+          f"{len(tornadoes)} VT/NY tornado events screened; "
+          f"{len(details)} control-window matches.")
+
+
+if __name__ == "__main__":
+    main()
