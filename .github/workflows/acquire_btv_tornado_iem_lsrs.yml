@@ -8,6 +8,7 @@ on:
       - ".github/workflows/acquire_btv_tornado_iem_lsrs.yml"
       - "severe_weather_research/acquisition/download_iem_tornado_lsrs.py"
       - "severe_weather_research/acquisition/qa_tornado_lsr_candidates.py"
+      - "severe_weather_research/tests/test_iem_archive_coverage.py"
       - "severe_weather_research/acquisition/tornado_control_candidates.csv"
       - "severe_weather_research/acquisition/tornado_control_candidate_days.csv"
       - "severe_weather_research/acquisition/tornado_event_days.csv"
@@ -86,6 +87,9 @@ jobs:
 
       - name: Test strict local control report-time sampling
         run: python -m unittest severe_weather_research.tests.test_tornado_control_report_samples -v
+
+      - name: Test IEM archive coverage gap handling
+        run: python -m unittest severe_weather_research.tests.test_iem_archive_coverage -v
 
       - name: Restore validated NCEI and IEM source archive
         uses: actions/download-artifact@v4
