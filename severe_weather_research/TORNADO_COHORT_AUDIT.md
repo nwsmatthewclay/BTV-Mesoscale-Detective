@@ -82,8 +82,8 @@ The current structural register contains 18 event days and 22 individual track r
 
 - **Zero of the 22 tracks remain without a sourced spatial sample point.** The six previously unresolved tracks were matched to NCEI Storm Events records: June 1, 2004 Constable; June 9, 2004 Chippewa Bay and Gouverneur; July 8, 2004 Mooers; and July 18, 2008 North Cambridge EF0 and EF1. Four are single-point geometries and two have endpoint pairs; no endpoints were fabricated.
 - The expanded profile extraction has passed with **32,683 vertical-profile rows** and **271 point/time samples** across all 22 tracks / 18 event days. It opened 40 unique GRIB files (20 hourly file pairs), flagged 1,849 below-ground rows, found zero spatial points without time rows, and reported zero extraction errors.
-- The prior MetPy diagnostics run contains 77 primary track-hour rows and 616 separate 3x3-neighborhood sensitivity rows. All reported fields had 100% coverage across the primary rows, with zero diagnostic errors and zero kinematic review flags. The expanded diagnostics calculation is now running against all 18 event days and the six newly geolocated tracks.
-- All 18 event days are now represented in the expanded profile extraction. The four formerly unsampled event days now have profile rows; do not use the prior 14-day diagnostic composite as the full-cohort result until the expanded MetPy run completes.
+- The expanded MetPy diagnostics have passed with **107 primary track-hour rows**, **856 separate 3x3-neighborhood sensitivity rows**, 22 track-level summaries, and 18 event-day summaries. Every reported field has 100% valid coverage across the 107 primary rows; there are zero calculation errors, zero kinematic review rows, and no QA failures.
+- All 18 event days and 22 tracks are now represented in the expanded profile and diagnostic outputs. The four formerly unsampled event days are no longer absent from the diagnostic composite.
 
 Newly incorporated source details:
 
