@@ -55,7 +55,7 @@ The archive-level review found **63 tornado records across 14 of the 26 candidat
 
 The near-field dates should be held out of a strict regional clean-control pool pending review. The farther-away dates should remain in a separately labeled broad-Northeast sensitivity group rather than being automatically excluded from BTV-local controls. For example, BTV001 had 11 Pennsylvania tornado records in the broad screen, but none was within 250 km of KBTV; the BGM Milan, PA EF1 is about 396 km from KBTV. BTV003 is another important distinction: the BTV event review found no tornado with the Brookfield supercell, but the broader screen finds tornadoes in Connecticut and Maine on the same date, including four within 250 km.
 
-The regional screen is reproducible in the updated acquisition script and will emit event-level distances and per-candidate proximity tiers. The 250 km radius is intentionally explicit so it can be varied in sensitivity analyses.
+The regional screen is reproducible in the updated acquisition script and emits event-level distances and per-candidate proximity tiers. The successful distance-aware run is [BTV-tornado-IEM-LSR-QA-122](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50828128238/artifacts/17448219129). The 250 km radius is intentionally explicit so it can be varied in sensitivity analyses.
 
 ## Primary-source reviews completed
 
