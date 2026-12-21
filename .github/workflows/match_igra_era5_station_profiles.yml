@@ -43,9 +43,9 @@ jobs:
 
           repo = "nwsmatthewclay/BTV-Mesoscale-Detective"
           runs = {
-              "historical_igra": 50676492382,
+              "historical_igra": 50831874904,
               "recent_igra": 50676492384,
-              "station_era5": 50676872638,
+              "station_era5": 50831882398,
           }
           headers = {
               "Authorization": "Bearer " + os.environ["GH_TOKEN"],
@@ -74,7 +74,7 @@ jobs:
         with:
           name: btv-igra-historical-sounding-qa
           path: igra_historical_qa
-          run-id: 50676492382
+          run-id: 50831874904
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Download recent 2026 IGRA validation profiles
         uses: actions/download-artifact@v4
@@ -88,7 +88,7 @@ jobs:
         with:
           name: btv-igra-era5-station-match-raw
           path: era5_match
-          run-id: 50676872638
+          run-id: 50831882398
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Run IGRA regression tests
         run: |
