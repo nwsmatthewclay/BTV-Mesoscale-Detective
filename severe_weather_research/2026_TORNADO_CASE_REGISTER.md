@@ -5,7 +5,7 @@ Status: working research register; not a final climatological analysis.
 
 ## Scope and counting rules
 
-The raw catalog contained 17 historical candidate days through 2025. The 2026 additions include April 16, May 29, and June 18. The current working acquisition set is 18 event days / 22 track rows after excluding two confirmed out-of-CWA dates (July 21, 2003; August 21, 2019) and incorporating the July 26, 2011 Lemington, VT-to-Colebrook, NH EF0 cross-border event and the May 29, 2026 St. Lawrence County EF0 event. The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR; August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
+The raw catalog contained 17 historical candidate days through 2025. The 2026 additions include April 16, May 29, and June 18. The current working acquisition set is 18 event days / 22 track rows after excluding two confirmed out-of-CWA dates (July 21, 2003; August 21, 2019) and incorporating the July 26, 2011 Lemington, VT-to-Colebrook, NH EF0 cross-border event and the May 29, 2026 St. Lawrence County EF0 event. The August 11, 2024 Pikes Corner event is now confirmed by an official NWS BTV PNS as a brief EF-U tornado (unknown rating), and is included. June 1, 2004 is confirmed by an official BTV LSR and NCEI Storm Events event 5408506, which supplies a Constable point/time; June 9, 2004 has two NCEI BTV-assigned F0 records with one endpoint pair and one point; July 8, 2004 Mooers has an NCEI point/time record. August 3, 2010 is supported by NOAA-derived county Storm Data summaries, although its original NWS survey record remains to be retrieved. This is not yet the frozen final cohort. Event days and individual tornado tracks are different units: June 18 contains two distinct surveyed tornado tracks. Do not collapse them into one track or count each track as a separate independent synoptic event day.
 
 A case enters the verified-track subset only when supported by an NWS damage survey or official NWS public information statement. IEM LSR rows remain candidate reports until cross-checked; LSR report/valid time may be delayed from actual occurrence time.
 
@@ -100,6 +100,14 @@ The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008
 - NCEI Storm Events event 5408506 lists an F0 tornado at Constable, Fountain Street, with a 0.1-mi path and 10-yd width. The event point is 44.93333 N, 74.28333 W.
 - NCEI begin/end times are local standard time: 17:05–17:08 LST converts to 22:05–22:08 UTC. This aligns closely with the NWS BTV LSR at 22:00 UTC, which reports a tornado near the Burke/Constable town line.
 - This is a sourced single-point location, not a surveyed endpoint pair. The original NWS survey/PNS remains outstanding; retain moderate location/time confidence.
+
+
+
+### June 9, 2004 — St. Lawrence County, New York (include; two F0 tracks)
+- Official NWS BTV event review confirms two F0 tornadoes in St. Lawrence County.
+- **Chippewa Bay (NCEI event 5408602):** endpoints 44.45000 N, 75.75000 W to 44.43000 N, 75.71667 W; 20:15–20:25 UTC after converting NCEI local-standard times; NCEI geometry 2.0 mi x 350 yd. NWS BTV describes approximately 3 mi x 1/4 mi, so preserve the dimension discrepancy.
+- **Southeast of Gouverneur (NCEI event 5408603):** point 44.32000 N, 75.43333 W; 20:40–20:45 UTC after local-standard-time conversion. NWS BTV describes approximately 900 ft x 300 ft; NCEI lists 0.2 mi x 100 yd. Treat the coordinate as a single point, not track endpoints.
+- The NCEI event times overlap the radar TVS windows in the NWS review. Preserve the two tracks as separate records and do not map the Richville LSR one-to-one to either track.
 
 ### July 8, 2004 — Mooers, New York (include; point geometry from NCEI)
 - The June 2025 NWS BTV Beekmantown tornado review retrospectively confirms a prior Clinton County tornado near Mooers on July 8, 2004.
