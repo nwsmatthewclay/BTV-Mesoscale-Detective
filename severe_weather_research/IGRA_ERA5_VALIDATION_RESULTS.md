@@ -163,3 +163,17 @@ The expanded tornado-track geolocation enables two additional event-day candidat
 - **BTV-20080718:** existing Gray/Albany sounding comparisons remain applicable; NCEI events 128100/128102 now refine the two tornado-specific track locations and times.
 
 The official IGRA station inventory lists Montreal CAM00071627 only through 1995, so it cannot provide a 2004 sounding. The station-history audit also identifies an undated alternate Maniwaki coordinate 28.2 km from the current inventory position; without a dated move record, that location should be retained as a sensitivity for 2004 comparisons. The historical IGRA acquisition workflow now includes Maniwaki target dates June 1–2 and July 8–9, 2004. Maniwaki RELTIME is missing for June 1 and June 9, so 23Z remains a timing proxy and 00Z a sensitivity point. The July 8 event has a usable 23:15Z release time for the nominal 00Z July 9 sounding; the 23Z ERA5 hour is 15 minutes before launch and 00Z is 45 minutes after. These follow-on comparisons are pending; the existing 48-sounding / 10-row comparison results above have not been silently changed.
+
+
+## Historical IGRA archive expansion completed — December 21, 2026
+
+The targeted historical IGRA acquisition completed successfully. The updated artifact contains **40 historical soundings**, including eight additional Maniwaki records for nominal launch dates June 1–2 and July 8–9, 2004. The eight new soundings all passed thermodynamic and kinematic profile QA.
+
+Across all 40 historical soundings:
+- Thermodynamic status: 40 pass.
+- Kinematic status: 39 pass, 1 review.
+- The single review is Albany (USM00072518), nominal 2012-05-29 00Z / actual release 2012-05-28 23:07Z, flagged for an insufficient/discontinuous 0–6 km wind profile (maximum gap 2,119 m). This is a source-profile limitation, not a calculation error.
+- Maniwaki 2004-06-01 and 2004-06-09 have missing IGRA RELTIME; 23Z remains a timing proxy and 00Z a sensitivity point.
+- Maniwaki's nominal 2004-07-09 00Z sounding has an actual release time of 2004-07-08 23:15Z. The 23Z ERA5 profile is 15 minutes before launch; 00Z is 45 minutes after. The nominal 2004-07-08 00Z sounding launched on July 7 and is not the event-adjacent profile.
+
+The source artifact is [btv-igra-historical-sounding-qa](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50831874904/artifacts/17451582210). The station-coordinate ERA5 acquisition and the updated matching/comparison workflow are still running; the existing 48-sounding / 10-row comparison results above remain the prior comparison baseline until the new match artifact is complete.
