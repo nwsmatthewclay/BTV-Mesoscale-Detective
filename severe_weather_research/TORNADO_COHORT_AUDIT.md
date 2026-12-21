@@ -138,3 +138,14 @@ These five tracks have a sourced location and occurrence-time context but no def
 ## Scientific handling
 
 Use BTV-CWA membership as the inclusion criterion for the primary operational climatology. Keep out-of-CWA cases in a clearly labeled regional comparison set; do not silently discard them from the broader severe-weather history. Event-day weighting and track-level analyses remain distinct.
+
+## Event-day register synchronization — December 21, 2026
+
+A final cross-register check found that the IEM LSR acquisition register had retained two previously excluded out-of-CWA dates (July 21, 2003 and August 21, 2019) and omitted two newer BTV event days (April 16 and June 18, 2026). The event-day register has been corrected to the current BTV cohort: **18 event days / 22 individual tracks**.
+
+The new `acquisition/validate_tornado_event_day_register.py` check requires exact agreement among:
+- Event-day IDs and dates in `tornado_event_days.csv`;
+- Event dates in `tornado_era5_manifest.csv`;
+- Track-level event-day IDs, dates, and per-day track counts in the historical and 2026 track registers.
+
+The acquisition workflow now runs this validator and its unit tests before downloading IEM reports. The validation and test steps passed in [workflow run 50861946777](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50861946777). This is a register-consistency correction; it does not change the underlying 18-day ERA5 diagnostic artifact, which already used the current track/manifest cohort.
