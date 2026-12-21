@@ -11,6 +11,7 @@ on:
       - "severe_weather_research/acquisition/tornado_control_candidates.csv"
       - "severe_weather_research/acquisition/tornado_control_candidate_days.csv"
       - "severe_weather_research/acquisition/tornado_event_days.csv"
+      - "severe_weather_research/acquisition/validate_tornado_event_day_register.py"
       - "severe_weather_research/acquisition/screen_controls_ncei_storm_events.py"
       - "severe_weather_research/acquisition/download_iem_tornado_lsrs.py"
       - "severe_weather_research/acquisition/build_tornado_control_report_samples.py"
@@ -21,6 +22,7 @@ on:
       - "severe_weather_research/processing/compare_tornado_vs_control_era5.py"
       - "severe_weather_research/acquisition/tornado_control_disposition.csv"
       - "severe_weather_research/tests/test_ncei_control_screen.py"
+      - "severe_weather_research/tests/test_tornado_event_day_register.py"
       - "severe_weather_research/tests/test_tornado_control_report_samples.py"
       - "severe_weather_research/tests/test_tornado_control_era5_metadata.py"
       - "severe_weather_research/tests/test_tornado_diagnostics_aggregation.py"
@@ -60,17 +62,14 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip pandas requests
 
-      - name: Validate case list
+      - name: Validate tornado event-day register against tracks and ERA5 manifest
+        run: python severe_weather_research/acquisition/validate_tornado_event_day_register.py
+
+      - name: Validate control candidate list
         run: |
           python - <<'PY'
           import csv
           from pathlib import Path
-          path = Path("severe_weather_research/acquisition/tornado_event_days.csv")
-          with path.open(newline="", encoding="utf-8") as stream:
-              rows = list(csv.DictReader(stream))
-          assert len(rows) == 18, f"Expected 18 event days, found {len(rows)}"
-          assert len({row["EVENT_DAY_ID"] for row in rows}) == 18
-          print(f"Validated {len(rows)} independent tornado event days")
           control_path = Path("severe_weather_research/acquisition/tornado_control_candidate_days.csv")
           with control_path.open(newline="", encoding="utf-8") as stream:
               controls = list(csv.DictReader(stream))
@@ -78,6 +77,9 @@ jobs:
           assert len({row["EVENT_DAY_ID"] for row in controls}) == 26
           print(f"Validated {len(controls)} provisional control candidates")
           PY
+
+      - name: Test tornado event-day register validation
+        run: python -m unittest severe_weather_research.tests.test_tornado_event_day_register -v
 
       - name: Test official NCEI Storm Events control-screen logic
         run: python -m unittest severe_weather_research.tests.test_ncei_control_screen -v
