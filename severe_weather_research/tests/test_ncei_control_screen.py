@@ -2,7 +2,7 @@ import unittest
 import pandas as pd
 
 from severe_weather_research.acquisition.screen_controls_ncei_storm_events import (
-    latest_annual_files, parse_local_event_date, filter_tornado_events, build_screen, REGIONAL_STATES,
+    latest_annual_files, parse_local_event_date, filter_tornado_events, build_screen, REGIONAL_STATES, distance_from_kbtv_km,
 )
 
 
@@ -47,6 +47,27 @@ class TestNCEIControlScreen(unittest.TestCase):
     def test_regional_state_set_includes_adjacent_northeast_states(self):
         self.assertTrue({"PENNSYLVANIA", "NEW HAMPSHIRE", "MASSACHUSETTS", "MAINE"}.issubset(REGIONAL_STATES))
         self.assertNotIn("OHIO", REGIONAL_STATES)
+
+    def test_kbtv_reference_distance(self):
+        self.assertLess(distance_from_kbtv_km(44.5, -73.1), 10)
+        self.assertGreater(distance_from_kbtv_km(41.8922, -76.5270), 350)
+
+    def test_near_and_broad_regional_counts_are_separated(self):
+        controls = pd.DataFrame({"EVENT_DAY_ID":["BTV001"],"DATE":pd.to_datetime(["2011-05-26"])})
+        events = pd.DataFrame({
+            "EVENT_ID":["near","far"], "STATE":["NEW YORK","PENNSYLVANIA"],
+            "WFO":["BTV","BGM"], "BEGIN_DATE_LOCAL":pd.to_datetime(["2011-05-26","2011-05-26"]),
+            "BEGIN_TIME":["1200","1800"], "CZ_NAME":["CLINTON","BRADFORD"], "CZ_TYPE":["C","C"],
+            "BEGIN_LOCATION":["TOWN A","MILAN"], "END_LOCATION":["",""],
+            "BEGIN_LAT":[44.5,41.8922], "BEGIN_LON":[-73.1,-76.5270],
+            "END_LAT":["",""], "END_LON":["",""], "TOR_F_SCALE":["EF0","EF1"], "MAGNITUDE":["",""],
+            "EPISODE_ID":["50","51"], "EVENT_NARRATIVE":["near","far"], "EPISODE_NARRATIVE":["",""],
+            "SOURCE_FILE":["test.csv.gz","test.csv.gz"],
+        })
+        summary, details = build_screen(controls, events)
+        self.assertEqual(summary.iloc[0].NCEI_TORNADO_EVENTS_WITHIN_250KM_OF_KBTV, 1)
+        self.assertEqual(summary.iloc[0].NCEI_TORNADO_EVENTS_OVER_250KM_FROM_KBTV, 1)
+        self.assertEqual(len(details), 2)
 
     def test_screen_is_conservative_and_includes_plus_minus_one_day(self):
         controls = pd.DataFrame({
