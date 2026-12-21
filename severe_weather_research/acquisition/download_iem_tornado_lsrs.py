@@ -30,6 +30,8 @@ def main() -> None:
     parser.add_argument("--retries", type=int, default=4)
     parser.add_argument("--expected-count", type=int, default=18,
                         help="Expected number of unique event days in the case CSV")
+    parser.add_argument("--allow-incomplete", action="store_true",
+                        help="Continue with cached/downloaded months when a monthly request is unavailable; record gaps explicitly.")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -57,6 +59,9 @@ def main() -> None:
         "case_days": cases.assign(DATE=cases["DATE"].dt.strftime("%Y-%m-%d")).to_dict(orient="records"),
         "date_window": "Each event day plus/minus one calendar day; LSR VALID is retained as source UTC timestamp and is not assumed to be tornado occurrence time.",
         "archive_caveat": "IEM states its LSR archive is incomplete and unofficial. Candidate source only; verify important reports against official NWS products and NOAA Storm Events.",
+        "requested_months": [f"{year:04d}-{month:02d}" for year, month in months],
+        "missing_months": [],
+        "status": "in_progress",
         "files": [],
     }
     total_rows = 0
@@ -116,12 +121,22 @@ def main() -> None:
                 if attempt < args.retries:
                     time.sleep(min(2 ** attempt, 20))
         if last_error:
+            month_key = f"{year:04d}-{month:02d}"
+            manifest["missing_months"].append(month_key)
+            manifest["status"] = "partial" if args.allow_incomplete else "failed"
+            manifest["last_error"] = f"{filename}: {last_error}"
             (out / "acquisition_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-            raise RuntimeError(f"Failed to download {filename}: {last_error}") from last_error
+            if not args.allow_incomplete:
+                raise RuntimeError(f"Failed to download {filename}: {last_error}") from last_error
+            print(f"MISSING {filename}: continuing with explicit archive-coverage gap")
+            continue
         time.sleep(args.pause)
 
+    manifest["status"] = "partial" if manifest["missing_months"] else "complete"
+    manifest["completed_utc"] = datetime.now(timezone.utc).isoformat()
     summary = {"wfo": args.wfo, "event_days": len(cases), "months_requested": len(months),
                "files_downloaded": len(manifest["files"]), "rows_downloaded": int(total_rows),
+               "missing_months": manifest["missing_months"], "status": manifest["status"],
                "completed_utc": datetime.now(timezone.utc).isoformat()}
     (out / "acquisition_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
