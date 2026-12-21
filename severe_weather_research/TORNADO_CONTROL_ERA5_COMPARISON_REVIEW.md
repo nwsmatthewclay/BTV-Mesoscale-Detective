@@ -9,7 +9,7 @@
 
 The four strict-local control *candidates* completed the report-time ERA5 workflow:
 
-- 85 NCEI severe wind/hail reports sampled across four candidate event days.
+- 85 NCEI severe wind/hail reports sampled across four candidate event days, using Thunderstorm Wind magnitudes >=50 kt and Hail >=1.00 in. NCEI documents Storm Events wind magnitudes in knots and hail magnitudes in inches ([bulk CSV format](https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/Storm-Data-Bulk-csv-Format.pdf)).
 - 85 report point/time samples and 22,185 extracted vertical-profile rows.
 - 12 unique GRIB files opened (six pressure-level/single-level pairs); zero extraction errors.
 - All 85 points had a profile; 29 pressure levels were present at each point.
