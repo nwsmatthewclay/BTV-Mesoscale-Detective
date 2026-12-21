@@ -23,6 +23,8 @@ The initial automated screen completed for all 26 candidate dates:
 
 This is encouraging screening evidence, but it is not enough to certify the 26 dates as non-tornadic. The IEM archive is incomplete; absence of a matched LSR does not establish absence of a tornado. The two funnel-cloud dates remain review items and should not be silently treated as ordinary controls.
 
+The completed control crosswalk retains the same interpretation: 26 monthly files and 2,113 raw rows yielded six broad candidate rows overall (three explicit tornado-type rows, five remark mentions, two date-window candidates, and four unmatched/ambiguous rows). At the event-day level, no control date had a direct explicit-tornado-type match; BTV011 and BTV022 each had a remark-only date-window candidate. All 26 day-level assessments remain `REVIEW_REQUIRED` because the IEM archive is incomplete and `VALID` may represent survey/report time. These rows are source-review flags, not automatic clean-control certifications. See [source-audit artifact 17461399743](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50856524535/artifacts/17461399743).
+
 ## NWS source-review progress — December 21, 2026
 
 The 26-candidate NCEI screen remains unchanged: 21 dates have no Vermont/New York NCEI tornado record in the +/-1-day window, while five have out-of-BTV regional tornado activity. Primary-source review now has three levels:
