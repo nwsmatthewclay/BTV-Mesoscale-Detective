@@ -63,7 +63,7 @@ The NCEI annual details files were additionally queried for all event types at W
 
 ## Next deliverable
 
-Complete report-level and survey/DAT cross-checks for the 14 limited-scope event/survey narrative and organized-convection candidates, reconcile event-time and report-location sampling for the four strict local candidates, and promote only explicitly supported dates into a source-verified control register. Then acquire/reuse ERA5 profiles for validated controls. Compare event-day distributions with one equal contribution per event day and publish uncertainty/sample-size information alongside all differences.
+Complete report-level and survey/DAT cross-checks for the 14 limited-scope event/survey narrative and organized-convection candidates, reconcile event-time and report-location sampling for the four strict local candidates, and promote only explicitly supported dates into a source-verified control register. Then acquire/reuse ERA5 profiles for validated controls. Compare event-day distributions with one equal contribution per event day using `processing/compare_tornado_vs_control_era5.py`. Report sample sizes, medians, and interquartile ranges; do not add p-values, thresholds, tornado probabilities, or skill claims from a four-day strict-control sample.
 
 
 ## 30-case pilot grouping
