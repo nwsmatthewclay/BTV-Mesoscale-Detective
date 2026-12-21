@@ -35,6 +35,26 @@ class TestEventDayWeighting(unittest.TestCase):
         self.assertEqual(context.event_day_id.tolist(), ["DAY-B"])
         self.assertEqual(float(context.iloc[0]["sbcape_jkg"]), 9.0)
 
+    def test_energy_raw_values_and_floor_counts_survive_event_aggregation(self):
+        rows = [
+            {"event_day_id": "DAY-A", "event_date_local": "2020-01-01", "track_id": "A1",
+             "sbcape_jkg": 0.0, "mlcape_raw_jkg": -0.8, "mlcape_floor_applied": True,
+             "time_basis": "verified_occurrence_window"},
+            {"event_day_id": "DAY-A", "event_date_local": "2020-01-01", "track_id": "A1",
+             "sbcape_jkg": 10.0, "mlcape_raw_jkg": 10.0, "mlcape_floor_applied": False,
+             "time_basis": "verified_occurrence_window"},
+            {"event_day_id": "DAY-A", "event_date_local": "2020-01-01", "track_id": "A2",
+             "sbcape_jkg": 20.0, "mlcape_raw_jkg": 20.0, "mlcape_floor_applied": False,
+             "time_basis": "approximate_occurrence_time"},
+        ]
+        track, event, _ = aggregate_event_day_diagnostics(
+            rows, ["sbcape_jkg", "mlcape_raw_jkg"])
+        first_track = track.loc[track.track_id == "A1"].iloc[0]
+        self.assertAlmostEqual(float(first_track["mlcape_raw_jkg"]), 4.6)
+        self.assertEqual(int(first_track["mlcape_floor_count"]), 1)
+        self.assertEqual(int(event.iloc[0]["mlcape_floor_count"]), 1)
+        self.assertAlmostEqual(float(event.iloc[0]["mlcape_raw_jkg"]), 12.3)
+
     def test_each_event_day_is_one_output_row(self):
         rows = [
             {"event_day_id": "DAY-A", "event_date_local": "2020-01-01", "track_id": "A1", "sbcape_jkg": 2.0, "time_basis": "verified_occurrence_window"},
