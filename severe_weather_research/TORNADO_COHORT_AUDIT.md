@@ -80,7 +80,7 @@ The NCEI times overlap the radar TVS/circulation windows discussed in the BTV re
 
 The current structural register contains 18 event days and 22 individual track records. The rebuilt ERA5 sampling plan contains **107 track-hour rows** and **91 event-day composite rows** across all 18 event days; each event-day composite's weights sum to 1.0. The spatial manifest contains **56 sample points across all 22 tracks and all 18 event days**: 17 tracks with endpoint pairs (51 points) and five tracks with sourced single-point locations.
 
-- **Zero of the 22 tracks remain without a sourced spatial sample point.** The six previously unresolved tracks were matched to NCEI Storm Events records: June 1, 2004 Constable; June 9, 2004 Chippewa Bay and Gouverneur; July 8, 2004 Mooers; and July 18, 2008 North Cambridge EF0 and EF1. Four are single-point geometries and two have endpoint pairs; no endpoints were fabricated.
+- **Zero of the 22 tracks remain without a sourced spatial sample point.** The six previously unresolved tracks were matched to NCEI Storm Events records: June 1, 2004 Constable; June 9, 2004 Chippewa Bay and Gouverneur; July 8, 2004 Mooers; and July 18, 2008 North Cambridge EF0 and EF1. Of those six newly resolved records, four remain single-point geometries and two have endpoint pairs. Across the full 22-track register, five tracks are single-point-only (including the earlier May 9, 2009 Washington Village case); no endpoints were fabricated.
 - The expanded profile extraction has passed with **32,683 vertical-profile rows** and **271 point/time samples** across all 22 tracks / 18 event days. It opened 40 unique GRIB files (20 hourly file pairs), flagged 1,849 below-ground rows, found zero spatial points without time rows, and reported zero extraction errors.
 - The expanded MetPy diagnostics have passed with **107 primary track-hour rows**, **856 separate 3x3-neighborhood sensitivity rows**, 22 track-level summaries, and 18 event-day summaries. Every reported field has 100% valid coverage across the 107 primary rows; there are zero calculation errors, zero kinematic review rows, and no QA failures.
 - All 18 event days and 22 tracks are now represented in the expanded profile and diagnostic outputs. The four formerly unsampled event days are no longer absent from the diagnostic composite.
@@ -100,6 +100,7 @@ The six tracks added to the spatially sampled cohort have explicit but approxima
 
 | Track ID | Event | Approximate UTC window | Spatial status | Source note |
 |---|---|---|---|---|
+| BTV-TOR-20090509-01 | May 9, 2009 — Washington Village, VT | 21:00–21:05Z | Single point | NWS BTV PNS and LSR; 44.11N, 72.43W is a reported location, not a track endpoint or midpoint. |
 | BTV-TOR-20040601-01 | June 1, 2004 — Constable, NY | 22:05–22:08Z | Single point | NCEI event 5408506; BTV LSR near Burke/Constable town line at about 22Z. |
 | BTV-TOR-20040609-01 | June 9, 2004 — Chippewa Bay, NY | 20:15–20:25Z | Endpoint pair | NCEI event 5408602; NWS survey confirms F0; NWS path length about 3 mi versus NCEI 2 mi. |
 | BTV-TOR-20040609-02 | June 9, 2004 — southeast of Gouverneur, NY | 20:40–20:45Z | Single point | NCEI event 5408603; NWS survey confirms second F0 and describes a roughly 900-ft by 300-ft path. |
