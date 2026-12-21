@@ -289,7 +289,10 @@ def aggregate_event_day_diagnostics(rows, numeric_columns):
         counts=subset.groupby(["event_day_id","event_date_local"])["track_id"].nunique().reset_index(name="tracks_in_event_day")
         event_meta_columns=[c for c in ("event_day_weight","control_tier","sample_role","time_basis","timing_status","source_confidence") if c in subset.columns]
         if event_meta_columns:
-            event_meta=subset.groupby(["event_day_id","event_date_local"],as_index=False)[event_meta_columns].first()
+            def unique_label(values):
+                unique = [str(value) for value in values.dropna().unique()]
+                return unique[0] if len(unique) == 1 else ("mixed" if unique else "")
+            event_meta=subset.groupby(["event_day_id","event_date_local"],as_index=False)[event_meta_columns].agg(unique_label)
             event=event.merge(event_meta,on=["event_day_id","event_date_local"],how="left")
         return event.merge(counts,on=["event_day_id","event_date_local"],how="left")
 
