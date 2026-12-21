@@ -33,6 +33,8 @@ The 26-candidate NCEI screen remains unchanged: 21 dates have no Vermont/New Yor
 
 Near-miss/rotation-present cases now include BTV001 (TVS/rotation but surveyed straight-line wind), BTV003 (Brookfield supercell), BTV007 (mid-level mesocyclone), BTV010 (isolated supercell), BTV011 (funnel clouds without touchdown), and BTV017 (low-level rotation/tornado warning). Keep these separate from strict clean controls. BTV008, BTV006, and BTV030 are also retained as organized-supercell/bow-echo sensitivity cases. BTV027 has a BTV-local wet-microburst survey, but two GYX tornado records occur within 250 km; hold it out of a strict regional clean-control pool.
 
+All 26 candidates now have a tiered disposition in `acquisition/tornado_control_disposition.csv`: four strict local control candidates (BTV002, BTV016, BTV020, BTV024); six near-miss/rotation/funnel cases; three organized-convection sensitivity cases; six event-summary-only provisional severe controls; five regional tornado-activity holdouts; one regional microburst holdout; and one broad-region sensitivity-only case. The four strict candidates are not final controls until their event-time and report-location sampling is independently reconciled with the tornado sampling pipeline. The 14 summary/organized-convection cases remain sensitivity candidates, not verified nulls.
+
 The NCEI annual details files were additionally queried for all event types at WFO BTV in Vermont/New York on the exact local-standard-time candidate date. `acquisition/tornado_control_ncei_btv_report_counts.csv` records exact-date report counts and type breakdowns for all 21 no-statewide-tornado candidates, with adjacent-day counts shown separately. These records establish the documented severe-weather mode (wind, hail, flood, lightning) but do not independently certify a non-tornadic null.
 
 **Important:** an event summary that does not mention a tornado is not an explicit no-tornado finding. Do not promote the 12 summary-only cases to verified null controls solely on that basis. Complete local LSR, Storm Data narrative, and available survey/DAT/EFC cross-checks first.
@@ -57,7 +59,7 @@ The NCEI annual details files were additionally queried for all event types at W
 
 ## Next deliverable
 
-Resolve BTV005 and BTV013 source retrieval, complete report-level and survey/DAT cross-checks for the 12 event-summary-reviewed cases, and promote only explicitly supported dates into a source-verified control register. Then acquire/reuse ERA5 profiles for validated controls. Compare event-day distributions with one equal contribution per event day and publish uncertainty/sample-size information alongside all differences.
+Complete report-level and survey/DAT cross-checks for the 14 event-summary/organized-convection candidates, reconcile event-time and report-location sampling for the four strict local candidates, and promote only explicitly supported dates into a source-verified control register. Then acquire/reuse ERA5 profiles for validated controls. Compare event-day distributions with one equal contribution per event day and publish uncertainty/sample-size information alongside all differences.
 
 
 ## 30-case pilot grouping
