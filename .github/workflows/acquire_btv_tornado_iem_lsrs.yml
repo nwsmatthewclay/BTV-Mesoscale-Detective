@@ -13,9 +13,13 @@ on:
       - "severe_weather_research/acquisition/tornado_event_days.csv"
       - "severe_weather_research/acquisition/screen_controls_ncei_storm_events.py"
       - "severe_weather_research/acquisition/build_tornado_control_report_samples.py"
+      - "severe_weather_research/acquisition/build_tornado_control_era5_metadata.py"
+      - "severe_weather_research/acquisition/download_tornado_era5.py"
+      - "severe_weather_research/acquisition/extract_tornado_era5_profiles.py"
       - "severe_weather_research/acquisition/tornado_control_disposition.csv"
       - "severe_weather_research/tests/test_ncei_control_screen.py"
       - "severe_weather_research/tests/test_tornado_control_report_samples.py"
+      - "severe_weather_research/tests/test_tornado_control_era5_metadata.py"
   workflow_dispatch:
     inputs:
       wfo:
