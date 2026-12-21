@@ -115,7 +115,7 @@ These patterns justify preserving multiple environmental regimes in later analys
 
 1. Independently validate selected ERA5 profiles against observed soundings.
 2. Finish source-level cohort and geographic QA, especially the historical 2004 and 2008 cases.
-3. Obtain defensible spatial points for the six unsampled tracks where official sources support them; do not invent centroids.
+3. Revisit the five single-point-only tracks for additional official survey geometry where available; do not invent endpoints or track midpoints.
 4. Complete independent screening and labeling of the non-tornadic severe control cohort.
 5. Only after control labels and coverage audits pass, build the equal-event-day tornado-versus-severe comparison.
 6. Keep all outputs descriptive until the sample is larger and validation supports stronger conclusions.
