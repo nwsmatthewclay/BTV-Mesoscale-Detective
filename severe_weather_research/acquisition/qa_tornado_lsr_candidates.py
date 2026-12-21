@@ -30,6 +30,11 @@ def main() -> None:
     cases = pd.read_csv(args.cases, dtype={"EVENT_DAY_ID": str})
     cases["DATE"] = pd.to_datetime(cases["DATE"], errors="raise").dt.normalize()
     files = sorted(raw_dir.glob("iem_lsr_*.csv"))
+    acquisition_manifest = raw_dir / "acquisition_manifest.json"
+    missing_months = []
+    if acquisition_manifest.exists():
+        manifest_data = json.loads(acquisition_manifest.read_text())
+        missing_months = sorted(set(manifest_data.get("missing_months", [])))
     if not files:
         raise FileNotFoundError(f"No monthly IEM CSVs found in {raw_dir}")
 
@@ -88,6 +93,8 @@ def main() -> None:
     for _, case in cases.iterrows():
         matched = candidates[candidates["MATCH_EVENT_DAY_ID"] == case["EVENT_DAY_ID"]]
         explicit = matched[matched["EXPLICIT_TORNADO_TYPE"]]
+        window_months = {(case["DATE"] + pd.Timedelta(days=offset)).strftime("%Y-%m") for offset in (-1, 0, 1)}
+        missing_for_window = sorted(window_months.intersection(missing_months))
         rows.append({
             "EVENT_DAY_ID": case["EVENT_DAY_ID"],
             "EVENT_DATE": case["DATE"].strftime("%Y-%m-%d"),
@@ -96,7 +103,9 @@ def main() -> None:
             "IEM_EXPLICIT_TORNADO_TYPE_ROWS": int(len(explicit)),
             "IEM_REMARK_ONLY_ROWS": int((~matched["EXPLICIT_TORNADO_TYPE"]).sum()),
             "IEM_UNIQUE_EXPLICIT_TORNADO_ROWS": int((~explicit["DUPLICATE_SOURCE_ROW"]).sum()),
-            "ASSESSMENT": "REVIEW_REQUIRED; IEM archive is incomplete and VALID may be survey/report time",
+            "IEM_ARCHIVE_COVERAGE": "INCOMPLETE" if missing_for_window else "available_months_present",
+            "IEM_MISSING_MONTHS_FOR_WINDOW": ";".join(missing_for_window),
+            "ASSESSMENT": ("SOURCE_GAP; do not interpret absent candidates" if missing_for_window else "REVIEW_REQUIRED; IEM archive is incomplete and VALID may be survey/report time"),
         })
     summary = pd.DataFrame(rows)
     summary.to_csv(out_dir / "event_day_crosswalk_summary.csv", index=False)
@@ -111,6 +120,8 @@ def main() -> None:
         "unmatched_or_ambiguous_rows": int(candidates["MATCH_STATUS"].isin(
             ["outside_event_windows", "ambiguous_multiple_event_days", "unparseable_valid_time"]).sum()),
         "event_days": int(len(cases)),
+        "missing_archive_months": missing_months,
+        "event_days_with_incomplete_window_coverage": int(summary["IEM_ARCHIVE_COVERAGE"].eq("INCOMPLETE").sum()),
         "important_caveat": "IEM LSR archive is incomplete and unofficial. No automatic match is confirmation; verify occurrence time and event identity with official NWS products and NOAA Storm Events.",
     }
     (out_dir / "qa_summary.json").write_text(json.dumps(counts, indent=2) + "\n")
