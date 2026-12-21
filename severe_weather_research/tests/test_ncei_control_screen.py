@@ -2,7 +2,7 @@ import unittest
 import pandas as pd
 
 from severe_weather_research.acquisition.screen_controls_ncei_storm_events import (
-    latest_annual_files, parse_local_event_date, filter_tornado_events, build_screen,
+    latest_annual_files, parse_local_event_date, filter_tornado_events, build_screen, REGIONAL_STATES,
 )
 
 
@@ -41,6 +41,12 @@ class TestNCEIControlScreen(unittest.TestCase):
         })
         result = filter_tornado_events([frame])
         self.assertEqual(result.EVENT_ID.astype(str).tolist(), ["1","2"])
+        regional = filter_tornado_events([frame], states=REGIONAL_STATES)
+        self.assertEqual(regional.EVENT_ID.astype(str).tolist(), ["1","2","3"])
+
+    def test_regional_state_set_includes_adjacent_northeast_states(self):
+        self.assertTrue({"PENNSYLVANIA", "NEW HAMPSHIRE", "MASSACHUSETTS", "MAINE"}.issubset(REGIONAL_STATES))
+        self.assertNotIn("OHIO", REGIONAL_STATES)
 
     def test_screen_is_conservative_and_includes_plus_minus_one_day(self):
         controls = pd.DataFrame({
