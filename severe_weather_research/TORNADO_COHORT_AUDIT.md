@@ -96,12 +96,12 @@ The 56 spatial sample points and 107 track-hour plan rows represent sampling ava
 
 ## Remaining audit priorities
 
-1. Query the NOAA/NCEI Event Footprint Catalog (EFC) for 2010-current tracks. Its tornado GeoJSON outputs are built primarily from NWS Damage Assessment Toolkit surveys and supplemented by Storm Events Database records; inspect source metadata and preserve the distinction between surveyed geometry and reconstructed SED footprints. EFC documentation: https://www.ncei.noaa.gov/products/event-footprint-catalog and https://www.ncei.noaa.gov/sites/default/files/2026-08/EFC%20Data%20Information%20Sheet_v6.pdf.
-2. Complete source-level verification for all remaining historical event dates and tracks, especially the two event-day-only cases.
-3. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp.
-4. Check the original event-day source for dates that appear inconsistent with the NWS BTV event archive.
-5. Separate BTV-CWA events from broader Vermont/NY regional events.
-6. Revisit the five single-point-only tracks for any additional official survey geometry, but retain the sourced points as the current defensible sampling locations; do not fabricate endpoints or path midpoints.
+1. **Complete — EFC 2010–2026 crosswalk:** the 17 WFO BTV-associated features have been reviewed as SED vs. DAT records, with geometry and timestamp discrepancies retained in `TORNADO_EFC_CROSSWALK_REVIEW.md`. EFC documentation: https://www.ncei.noaa.gov/products/event-footprint-catalog and https://www.ncei.noaa.gov/sites/default/files/2026-08/EFC%20Data%20Information%20Sheet_v6.pdf.
+2. Complete source-level verification for remaining historical event dates and tracks. All 22 tracks now have occurrence-time anchors in the working manifest, but several are approximate and source confidence varies; time anchoring is not equivalent to fully verified survey metadata.
+3. Reconcile the catalog's event-day date with actual local occurrence date and UTC timestamp, especially cross-midnight cases and EFC DAT/SED discrepancies.
+4. Check original event-day sources for dates that appear inconsistent with the NWS BTV event archive, including the provisional May 29, 2026 DAT case.
+5. Maintain track-level CWA decisions for dates containing both BTV and neighboring-WFO events. The July 26, 2011 Lemington track is included; the two separate Kirkland/Oneida County BGM tracks are excluded.
+6. Revisit the five single-point-only tracks for any additional official survey geometry, but retain sourced points as the current defensible sampling locations; do not fabricate endpoints or path midpoints.
 7. Only after these checks, freeze the cohort manifest for the final tornado composites.
 
 ## Scientific handling
