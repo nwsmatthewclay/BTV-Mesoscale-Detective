@@ -22,9 +22,14 @@ class TestNCEIControlScreen(unittest.TestCase):
             latest_annual_files("", {2012})
 
     def test_local_date_parsing(self):
-        parsed = parse_local_event_date(pd.Series(["26-MAY-11 16:45:00", "bad"]))
+        parsed = parse_local_event_date(pd.Series([
+            "5/26/2011 16:45:00", "04/1/2012 20:48:00",
+            "26-MAY-11 16:45:00", "bad"
+        ]))
         self.assertEqual(parsed.iloc[0].strftime("%Y-%m-%d"), "2011-05-26")
-        self.assertTrue(pd.isna(parsed.iloc[1]))
+        self.assertEqual(parsed.iloc[1].strftime("%Y-%m-%d"), "2012-04-01")
+        self.assertEqual(parsed.iloc[2].strftime("%Y-%m-%d"), "2011-05-26")
+        self.assertTrue(pd.isna(parsed.iloc[3]))
 
     def test_state_and_tornado_filter(self):
         frame = pd.DataFrame({
