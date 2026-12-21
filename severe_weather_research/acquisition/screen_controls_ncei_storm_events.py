@@ -90,6 +90,10 @@ def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.Da
                 "EVENT_DAY_ID": control["EVENT_DAY_ID"],
                 "CONTROL_DATE_LOCAL": event_date.strftime("%Y-%m-%d"),
                 "NCEI_EVENT_ID": event.get("EVENT_ID", ""),
+                "NCEI_WFO": event.get("WFO", ""),
+                "NCEI_CZ_FIPS": event.get("CZ_FIPS", ""),
+                "NCEI_EVENT_DATE_TIME_LOCAL": event.get("BEGIN_DATE_TIME", ""),
+                "NCEI_CZ_TIMEZONE": event.get("CZ_TIMEZONE", ""),
                 "NCEI_EVENT_DATE_LOCAL": event["BEGIN_DATE_LOCAL"].strftime("%Y-%m-%d"),
                 "NCEI_EVENT_TIME_LOCAL": event.get("BEGIN_TIME", ""),
                 "STATE": event.get("STATE", ""),
@@ -108,20 +112,37 @@ def build_screen(controls: pd.DataFrame, tornadoes: pd.DataFrame) -> tuple[pd.Da
                 "EPISODE_NARRATIVE": event.get("EPISODE_NARRATIVE", ""),
                 "SOURCE_FILE": event.get("SOURCE_FILE", ""),
             })
-        status = ("statewide_tornado_record_in_review_window"
-                  if len(matched) else
-                  "no_statewide_tornado_record_in_SED_window_not_verified_control")
+        wfo = matched.get("WFO", pd.Series("", index=matched.index)).fillna("").astype(str).str.upper().str.strip()
+        btv_matches = matched[wfo == "BTV"]
+        other_wfo_matches = matched[(wfo != "BTV") & (wfo != "")]
+        unknown_wfo_matches = matched[wfo == ""]
+        if len(btv_matches):
+            status = "BTV_WFO_tornado_record_in_review_window"
+        elif len(unknown_wfo_matches):
+            status = "statewide_tornado_record_WFO_unknown_review_required"
+        elif len(other_wfo_matches):
+            status = "statewide_tornado_records_other_WFO_review_CWA"
+        else:
+            status = "no_statewide_tornado_record_in_SED_window_not_verified_control"
         summary_rows.append({
             "EVENT_DAY_ID": control["EVENT_DAY_ID"],
             "CONTROL_DATE": event_date.strftime("%Y-%m-%d"),
             "WINDOW_START_LOCAL_DATE": start.strftime("%Y-%m-%d"),
             "WINDOW_END_LOCAL_DATE": end.strftime("%Y-%m-%d"),
             "NCEI_STATEWIDE_TORNADO_EVENTS_IN_WINDOW": int(len(matched)),
+            "NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW": int(len(btv_matches)),
+            "NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW": int(len(other_wfo_matches)),
+            "NCEI_UNKNOWN_WFO_TORNADO_EVENTS_IN_WINDOW": int(len(unknown_wfo_matches)),
             "NCEI_TORNADO_EVENT_IDS": ";".join(matched["EVENT_ID"].astype(str).tolist()),
+            "NCEI_TORNADO_WFO_CODES": ";".join(sorted(set(wfo[wfo != ""].tolist()))),
             "OFFICIAL_SCREEN_STATUS": status,
             "INTERPRETATION": (
-                "Review each event's county, location, timing, and narrative; statewide match may be outside BTV CWA."
-                if len(matched) else
+                "NCEI assigns at least one tornado event to WFO BTV in this window; verify exact event and source."
+                if len(btv_matches) else
+                "Statewide tornado records are assigned to other WFOs; inspect county/track to confirm they are outside BTV CWA."
+                if len(other_wfo_matches) else
+                "A statewide tornado record has no WFO assignment; geographic review required."
+                if len(unknown_wfo_matches) else
                 "No matching statewide NCEI tornado record found in this date window; absence is not proof of no tornado."
             ),
         })
@@ -170,6 +191,9 @@ def main():
     print(f"Downloaded {len(annual_files)} annual NCEI files; "
           f"{len(tornadoes)} VT/NY tornado events screened; "
           f"{len(details)} control-window matches.")
+    print(f"BTV-WFO matches: {int(summary['NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW'].sum())}; "
+          f"other-WFO matches: {int(summary['NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW'].sum())}; "
+          f"unknown-WFO matches: {int(summary['NCEI_UNKNOWN_WFO_TORNADO_EVENTS_IN_WINDOW'].sum())}")
 
 
 if __name__ == "__main__":

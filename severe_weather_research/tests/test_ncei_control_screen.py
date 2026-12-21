@@ -36,7 +36,8 @@ class TestNCEIControlScreen(unittest.TestCase):
             "EVENT_ID":[1,2,3,4],
             "STATE":["VERMONT","NEW YORK","NEW HAMPSHIRE","VERMONT"],
             "EVENT_TYPE":["Tornado","Tornado","Tornado","Hail"],
-            "BEGIN_DATE_TIME":["26-MAY-11 16:45:00"]*4,
+            "BEGIN_DATE_TIME":["5/26/2011 16:45:00"]*4,
+            "WFO":["BTV","BGM","ALY","BTV"],
         })
         result = filter_tornado_events([frame])
         self.assertEqual(result.EVENT_ID.astype(str).tolist(), ["1","2"])
@@ -46,7 +47,7 @@ class TestNCEIControlScreen(unittest.TestCase):
             "EVENT_DAY_ID":["BTV001"], "DATE":pd.to_datetime(["2011-05-26"])
         })
         events = pd.DataFrame({
-            "EVENT_ID":["101"], "STATE":["NEW YORK"], "BEGIN_DATE_LOCAL":pd.to_datetime(["2011-05-27"]),
+            "EVENT_ID":["101"], "STATE":["NEW YORK"], "WFO":["BGM"], "BEGIN_DATE_LOCAL":pd.to_datetime(["2011-05-27"]),
             "BEGIN_TIME":["0100"], "CZ_NAME":["CLINTON"], "CZ_TYPE":["C"],
             "BEGIN_LOCATION":["TOWN A"], "END_LOCATION":[""], "BEGIN_LAT":[""], "BEGIN_LON":[""],
             "END_LAT":[""], "END_LON":[""], "TOR_F_SCALE":["EF0"], "MAGNITUDE":[""],
@@ -55,8 +56,27 @@ class TestNCEIControlScreen(unittest.TestCase):
         })
         summary, details = build_screen(controls, events)
         self.assertEqual(summary.iloc[0].NCEI_STATEWIDE_TORNADO_EVENTS_IN_WINDOW, 1)
-        self.assertEqual(summary.iloc[0].OFFICIAL_SCREEN_STATUS, "statewide_tornado_record_in_review_window")
+        self.assertEqual(summary.iloc[0].OFFICIAL_SCREEN_STATUS, "statewide_tornado_records_other_WFO_review_CWA")
+        self.assertEqual(summary.iloc[0].NCEI_OTHER_WFO_TORNADO_EVENTS_IN_WINDOW, 1)
+        self.assertEqual(summary.iloc[0].NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW, 0)
+        self.assertEqual(details.iloc[0].NCEI_WFO, "BGM")
         self.assertEqual(len(details), 1)
+
+    def test_btv_wfo_tornado_gets_priority_status(self):
+        controls = pd.DataFrame({"EVENT_DAY_ID":["BTV003"],"DATE":pd.to_datetime(["2010-07-21"])})
+        events = pd.DataFrame({
+            "EVENT_ID":["102"], "STATE":["VERMONT"], "WFO":["BTV"],
+            "BEGIN_DATE_LOCAL":pd.to_datetime(["2010-07-21"]),
+            "BEGIN_TIME":["1200"], "CZ_NAME":["CHITTENDEN"], "CZ_TYPE":["C"],
+            "BEGIN_LOCATION":["TOWN"], "END_LOCATION":[""], "BEGIN_LAT":[""], "BEGIN_LON":[""],
+            "END_LAT":[""], "END_LON":[""], "TOR_F_SCALE":["EF0"], "MAGNITUDE":[""],
+            "EPISODE_ID":["51"], "EVENT_NARRATIVE":["test"], "EPISODE_NARRATIVE":["test"],
+            "SOURCE_FILE":["test.csv.gz"],
+        })
+        summary, _ = build_screen(controls, events)
+        self.assertEqual(summary.iloc[0].OFFICIAL_SCREEN_STATUS,
+                         "BTV_WFO_tornado_record_in_review_window")
+        self.assertEqual(summary.iloc[0].NCEI_BTV_WFO_TORNADO_EVENTS_IN_WINDOW, 1)
 
     def test_no_match_is_not_verified_control(self):
         controls = pd.DataFrame({"EVENT_DAY_ID":["BTV002"],"DATE":pd.to_datetime(["2010-07-21"])})

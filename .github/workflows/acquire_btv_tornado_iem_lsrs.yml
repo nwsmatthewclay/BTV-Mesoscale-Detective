@@ -21,6 +21,10 @@ on:
         default: BTV
         type: string
 
+concurrency:
+  group: btv-tornado-control-source-audit
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
