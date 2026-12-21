@@ -1,6 +1,6 @@
 # BTV Tornado ERA5 Composite Methodology
 
-Status: working methodology for the provisional 18-event-day / 22-track BTV cohort. The first expanded MetPy diagnostic run is complete for the coordinate-available subset; this remains a research analysis, not an operational forecast tool.
+Status: working methodology for the provisional 18-event-day / 22-track BTV cohort. The expanded MetPy diagnostic run now covers all 18 event days and 22 tracks; this remains a research analysis, not an operational forecast tool.
 
 ## 1. Units of analysis and cohort accounting
 
@@ -10,7 +10,7 @@ Keep three distinct units separate:
 - **Independent event days:** the current working ERA5 manifest contains 18 provisional BTV-CWA event days. The July 26, 2011 Lemington, VT-to-Colebrook, NH event is distinct from the two Kirkland/Oneida County NY tracks documented by NWS Binghamton; only the latter are excluded. The two 2026 additions are included.
 - **Individual tornado tracks:** the current register contains 22 track records across those 18 event days. Multiple tracks on one day remain separate track records but do not create additional independent synoptic cases.
 
-The cohort remains provisional. The June 1, 2004 and August 3, 2010 cases still need primary-source detail checks; the July 8, 2004 Mooers case is included based on the retrospective confirmation in the official NWS BTV June 2025 review, while its original survey details remain unresolved.
+The cohort remains provisional. NCEI Storm Events now supplies point/track geometry and local-standard-time records for the previously unsampled June 1, 2004, June 9, 2004, July 8, 2004 and July 18, 2008 tracks. The original NWS survey/PNS for June 1 and July 8, 2004 remains a source-review priority; August 3, 2010 also needs primary-source detail checks.
 
 ## 2. Evidence and timing classification
 
@@ -49,8 +49,8 @@ The composite weights are sampling weights, not probabilities, severity weights,
 - Do not infer missing endpoints from a report point, town centroid, radar circulation or county centroid.
 - Tracks with distinct published endpoints receive start, midpoint and end samples. Coincident rounded endpoints are represented by one point, not a zero-length track line.
 - Report-location-only samples receive one point and a separate 3x3 neighborhood sensitivity sample; they are never treated as a track midpoint.
-- Current spatial manifest: 46 points across 16 tracks and 14 event days. Six of the 22 track records have no defensible spatial sample point and are not assigned invented town/county centroids. The four event days without spatial samples are June 1, 2004; June 9, 2004; July 8, 2004; and July 18, 2008.
-- When coordinates are unavailable, retain temporal/event-day metadata and flag the track. Do not fabricate a track center.
+- Current spatial manifest: **56 points across all 22 tracks and all 18 event days**. Seventeen tracks have published endpoint pairs and five have explicitly labeled single-point geometries. The six previously unsampled tracks were geolocated from NCEI Storm Events records: June 1, 2004 Constable; June 9, 2004 Chippewa Bay and Gouverneur; July 8, 2004 Mooers; and July 18, 2008 North Cambridge EF0 and EF1.
+- The single-point locations remain single points; they are not converted into track endpoints or midpoints. The two endpoint pairs are the June 9, 2004 Chippewa Bay track and the July 18, 2008 North Cambridge EF1 track.
 
 ## 5. ERA5 diagnostic framework
 
@@ -64,7 +64,7 @@ All derived values must retain units, valid time, source dataset and calculation
 
 ## 6. Planned composite products
 
-The expanded extraction and MetPy diagnostics now run successfully for the coordinate-available subset: 77 primary track-hour rows across 14 event days / 16 tracks, plus 616 separate 3x3-neighborhood sensitivity rows. All 14 sampled event days have time-anchored rows. Four event days (six tracks) remain unsampled because defensible spatial points are unavailable; they are not silently treated as missing meteorology. The four missing event days include radar-context-only, report-time-only, and event-day-only timing categories, plus the two July 18, 2008 tracks whose timing is approximate but whose endpoints have not yet been digitized. After independent profile validation:
+The expanded extraction and MetPy diagnostics now run successfully across the full working cohort: **107 primary track-hour rows across 18 event days / 22 tracks**, plus **856 separate 3x3-neighborhood sensitivity rows**. All 18 event days have time-anchored rows and every event-day composite receives a total weight of 1.0. No event day or track is excluded from the current diagnostic run for missing spatial points. After independent profile validation:
 
 1. Build one event-day environmental time series per case.
 2. Create equal-event-day composites for the pre-event environment, using the timing classification above.
@@ -75,13 +75,12 @@ The expanded extraction and MetPy diagnostics now run successfully for the coord
 ## 7. Current limitations and next gates
 
 - The 18-event-day / 22-track cohort remains provisional; source QA and geographic crosswalk checks are incomplete.
-- The current profile artifact contains 24,273 vertical-profile rows and 221 point/time samples across 16 tracks / 14 event days; 32 unique GRIB files were opened with zero extraction errors.
-- Six tracks across four event days have no defensible spatial sample point. Do not substitute inferred centroids. This means the current diagnostics are a spatially selected subset, not a complete 18-day cohort analysis.
-- MetPy diagnostics produced 77 primary track-hour rows and 616 separate 3x3-neighborhood sensitivity rows. Every reported diagnostic field has 100% valid coverage across the 77 primary rows; zero calculation errors and zero kinematic review flags.
-- The 14 sampled event days are time-anchored. Report-time-only, radar-context-only and event-day-only cases remain outside the touchdown-environment composite until spatial sampling can be supported.
+- The expanded profile artifact contains **32,683 vertical-profile rows and 271 point/time samples** across 22 tracks / 18 event days; 40 unique GRIB files (20 hourly pairs) were opened with zero extraction errors. All 56 spatial points have time rows; 1,849 below-ground rows are flagged rather than silently removed.
+- The expanded MetPy diagnostics contain **107 primary track-hour rows and 856 separate 3x3-neighborhood sensitivity rows**. Every reported diagnostic field has 100% valid coverage across the 107 primary rows; zero calculation errors, zero kinematic review flags, and no QA failures.
+- All 22 tracks are time-anchored: 10 approximate occurrence windows, six approximate occurrence times, and six verified occurrence windows. No report-time-only, radar-context-only, or event-day-only tracks remain in the current working cohort.
 - Event-day diagnostics average hourly values within each track, then average track means equally within each event day. Cross-event distributions use one row per sampled event day.
-- Twenty-six candidate severe-weather control dates have been assembled from the 30-case manifest. None is yet a confirmed non-tornadic control; do not infer control status from the absence of an LSR.
+- Twenty-six candidate severe-weather control dates have been assembled from the 30-case manifest and screened against NCEI in Vermont/New York and across nine Northeast states. Five dates have near-field regional tornado activity within 250 km of KBTV, nine more have only broad-region activity beyond 250 km, and twelve have no Northeast record. None is yet a verified clean control; do not infer control status from the absence of an LSR.
 - Independent observed-sounding validation remains outstanding. ERA5 pressure-level spacing and 0.25-degree grid representativeness also need to be described alongside any composite.
 - No local threshold, probability, or operational guidance has been established.
 
-The next scientific gates are to validate a subset of ERA5 profiles against observed soundings, finish source-level cohort and geographic QA, obtain defensible spatial samples for the six unsampled tracks where possible, and independently verify the severe-weather control cohort before comparison.
+The next scientific gates are to validate a subset of ERA5 profiles against observed soundings, finish source-level cohort and geographic QA, revisit the five single-point-only tracks for any additional official survey geometry, and independently verify the severe-weather control cohort before comparison.
