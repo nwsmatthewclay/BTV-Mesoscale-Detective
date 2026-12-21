@@ -67,3 +67,17 @@ The tornado IEM acquisition manifest reports 18 requested monthly files, with Ap
 The control IEM acquisition manifest reports all 26 requested monthly files present, with no missing months. Its crosswalk covers all 26 control candidate days with complete +/-1-day archive coverage. The downstream control ERA5 job also completed and regenerated artifact [17478506305](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50890728516/artifacts/17478506305); its comparison output remains explicitly descriptive-only (18 tornado event days vs. four strict-local control days, equal event-day weighting, no predictive or causal claims).
 
 The source gap is therefore contained and correctly represented: it does not change the 18-day / 22-track scientific cohort, and it does not invalidate the fully covered control archive. Do not interpret the two missing IEM months as zero reports or claim that the IEM crosswalk independently verifies those two tornado days.
+
+## Additional historical source reconciliations — December 21, 2026
+
+### June 5, 2010 — Craftsbury EF1 rating resolved
+
+The final NCEI Storm Events record, event 224127, explicitly lists Craftsbury Common as an EF1 tornado and its episode narrative describes a brief EF1 tornado in Craftsbury. This agrees with the EFC SED EF1 rating. The verified track register now uses EF1 rather than the prior EF0–EF1 range. The SED endpoint pair and 2.09-mi path remain unchanged; the 18:30Z timestamp remains approximate because it matches the LSR report time. Source: https://www.ncei.noaa.gov/stormevents/eventdetails.jsp?id=224127.
+
+### August 3, 2010 — Peacham primary survey source reconciliation complete
+
+The cached NCEI Storm Events 2010 details file identifies event 242662 as a BTV-assigned **NWS Storm Survey** record for Peacham, Caledonia County: EF0, 0.14-mi path, 50-yd width, coordinates 44.3359N/-72.2191W, and 20:35–20:36 local standard time. Converting local standard time to UTC gives 01:35–01:36Z on August 4, while the local event date remains August 3. The episode narrative describes an isolated supercell crossing Peacham near Foster Pond and a convergent debris field indicative of a tornado; the event narrative describes hundreds of softwood trees downed, uprooted, or snapped. The EFC SED endpoints and 01:35Z timestamp match this record. The verified track register now cites event 242662 and retains the August 3 local date / August 4 UTC timestamp distinction. Source: https://www.ncei.noaa.gov/stormevents/eventdetails.jsp?id=242662.
+
+### May 29, 2026 — North Hammond / Chippewa Bay, NY
+
+The NWS DAT feature remains the primary geometry source and is marked QC=Y. The DAT line supplies EF0 geometry, a 0.0997-mi path, endpoints, and 22:08Z. The NCEI Storm Events narrative says video indicated an EF0 tornado touched down in a nearby corn field, toppled an apple tree, and lifted a well cover into a barn window. A secondary survey digest of the NWS DAT reports 22:07–22:08Z, 75-mph peak wind, 0.1-mi path, and 40-yd width: https://nationalstorms.com/tornadoes/new-york/2026-05-29-st-lawrence-county/. The 2026 track register now uses a 22:07–22:08Z occurrence window and retains the DAT endpoints. No separate BTV event-summary narrative was located; the current event inclusion is supported by the QC=Y NWS DAT survey and NCEI narrative, while final NCEI Storm Data publication remains pending. Do not represent the final Storm Data record as complete.
