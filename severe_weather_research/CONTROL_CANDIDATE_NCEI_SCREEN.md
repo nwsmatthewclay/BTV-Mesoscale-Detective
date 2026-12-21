@@ -59,21 +59,44 @@ The regional screen is reproducible in the updated acquisition script and emits 
 
 ## Primary-source reviews completed
 
-Seven of the 21 candidates without a statewide NCEI tornado record now have direct NWS Burlington event/survey reviews. Three explicitly support no tornado touchdown for the described storms:
+Seven of the 21 candidates without a statewide NCEI tornado record have direct NWS Burlington survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings for the described storms:
 
 - **BTV002 — June 10, 2008:** The official BTV event review states that no tornadoes developed across Burlington on June 10. It notes that photographs of the low shelf cloud showed no vertical rotating column and that radar sampling supported the no-tornado conclusion. [NWS BTV June 10, 2008 event review](https://www.weather.gov/media/btv/events/10June2008/10June2008.pdf).
+- **BTV001 — May 26, 2011:** NWS BTV documented a TVS/low-level rotation with the Passumpsic/Orange supercell but states no tornado developed; surveys attributed the reviewed damage to straight-line winds.
 - **BTV003 — July 21, 2010:** The official BTV review states that no tornado occurred with the Brookfield supercell, as verified by the NWS storm survey team. The review describes limited/broad rotation aloft and straight-line wind damage. [NWS BTV July 21, 2010 event review](https://www.weather.gov/media/btv/events/21Jul2010/21Jul2010.pdf).
 - **BTV011 — August 16, 2007:** The official BTV survey states that funnel clouds were observed near Plattsburgh/Cumberland Head but none appeared to touch down; the surveyed damage was attributed to straight-line thunderstorm winds. [NWS BTV August 16, 2007 survey PNS](https://www.weather.gov/media/btv/events/16Aug2007/PNSBTV.pdf).
+- **BTV007 — October 1, 2019:** The Massena hail-producing storm had a mid-level mesocyclone/rotation on radar; the NWS summary does not identify a touchdown.
 - **BTV010 — May 27, 2014:** The official BTV post-storm review says the NWS damage survey attributed the surveyed damage to straight-line winds. This supports the classification of the surveyed damage, but is not a blanket statement that no tornado occurred anywhere in the region. [NWS BTV May 27, 2014 supercell review](https://www.weather.gov/media/btv/events/2014-05-27/Isolated_Supercell.pdf).
 - **BTV024 — May 18, 2004:** The official BTV event review says the survey team attributed the Rutland County damage to thunderstorm straight-line winds. This is strong evidence for the surveyed damage mechanism, but not a universal proof of no tornado anywhere on the date. [NWS BTV May 18, 2004 event review](https://www.weather.gov/media/btv/events/18May2004.pdf).
 - **BTV020 — May 18, 2017:** The official BTV review documents two surveyed microburst areas, including an 80–100 mph microburst in Addison, and includes the event's local storm report summary. The surveyed damage mechanism was microburst/straight-line wind, making this a useful survey-reviewed non-tornadic severe-weather candidate. [NWS BTV May 18, 2017 microburst review](https://www.weather.gov/media/btv/events/2017-05-18%20Microbursts/summary.pdf).
 - **BTV016 — August 30, 2022:** The official BTV event review explicitly describes the event as non-tornadic and documents a long-lived wet-microburst-producing storm across the Champlain Valley. This is a strong non-tornadic wind-damage comparison case. [NWS BTV August 30, 2022 review](https://www.weather.gov/btv/Review-of-the-Widespread-Wind-Damage-in-the-Champlain-Valley-on-August-30th-2022).
 
-These are strong event-specific primary-source findings. BTV028 is a separate regional-match case: NWS BTV documented no tornadoes in its CWA on May 4, even though the NCEI buffer finds tornado activity in nearby/adjacent regions. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
+These seven are the strongest event-specific primary-source findings. BTV028 is a separate regional-match case: NWS BTV documented no tornadoes in its CWA on May 4, even though the NCEI buffer finds tornado activity in nearby/adjacent regions. Keep the scope narrow: they support no tornado touchdown for the described/surveyed storms, not an assertion that every location in the wider region was tornado-free.
+
+## Additional NWS event-summary reviews — December 21, 2026
+
+Twelve additional candidates now have a first-pass review of an official NWS BTV event summary or post-storm review. These findings are recorded in `acquisition/tornado_control_source_review_addendum.csv`. They are **not equivalent to an explicit no-tornado survey finding**; the summaries generally describe the dominant hazards without stating that every storm was non-tornadic.
+
+| Candidate | Date | Primary-source finding | Handling |
+|---|---|---|---|
+| BTV001 | 2011-05-26 | NWS survey found straight-line wind damage and explicitly states no tornado developed with the Passumpsic/Orange supercell despite a TVS/rotation signature. | Near-miss sensitivity; not a clean control. |
+| BTV006 | 2025-05-17 | Large hail, isolated wind damage, flash flooding, and a long-lived supercell; no touchdown identified in summary. | Provisional event-summary review only. |
+| BTV007 | 2019-10-01 | Large hail near Massena; radar showed a mid-level mesocyclone/rotation; no touchdown identified in summary. | Rotation-present sensitivity. |
+| BTV008 | 2013-09-11 | Multiple mini-supercells and a bow echo produced wind damage and large hail; no touchdown identified in review. | Organized-convection sensitivity. |
+| BTV012 | 2007-07-09 | Three-day review documents severe storms, hail, wind, and flooding; no touchdown identified in text. | Provisional; July 9 not explicitly cleared. |
+| BTV015 | 2003-06-29 | Event review documents severe wind, hail, and heavy rainfall; no touchdown identified in text. | Provisional event-summary review only. |
+| BTV017 | 2022-07-21 | Strong low-level rotation prompted a tornado warning; review does not identify a confirmed touchdown. | Near-miss sensitivity; not a clean control. |
+| BTV019 | 2019-07-30 | Damaging winds, including 76 mph at North Hero; no touchdown identified in review. | Provisional event-summary review only. |
+| BTV021 | 2017-05-01 | Bow echo and damaging winds across northern NY; storms weakened into Vermont; no touchdown identified. | Broad-region sensitivity only. |
+| BTV027 | 2018-06-18 | NWS survey identifies the Waitsfield damage path as a wet microburst. | BTV-local microburst comparison; regional near-field holdout. |
+| BTV029 | 2013-06-02 | Damaging winds and hail; SPC outlook had 2% tornado probability; no touchdown identified in review. | Provisional; retain broad-region sensitivity. |
+| BTV030 | 2012-07-04 | Widespread wind, hail, a bow echo, and a St. Lawrence Valley supercell; no touchdown identified in review. | Organized-convection sensitivity; provisional. |
+
+Two of the 21 no-statewide-record candidates still lack an identified event-summary source review: **BTV005 (July 6, 2011)** and **BTV013 (July 1, 2004)**. Continue source retrieval for these dates. For the other 12, the event-summary review narrows the questions but does not certify a null label; complete local storm-report, Storm Data, and survey/DAT cross-checks before promotion to a strict control.
 
 ## Near-miss / rotation-present sensitivity cohort
 
-These dates should not be mixed into a strict clean-control pool. They are useful as a separate comparison group for storms that displayed rotation, funnel features, or supercell structure without a confirmed BTV-area tornado record:
+These dates should not be mixed into a strict clean-control pool. They are useful as a separate comparison group for storms that displayed documented rotation, funnel features, or a tornado warning without a confirmed BTV-area tornado record:
 
 - **BTV003 — July 21, 2010:** The NWS BTV survey explicitly found no tornado with the Brookfield supercell, despite broad rotation aloft. The regional screen nevertheless finds four tornado records within 250 km in Connecticut/Maine.
 - **BTV010 — May 27, 2014:** The isolated supercell had a hook-like reflectivity structure and rotation; the NWS survey attributed the reviewed damage to straight-line winds. This is a strong near-miss case for storm-structure comparison.
@@ -85,7 +108,7 @@ This group can help separate "no tornado and little rotation" controls from "rot
 
 ## Candidates with no statewide NCEI tornado record in the review window
 
-The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Seven of these have now received the direct NWS source reviews listed above; 14 remain pending source review:
+The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window. Seven have direct survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings; 12 additional candidates have event-summary-only reviews; two remain without an identified NWS event-summary review:
 
 BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, BTV013, BTV015, BTV016, BTV017, BTV019, BTV020, BTV021, BTV024, BTV027, BTV029, and BTV030.
 
@@ -95,7 +118,7 @@ This is a **database screen only**, not a verified non-tornadic label. The exist
 
 1. Keep all 26 dates in the candidate register with their original provenance.
 2. Exclude the five regional-tornado dates from the **primary clean-control pool** for now. Preserve them in a separate regional-tornado-activity sensitivity group.
-3. Continue source review of the remaining 14 dates without a statewide NCEI tornado record. BTV002, BTV003, and BTV011 have explicit no-tornado/no-touchdown findings for the described storms; BTV010 and BTV024 have surveys classifying the reviewed damage as straight-line thunderstorm wind; BTV020 has a survey-confirmed microburst damage review; BTV016 has an explicit NWS BTV non-tornadic microburst event review. Prioritize official NWS PNS/event summaries, local storm reports, and any available survey/DAT/EFC material for the other candidates.
+3. Complete the two outstanding NWS event-summary searches (BTV005 and BTV013), then perform direct LSR/Storm Data/DAT cross-checks for the 12 event-summary-reviewed cases. Only the seven survey/event reviews with explicit no-tornado, straight-line-wind, or microburst findings can advance toward a strict non-tornadic label, and even those findings apply to the described/surveyed storms rather than every location in the region.
 4. Review the WFO assignment and county/track for every regional match. Do not equate statewide NY tornado activity with a BTV-CWA tornado.
 5. Do not label a candidate as a verified null solely because no NCEI or IEM tornado record was found. Storm Events and LSR archives are valuable source checks, not proof of absence.
 
