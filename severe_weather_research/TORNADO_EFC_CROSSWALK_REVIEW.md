@@ -55,7 +55,7 @@ Documentation:
 - DAT comments describe a brief tornado over a corn field with an apple tree and well-cover damage.
 - **Current handling (December 21, 2026):** retain as one BTV event day / track with high-confidence NWS DAT QC=Y survey geometry. The DAT feature supplies EF0, a 0.0997-mi line, endpoints, and 22:08Z; the NCEI Storm Events narrative describes video indicating a tornado in a corn field with an apple tree toppled and a well cover lifted into a barn window. An independent survey digest of the NWS DAT reports 22:07–22:08Z, EF0, 75-mph peak wind, 0.1-mi path, and 40-yd width. The track register now uses a 22:07–22:08Z occurrence window and retains the DAT endpoints. No separate BTV event-summary narrative was located; final NCEI Storm Data publication is still pending, so keep the event-day inclusion supported by the QC=Y NWS DAT survey and NCEI narrative while treating final Storm Data values as provisional. Secondary summary: https://nationalstorms.com/tornadoes/new-york/2026-05-29-st-lawrence-county/.
 
-Both cases are now represented in the current 18-event-day / 22-track ERA5 working cohort. Lemington's BTV-side inclusion is separated from the excluded Kirkland tracks; the May 29, 2026 DAT case remains provisional pending local event-summary reconciliation.
+Both cases are represented in the current 18-event-day / 22-track ERA5 working cohort. Lemington's BTV-side inclusion is separated from the excluded Kirkland tracks. The May 29, 2026 track has high-confidence QC=Y DAT survey geometry and corroborating NCEI narrative; final Storm Data publication and any standalone BTV event-summary follow-up remain pending.
 
 ## Important metadata caveats
 
