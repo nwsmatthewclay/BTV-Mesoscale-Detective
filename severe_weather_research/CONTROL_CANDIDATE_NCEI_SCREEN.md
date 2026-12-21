@@ -1,0 +1,68 @@
+# NOAA Storm Events Screen — Provisional BTV Control Candidates
+
+Updated: December 21, 2026
+
+## Executive result
+
+All **26 provisional control-candidate dates** were screened against the latest available annual NOAA/NCEI Storm Events Database details files for the corresponding years.
+
+The screen searched for records with:
+- Event type `Tornado`
+- State of Vermont or New York
+- Local-standard-time event begin date from one calendar day before through one calendar day after the candidate date
+
+Results:
+
+- **21 of 26 dates:** no Vermont or New York Storm Events tornado record was found in the three-calendar-day review window.
+- **5 of 26 dates:** the database contains **9 tornado events** somewhere in New York during the review window.
+- **0 of the 9 events** are assigned to NWS WFO BTV.
+- The nine regional events are assigned to WFO BGM (5), ALY (2), and BUF (2), according to the NCEI `WFO` field.
+
+The NCEI bulk format documentation defines `WFO` as the NWS forecast office / County Warning Area in which the event occurred, and documents `BEGIN_DATE_TIME` as local standard time in the county or zone. This screen therefore preserves local calendar dates and uses the WFO field as a CWA review aid rather than shifting times to UTC. Source: [NCEI Storm Data Bulk CSV Format](https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/Storm-Data-Bulk-csv-Format.pdf).
+
+## Regional tornado activity found
+
+These five candidate dates should **not** be treated as clean, regionally non-tornadic control days without additional justification. The records are outside the BTV WFO assignment, but they may still represent a broader regional severe-weather regime.
+
+| Candidate | Candidate date | NCEI tornado event(s) | County / location | WFO | Review |
+|---|---|---|---|---|---|
+| BTV009 | 2012-07-23 | 400156 (EF1) | Oneida County, NY; Spencer Settlement to Stanwix Heights | BGM | Regional tornado activity; outside BTV WFO. Hold out of clean control pool pending review. |
+| BTV018 | 2022-07-12 | 1044208 (EF1) | Ulster County, NY; Hurley to Kingston; event date 2022-07-13 | ALY | One-day-later event found by the date buffer; outside BTV WFO. Hold out of clean control pool pending review. |
+| BTV022 | 2014-07-08 | 538088 (EF1); 531897 (EF0); 520552 (EF2); 520553 (EF1); 520551 (EF1) | Lewis, Warren, Madison, and Oneida Counties, NY | BUF, ALY, BGM | Five regional tornadoes on the candidate date. Strongest regional-confounding case; hold out of clean control pool. |
+| BTV023 | 2013-07-19 | 471107 (EF0) | Monroe County, NY; Manitou Beach / Braddock Bay | BUF | Waterspout crossed a small land section and was recorded as a tornado; outside BTV WFO. Hold out pending review. |
+| BTV028 | 2018-05-04 | 759729 (EF1); event date 2018-05-03 | Yates County, NY; Potter to Yatesville | BGM | One-day-earlier event found by the date buffer; outside BTV WFO. Hold out pending review. |
+
+### Event-level observations
+
+- **BTV009 / 2012-07-23:** NCEI Event 400156 documents an EF1 tornado in Oneida County, NY, assigned to WFO BGM.
+- **BTV018 / 2022-07-12:** NCEI Event 1044208 occurred on July 13 in Ulster County, NY, and is assigned to WFO ALY. It is included because the screen uses a +/-1 calendar-day window.
+- **BTV022 / 2014-07-08:** five tornado records occurred across Lewis, Warren, Madison, and Oneida Counties. The WFO assignments are BUF, ALY, and BGM. The existing IEM candidate notes also mention a funnel cloud near Potsdam that reportedly remained aloft; that report is not itself a touchdown confirmation.
+- **BTV023 / 2013-07-19:** NCEI Event 471107 describes a waterspout that briefly crossed a small section of land near Braddock Bay in Monroe County, NY. It is included in the NCEI Tornado event type and assigned to WFO BUF.
+- **BTV028 / 2018-05-04:** NCEI Event 759729 began May 3 in Yates County, NY, assigned to WFO BGM; it falls within the candidate's one-day buffer.
+
+These events are documented regional tornado activity, not BTV-CWA tornadoes. Their presence is still relevant to regional control selection: a day may be non-tornadic in the BTV CWA while tornadoes occur elsewhere in the broader region.
+
+## Candidates with no statewide NCEI tornado record in the review window
+
+The following 21 candidates had no matching Vermont or New York NCEI Tornado event in the +/-1 local-calendar-day window:
+
+BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, BTV013, BTV015, BTV016, BTV017, BTV019, BTV020, BTV021, BTV024, BTV027, BTV029, and BTV030.
+
+This is a **database screen only**, not a verified non-tornadic label. The existing IEM screen identified a funnel-cloud report for BTV011 north of South Hero; the remark did not confirm touchdown. That report needs to be reconciled with the original NWS product before BTV011 can be considered a clean control.
+
+## Recommended cohort handling
+
+1. Keep all 26 dates in the candidate register with their original provenance.
+2. Exclude the five regional-tornado dates from the **primary clean-control pool** for now. Preserve them in a separate regional-tornado-activity sensitivity group.
+3. Continue source review of the 21 dates without a statewide NCEI tornado record. Prioritize official NWS PNS/event summaries, local storm reports, and any available survey/DAT/EFC material.
+4. Review the WFO assignment and county/track for every regional match. Do not equate statewide NY tornado activity with a BTV-CWA tornado.
+5. Do not label a candidate as a verified null solely because no NCEI or IEM tornado record was found. Storm Events and LSR archives are valuable source checks, not proof of absence.
+
+## Reproducibility
+
+The workflow discovers the latest available revision of each annual NCEI details CSV from the official directory index rather than hardcoding revision suffixes. It downloaded 14 annual files for the 26 candidate dates and saved the exact filenames in `ncei_source_file_manifest.csv`.
+
+Outputs:
+- `ncei_control_tornado_screen.csv` — one row per candidate date, with state-wide, BTV-WFO, other-WFO, and unknown-WFO counts.
+- `ncei_control_tornado_matches.csv` — event-level records including NCEI event ID, WFO, county, time, coordinates, EF rating, and narrative.
+- `ncei_source_file_manifest.csv` — annual source-file revisions used.
