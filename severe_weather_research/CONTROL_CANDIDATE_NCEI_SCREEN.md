@@ -130,6 +130,22 @@ BTV001, BTV002, BTV003, BTV005, BTV006, BTV007, BTV008, BTV010, BTV011, BTV012, 
 
 This is a **database screen only**, not a verified non-tornadic label. The existing IEM screen identified a funnel-cloud report for BTV011 north of South Hero. The original NWS Burlington storm-survey PNS issued August 17, 2007 explicitly states that funnel clouds were observed in the Plattsburgh/Cumberland Head storm but none appeared to touch down; the survey attributed the damage in the reviewed areas to straight-line thunderstorm winds. This is strong primary-source evidence against a tornado touchdown for the surveyed August 16 outbreak, although the date should remain labeled as a source-reviewed candidate rather than a universal proof of no tornado anywhere. [NWS BTV PNSBTV, August 17, 2007](https://www.weather.gov/media/btv/events/16Aug2007/PNSBTV.pdf).
 
+## Tiered control disposition — December 21, 2026
+
+The 26 candidates are now assigned explicit, non-binary dispositions in `acquisition/tornado_control_disposition.csv`:
+
+| Disposition | Count | Candidate IDs |
+|---|---:|---|
+| Strict local control candidates (not yet final) | 4 | BTV002, BTV016, BTV020, BTV024 |
+| Near-miss / rotation / funnel sensitivity | 6 | BTV001, BTV003, BTV007, BTV010, BTV011, BTV017 |
+| Organized-convection sensitivity | 3 | BTV006, BTV008, BTV030 |
+| Event-summary-only provisional severe controls | 6 | BTV005, BTV012, BTV013, BTV015, BTV019, BTV029 |
+| Regional tornado-activity holdouts | 5 | BTV009, BTV018, BTV022, BTV023, BTV028 |
+| Regional microburst holdout | 1 | BTV027 |
+| Broad-region sensitivity only | 1 | BTV021 |
+
+The four strict local candidates have the strongest current support for a non-tornadic local severe-weather comparison, but they are **not yet a finalized control sample**. Their event-time and report-location sampling still needs to be matched to the tornado pipeline. The 14 summary-only/organized-convection cases remain sensitivity candidates rather than verified nulls. Do not collapse the tiers into one undifferentiated control group.
+
 ## Recommended cohort handling
 
 1. Keep all 26 dates in the candidate register with their original provenance.
