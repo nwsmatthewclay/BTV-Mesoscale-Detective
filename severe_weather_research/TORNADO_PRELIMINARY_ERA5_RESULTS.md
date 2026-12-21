@@ -1,22 +1,22 @@
 # BTV Tornado Environment — Preliminary ERA5 Results
 
-Updated: 2026-12-20  
-Status: **expanded first-pass MetPy diagnostics complete for 14 spatially sampled event days; the 18-event-day cohort remains incomplete**
+Updated: 2026-12-21  
+Status: **expanded ERA5 profile extraction and MetPy diagnostics passed for the full 18-event-day / 22-track working cohort**
 
 ## Executive status
 
-The expanded ERA5 profile extraction and MetPy diagnostic workflow now complete successfully on the current coordinate-available subset.
+The expanded ERA5 profile extraction and MetPy diagnostic workflow now complete successfully across all 18 event days and 22 track records. Six previously unsampled historical tracks were geolocated from official NCEI Storm Events records, preserving single-point and endpoint geometries separately.
 
 - Provisional BTV-CWA cohort: **18 event days / 22 individual tornado tracks**.
-- Spatial sample manifest: **46 points across 16 tracks and 14 event days**.
-- Six tracks across four event days have no defensible spatial sample point and are not represented in the current diagnostic composite: June 1, 2004 (one track), June 9, 2004 (two tracks), July 8, 2004 (one track), and July 18, 2008 (two tracks).
-- Profile extraction: **24,273 vertical-profile rows**, 221 point/time samples, 16 tracks, 14 event days, 32 unique GRIB files opened, and zero extraction errors.
-- MetPy diagnostics: **77 primary track-hour rows** and **616 separate 3x3-neighborhood sensitivity rows**.
+- Spatial sample manifest: **56 points across all 22 tracks and 18 event days** (17 endpoint pairs / 51 points plus five single-point geometries); zero tracks remain without a sourced sample point.
+- Sampling plan: **107 track-hour rows** and **91 event-day composite rows**. All 22 tracks are time-anchored, all 18 event days are represented, and each event-day composite's weights sum to 1.0.
+- Profile extraction: **32,683 vertical-profile rows**, 271 point/time samples, 22 tracks, 18 event days, 40 unique GRIB files opened (20 hourly pairs), and zero extraction errors. All 56 spatial points have time rows; 1,849 below-ground rows are flagged.
+- MetPy diagnostics: **107 primary track-hour rows** and **856 separate 3x3-neighborhood sensitivity rows**.
 - QA: **100% valid coverage for every reported diagnostic field**, zero calculation errors, zero kinematic review flags, and no QA failures.
-- All 77 primary samples are time-anchored. Report-time-only, radar-context-only and event-day-only cases remain outside the touchdown-environment composite until defensible spatial sampling is available.
+- All 107 primary samples are time-anchored. No context-only rows are included in the touchdown-environment composite.
 - The July 26, 2011 Lemington, VT-to-Colebrook, NH track is included as a BTV-CWA border event. It is distinct from the separate Kirkland/Oneida County NY tracks documented by NWS Binghamton, which remain excluded.
 
-The successful workflow run is [GitHub Actions run 50671659728](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50671659728). The diagnostic artifact is [btv-tornado-era5-diagnostics](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50671659728/artifacts/17383504574).
+The successful full-cohort workflow is [GitHub Actions run 50829881679](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679). The diagnostic artifact is [btv-tornado-era5-diagnostics](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679/artifacts/17450577501). The expanded profile artifact is [btv-tornado-era5-profiles](https://github.com/nwsmatthewclay/BTV-Mesoscale-Detective/actions/runs/50829881679/artifacts/17448684359).
 
 ## Event-day mean diagnostics — sampled time-anchored cases
 
@@ -24,6 +24,10 @@ Hourly values are averaged within each track first, then track means are average
 
 | Event day | Tracks | SBCAPE (J/kg) | MLCAPE (J/kg) | MUCAPE (J/kg) | PWAT (mm) | DCAPE (J/kg) | 0–1 km shear (kt) | 0–3 km shear (kt) | 0–6 km shear (kt) | 0–1 km SRH (m²/s²) | 0–3 km SRH (m²/s²) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2004-06-01 | 1 | 138 | 130 | 301 | 25.5 | 138 | 15.7 | 26.7 | 27.4 | 84 | 128 |
+| 2004-06-09 | 2 | 1,674 | 760 | 1,767 | 44.5 | 715 | 17.0 | 29.5 | 35.0 | 70 | 141 |
+| 2004-07-08 | 1 | 1,802 | 600 | 1,802 | 34.8 | 721 | 10.4 | 17.3 | 32.0 | 12 | 49 |
+| 2008-07-18 | 2 | 1,063 | 451 | 1,063 | 40.8 | 429 | 17.9 | 38.4 | 33.7 | 102 | 176 |
 | 2009-05-09 | 1 | 599 | 330 | 604 | 26.8 | 409 | 17.8 | 41.0 | 61.1 | 135 | 250 |
 | 2009-07-16 | 1 | 1,413 | 1,044 | 1,605 | 28.9 | 773 | 15.3 | 25.8 | 33.3 | 94 | 125 |
 | 2010-06-05 | 1 | 1,611 | 559 | 1,611 | 28.6 | 532 | 14.1 | 30.8 | 44.4 | 60 | 120 |
@@ -41,23 +45,23 @@ Hourly values are averaged within each track first, then track means are average
 
 SRH uses the ERA5-derived Bunkers right mover. Shear is vector bulk shear. DCAPE uses MetPy's saturated descending-parcel method; the accompanying minimum parcel temperature is the minimum along the returned descending parcel trace.
 
-## Fourteen-event time-anchored distribution
+## Eighteen-event time-anchored distribution
 
 | Parameter | Median | Interquartile range |
 |---|---:|---:|
-| SBCAPE | 669 J/kg | 364–1,121 J/kg |
-| MLCAPE | 394 J/kg | 245–590 J/kg |
-| MUCAPE | 755 J/kg | 623–1,359 J/kg |
-| PWAT | 29.6 mm | 26.8–37.7 mm |
-| DCAPE | 436 J/kg | 359–562 J/kg |
-| 0–1 km bulk shear | 19.4 kt | 15.6–27.6 kt |
-| 0–3 km bulk shear | 31.1 kt | 24.7–41.4 kt |
-| 0–6 km bulk shear | 45.9 kt | 37.2–59.6 kt |
-| 0–1 km SRH | 126 m²/s² | 87–177 m²/s² |
-| 0–3 km SRH | 187 m²/s² | 121–261 m²/s² |
-| Surface LCL height | 537 m AGL | 332–698 m AGL |
-| 0–3 km lapse rate | 6.64 °C/km | 5.78–7.05 °C/km |
-| 700–500 hPa lapse rate | 5.86 °C/km | 5.69–6.21 °C/km |
+| SBCAPE | 710 J/kg | 364–1,359 J/kg |
+| MLCAPE | 426 J/kg | 245–600 J/kg |
+| MUCAPE | 831 J/kg | 623–1,577 J/kg |
+| PWAT | 31.4 mm | 26.8–39.7 mm |
+| DCAPE | 446 J/kg | 359–649 J/kg |
+| 0–1 km bulk shear | 17.5 kt | 15.4–24.6 kt |
+| 0–3 km bulk shear | 30.2 kt | 24.7–40.3 kt |
+| 0–6 km bulk shear | 39.8 kt | 33.4–53.1 kt |
+| 0–1 km SRH | 98 m²/s² | 82–148 m²/s² |
+| 0–3 km SRH | 174 m²/s² | 121–241 m²/s² |
+| Surface LCL height | 491 m AGL | 332–666 m AGL |
+| 0–3 km lapse rate | 6.64 °C/km | 5.87–7.02 °C/km |
+| 700–500 hPa lapse rate | 5.78 °C/km | 5.43–6.21 °C/km |
 
 ## Spatial representativeness — 3x3 sensitivity
 
@@ -65,16 +69,16 @@ The 616 neighborhood rows provide eight surrounding grid cells plus the central 
 
 | Parameter | Median absolute difference | 90th percentile |
 |---|---:|---:|
-| SBCAPE | 9.4% | 43.2% |
-| MLCAPE | 9.8% | 72.9% |
-| MUCAPE | 7.9% | 25.6% |
-| PWAT | 0.7% | 3.1% |
-| DCAPE | 3.4% | 13.3% |
-| 0–1 km shear | 2.7% | 6.2% |
-| 0–3 km shear | 1.2% | 4.3% |
-| 0–6 km shear | 0.6% | 2.2% |
-| 0–1 km SRH | 4.4% | 13.3% |
-| 0–3 km SRH | 2.9% | 9.2% |
+| SBCAPE | 9.7% | 40.2% |
+| MLCAPE | 9.8% | 42.5% |
+| MUCAPE | 8.8% | 32.3% |
+| PWAT | 0.9% | 3.3% |
+| DCAPE | 3.6% | 13.1% |
+| 0–1 km shear | 3.0% | 8.7% |
+| 0–3 km shear | 1.4% | 4.4% |
+| 0–6 km shear | 0.9% | 4.1% |
+| 0–1 km SRH | 4.7% | 23.7% |
+| 0–3 km SRH | 2.9% | 11.1% |
 
 CAPE is notably more spatially variable than PWAT or deep-layer shear in this sample. This supports retaining the neighborhood sensitivity product alongside the nearest-gridpoint result; it does not establish that the 3x3 mean is inherently more representative of the tornado environment.
 
@@ -91,10 +95,10 @@ These patterns justify preserving multiple environmental regimes in later analys
 
 ## Cohort and data limitations
 
-1. **The diagnostic set is not the full 18-day cohort.** Six tracks across four event days have no defensible spatial point. The current 14-day results cannot be presented as a complete BTV tornado climatology.
-2. **Four unsampled days have different timing quality.** June 1, 2004 is report-time-only; June 9, 2004 has two radar-context-only tracks; July 8, 2004 is event-day-only; July 18, 2008 has two approximate occurrence-window tracks but no digitized endpoints. These should remain separate until spatial evidence is available.
+1. **Spatial sampling now covers the full working cohort, but not every track is fully resolved.** All 22 tracks have sourced sample points; 17 have endpoint pairs and five have a single point only. Single-point cases are not full path samples.
+2. **Timing confidence varies.** The 22 tracks include verified and approximate occurrence windows/times. The six newly geolocated historical tracks use NCEI local-standard-time values converted to UTC; those times are explicitly marked approximate and source notes preserve the convention.
 3. **The cohort is still provisional.** Some historical cases require additional source-level review and the EFC/NWS track crosswalk must remain explicit. The 2011 Lemington event must not be conflated with the separate Kirkland/Oneida County tracks outside the BTV CWA.
-4. **Controls are not validated.** Twenty-six candidate severe-weather control dates have been assembled, but none should be labeled a confirmed non-tornadic control until independently screened against NWS/NCEI sources. Absence of a tornado LSR is not proof of no tornado.
+4. **Controls are not validated.** Twenty-six candidate severe-weather control dates have been screened against NCEI in Vermont/New York and across a broader nine-state Northeast region. Five dates have near-field tornado activity within 250 km of KBTV; nine others have only broad-region activity beyond 250 km; twelve have no regional record. These are screening labels, not verified clean-control labels. Absence of a tornado LSR or NCEI record is not proof of no tornado.
 5. **ERA5 is a 0.25° reanalysis.** It describes synoptic/mesoscale environments and cannot resolve tornado-scale circulations or damage-path intensity. Pressure-level vertical spacing is relatively coarse; the 0–6 km wind profiles are interpolated to a 250-m grid for calculation, which does not create new observed vertical information.
 6. **Independent validation remains outstanding.** A subset of profiles should be compared with nearby observed soundings, with station distance, launch time, and representativeness limitations documented.
 
@@ -105,7 +109,7 @@ These patterns justify preserving multiple environmental regimes in later analys
 - Kinematic failures are now isolated from thermodynamic diagnostics and explicitly flagged for review.
 - Track-hour samples are averaged within tracks, then tracks are weighted equally within event days.
 - The 3x3 neighborhood output remains a separate sensitivity sample and is not pooled into the primary event-day composite.
-- The diagnostic QA summary reports all 77 primary rows valid for all diagnostic fields, with zero calculation errors and zero kinematic review rows.
+- The expanded diagnostic QA summary reports all 107 primary rows valid for all diagnostic fields, with zero calculation errors, zero kinematic review rows, and no QA failures.
 
 ## Next research gates
 
@@ -116,4 +120,4 @@ These patterns justify preserving multiple environmental regimes in later analys
 5. Only after control labels and coverage audits pass, build the equal-event-day tornado-versus-severe comparison.
 6. Keep all outputs descriptive until the sample is larger and validation supports stronger conclusions.
 
-**Bottom line:** the MetPy calculation pipeline is now functioning end-to-end and produces a QA-passing 14-event spatial subset with thermodynamic, moisture, downdraft, and kinematic diagnostics. The remaining scientific blockers are cohort completeness, independent profile validation, and control-case verification—not the core MetPy calculation pipeline.
+**Bottom line:** the MetPy calculation pipeline now runs end-to-end across all 18 event days / 22 tracks with 107 primary track-hour rows, 856 separate neighborhood sensitivity rows, 100% diagnostic coverage, zero errors, and zero kinematic review flags. The remaining scientific blockers are independent profile validation, source-level cohort review, and verified control labels—not missing spatial sample points or the core MetPy calculation pipeline.
