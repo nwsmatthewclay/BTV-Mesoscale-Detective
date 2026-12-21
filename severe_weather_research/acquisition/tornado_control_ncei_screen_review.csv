@@ -1,0 +1,27 @@
+EVENT_DAY_ID,DATE,NCEI_STATEWIDE_TORNADO_EVENTS,NCEI_EVENT_IDS,NCEI_WFO_CODES,NCEI_SCREEN_ASSESSMENT,PRIMARY_CONTROL_RECOMMENDATION,NOTES
+BTV001,2011-05-26,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV002,2008-06-10,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV003,2010-07-21,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV005,2011-07-06,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV006,2025-05-17,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV007,2019-10-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV008,2013-09-11,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV009,2012-07-23,1,400156,BGM,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,EF1 Oneida County NY; WFO BGM
+BTV010,2014-05-27,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV011,2007-08-16,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,"IEM funnel-cloud report north of South Hero; touchdown not confirmed"
+BTV012,2007-07-09,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV013,2004-07-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV015,2003-06-29,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV016,2022-08-30,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV017,2022-07-21,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV018,2022-07-12,1,1044208,ALY,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"EF1 Ulster County NY; event date 2022-07-13; WFO ALY"
+BTV019,2019-07-30,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV020,2017-05-18,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV021,2017-05-01,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV022,2014-07-08,5,"538088;531897;520552;520553;520551","ALY;BGM;BUF",regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"Five EF0-EF2 tornadoes in Lewis/Warren/Madison/Oneida Counties NY; all WFO assignments outside BTV"
+BTV023,2013-07-19,1,471107,BUF,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"EF0 waterspout briefly crossed land in Monroe County NY; WFO BUF"
+BTV024,2004-05-18,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV027,2018-06-18,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV028,2018-05-04,1,759729,BGM,regional_tornado_activity_other_WFO,hold_out_of_primary_clean_controls,"EF1 Yates County NY; event date 2018-05-03; WFO BGM"
+BTV029,2013-06-02,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required,
+BTV030,2012-07-04,0,,,no_statewide_tornado_record_in_SED_window,provisional_only_source_review_required
