@@ -30,7 +30,9 @@ PROFILE_FIELDS = [
     "case_id", "event_day_id", "track_id", "event_date_local", "location",
     "sample_role", "valid_time_utc", "temporal_method", "time_basis",
     "timing_status", "coordinate_status", "source_confidence", "source_url",
-    "point_latitude", "point_longitude", "grid_sample_role",
+    "report_id", "event_type", "report_severity", "magnitude", "magnitude_type",
+    "report_source", "event_day_weight", "within_event_day_weight", "sample_weight",
+    "control_tier", "point_latitude", "point_longitude", "grid_sample_role",
     "grid_latitude", "grid_longitude", "grid_y_offset", "grid_x_offset",
     "pressure_hpa", "temperature_k", "temperature_c", "geopotential_m2s2",
     "height_m_msl", "height_m_agl", "u_wind_ms", "v_wind_ms",
@@ -179,7 +181,7 @@ def main() -> int:
                 # Endpoints retain only their nearest grid cell. The
                 # midpoint (or a single reported point when endpoints are
                 # coincident) also receives the 3x3 sensitivity sample.
-                if point["sample_role"] in {"midpoint", "reported_point"}:
+                if point["sample_role"] in {"midpoint", "reported_point", "severe_report_context"}:
                     offsets = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
                 else:
                     offsets = [(0, 0)]
@@ -223,6 +225,12 @@ def main() -> int:
                             "time_basis": plan_row["time_basis"], "timing_status": plan_row["timing_status"],
                             "coordinate_status": point["geometry_status"],
                             "source_confidence": point["source_confidence"], "source_url": point["source_url"],
+                            "report_id": point.get("report_id", ""), "event_type": point.get("event_type", ""),
+                            "report_severity": point.get("report_severity", ""), "magnitude": point.get("magnitude", ""),
+                            "magnitude_type": point.get("magnitude_type", ""), "report_source": point.get("report_source", ""),
+                            "event_day_weight": point.get("event_day_weight", ""),
+                            "within_event_day_weight": point.get("within_event_day_weight", ""),
+                            "sample_weight": point.get("sample_weight", ""), "control_tier": point.get("control_tier", ""),
                             "point_latitude": point["latitude"], "point_longitude": point["longitude"],
                             "grid_sample_role": grid_role, "grid_latitude": glat, "grid_longitude": glon,
                             "grid_y_offset": dy, "grid_x_offset": dx, "pressure_hpa": pressure,
