@@ -1,0 +1,22 @@
+event_day_id,candidate_date_local,ncei_btv_wfo_exact_date_records,exact_date_event_type_counts,ncei_btv_wfo_adjacent_date_records,adjacent_date_event_type_counts,ncei_vt_ny_tornado_records_in_pm1_day_window,source_basis
+BTV001,2011-05-26,96,hail=64;thunderstorm_wind=25;flash_flood=6;flood=1,18,hail=10;thunderstorm_wind=6;flash_flood=2,0,NCEI 2011 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV002,2008-06-10,63,thunderstorm_wind=56;hail=7,0,,0,NCEI 2008 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV003,2010-07-21,66,hail=32;thunderstorm_wind=32;heavy_rain=1;flash_flood=1,0,,0,NCEI 2010 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV005,2011-07-06,59,thunderstorm_wind=51;hail=6;lightning=2,0,,0,NCEI 2011 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV006,2025-05-17,26,thunderstorm_wind=13;hail=7;flash_flood=6,1,thunderstorm_wind=1,0,NCEI 2025 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV007,2019-10-01,3,hail=2;flood=1,1,flood=1,0,NCEI 2019 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV008,2013-09-11,42,thunderstorm_wind=32;hail=10,1,thunderstorm_wind=1,0,NCEI 2013 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV010,2014-05-27,15,thunderstorm_wind=7;hail=7;flash_flood=1,0,,0,NCEI 2014 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV011,2007-08-16,39,thunderstorm_wind=30;hail=8;funnel_cloud=1,0,,0,NCEI 2007 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV012,2007-07-09,29,thunderstorm_wind=14;hail=9;lightning=3;flash_flood=3,31,hail=17;thunderstorm_wind=13;lightning=1,0,NCEI 2007 annual details; WFO=BTV; state=VT/NY; local standard time; multi-day event.
+BTV013,2004-07-01,21,hail=17;thunderstorm_wind=3;lightning=1,0,,0,NCEI 2004 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV015,2003-06-29,11,thunderstorm_wind=5;lightning=5;hail=1,2,lightning=1;hail=1,0,NCEI 2003 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV016,2022-08-30,8,thunderstorm_wind=8,0,,0,NCEI 2022 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV017,2022-07-21,29,thunderstorm_wind=21;hail=8,0,,0,NCEI 2022 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV019,2019-07-30,19,thunderstorm_wind=18;lightning=1,0,,0,NCEI 2019 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV020,2017-05-18,21,thunderstorm_wind=13;hail=8,0,,0,NCEI 2017 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV021,2017-05-01,13,thunderstorm_wind=13,0,,0,NCEI 2017 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV024,2004-05-18,2,hail=1;thunderstorm_wind=1,0,,0,NCEI 2004 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV027,2018-06-18,12,thunderstorm_wind=9;lightning=2;flash_flood=1,0,,0,NCEI 2018 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV029,2013-06-02,26,thunderstorm_wind=19;hail=7,5,thunderstorm_wind=4;hail=1,0,NCEI 2013 annual details; WFO=BTV; state=VT/NY; local standard time.
+BTV030,2012-07-04,46,thunderstorm_wind=38;hail=6;lightning=1;heavy_rain=1,0,,0,NCEI 2012 annual details; WFO=BTV; state=VT/NY; local standard time.
