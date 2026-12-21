@@ -77,9 +77,9 @@ These cases have official WFO BTV event reviews and should be represented as tra
 
 ### July 18, 2008 — North Cambridge, Vermont (include; two touchdowns)
 - Official NWS BTV review confirms two brief tornado touchdowns: an initial EF0 near North Cambridge Road and a second EF1 near a Route 108 farmstead.
-- The NWS review gives a shared eyewitness event window of 3:27–3:35 PM EDT (19:27–19:35 UTC). The second touchdown was associated with damage approaching 100 mph; the first was estimated near 80 mph.
-- The survey narrative describes a broader 6–7 mi damage corridor that includes straight-line wind damage; do not assign that full corridor to the tornado tracks.
-- Two track-level rows have been added to `acquisition/tornado_tracks_historical_verified.csv`. Exact track endpoints and separate touchdown times still require transcription from the survey map/PNS.
+- The NWS review gives a shared eyewitness event window of 3:27–3:35 PM EDT (19:27–19:35 UTC). NCEI Storm Events records 128100 and 128102 refine the two touchdown times to 19:27Z and 19:28–19:29Z, respectively.
+- Event 128100 (EF0) has a single-point location at 44.6993 N, 72.8428 W, with 0.20-mi path and 75-yd width. Event 128102 (EF1) has endpoints 44.6980 N, 72.8319 W to 44.6963 N, 72.8261 W, with 0.31-mi path and 100-yd width.
+- The survey narrative describes a broader 6–7 mi damage corridor that includes straight-line wind damage; do not assign that full corridor to the tornado tracks. The NCEI event coordinates isolate the tornado-specific geometry.
 
 ### May 9, 2009 — Washington, Vermont (include)
 - Official NWS BTV review confirms an EF1 tornado near Washington in Orange County, developing around 21 UTC and tracking southeast through the village.
@@ -96,13 +96,15 @@ These cases have official WFO BTV event reviews and should be represented as tra
 The July 21, 2003 case is a likely out-of-CWA exclusion, while the July 18, 2008 and May/July 2009 cases are confirmed BTV-CWA tornado cases. The remaining 2004, 2010, 2021, 2022, 2023, 2024 and 2025 historical dates still require the same source-level review. The cohort remains provisional.
 
 
-### June 1, 2004 — Franklin County, New York (provisional include)
-- A secondary NOAA-derived county tornado-history index lists an F0 tornado in Franklin County at 6:05 PM EDT (22:05 UTC).
-- Franklin County is within the BTV CWA, but an official NWS BTV survey/PNS and exact coordinates have not yet been located in this audit. Keep provisional, not fully verified.
+### June 1, 2004 — Constable, Franklin County, New York (include; point geometry)
+- NCEI Storm Events event 5408506 lists an F0 tornado at Constable, Fountain Street, with a 0.1-mi path and 10-yd width. The event point is 44.93333 N, 74.28333 W.
+- NCEI begin/end times are local standard time: 17:05–17:08 LST converts to 22:05–22:08 UTC. This aligns closely with the NWS BTV LSR at 22:00 UTC, which reports a tornado near the Burke/Constable town line.
+- This is a sourced single-point location, not a surveyed endpoint pair. The original NWS survey/PNS remains outstanding; retain moderate location/time confidence.
 
-### July 8, 2004 — Mooers, New York (include; track details provisional)
+### July 8, 2004 — Mooers, New York (include; point geometry from NCEI)
 - The June 2025 NWS BTV Beekmantown tornado review retrospectively confirms a prior Clinton County tornado near Mooers on July 8, 2004.
-- Include the event day in the working BTV cohort based on that official NWS confirmation. The original survey/PNS, occurrence time, coordinates, rating and track dimensions have not yet been retrieved; keep those fields blank rather than borrowing unrelated hail-report locations or times.
+- NCEI Storm Events event 5413920 provides an F0 point at 44.95000 N, 73.56667 W, 14:15–14:20 local standard time (19:15–19:20 UTC), with a 0.1-mi path and 50-yd width.
+- The NCEI point is retained as a sourced single-point location, not a track endpoint pair. Original NWS survey/PNS remains outstanding.
 
 ### June 5, 2010 — Craftsbury, Vermont (include)
 - A contemporaneous BTV local storm report records a survey-confirmed EF0–EF1 tornado near Craftsbury, Orleans County, with an approximate 18:30 UTC report/survey time and a discontinuous damage path.
