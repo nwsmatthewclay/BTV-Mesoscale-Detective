@@ -12,7 +12,10 @@ on:
       - "severe_weather_research/acquisition/tornado_control_candidate_days.csv"
       - "severe_weather_research/acquisition/tornado_event_days.csv"
       - "severe_weather_research/acquisition/screen_controls_ncei_storm_events.py"
+      - "severe_weather_research/acquisition/build_tornado_control_report_samples.py"
+      - "severe_weather_research/acquisition/tornado_control_disposition.csv"
       - "severe_weather_research/tests/test_ncei_control_screen.py"
+      - "severe_weather_research/tests/test_tornado_control_report_samples.py"
   workflow_dispatch:
     inputs:
       wfo:
@@ -67,11 +70,21 @@ jobs:
       - name: Test official NCEI Storm Events control-screen logic
         run: python -m unittest severe_weather_research.tests.test_ncei_control_screen -v
 
+      - name: Test strict local control report-time sampling
+        run: python -m unittest severe_weather_research.tests.test_tornado_control_report_samples -v
+
       - name: Download and screen controls against NOAA/NCEI Storm Events
         run: |
           python severe_weather_research/acquisition/screen_controls_ncei_storm_events.py \
             --controls severe_weather_research/acquisition/tornado_control_candidate_days.csv \
             --output-dir ncei_control_screen
+
+      - name: Build strict local control report-time sampling plan
+        run: |
+          python severe_weather_research/acquisition/build_tornado_control_report_samples.py \
+            --ncei-dir ncei_control_screen/raw \
+            --dispositions severe_weather_research/acquisition/tornado_control_disposition.csv \
+            --out-dir tornado_control_sampling
 
       - name: Download monthly IEM LSR CSVs
         run: |
@@ -110,5 +123,6 @@ jobs:
           path: |
             tornado_lsr_output/
             ncei_control_screen/
+            tornado_control_sampling/
           if-no-files-found: warn
           retention-days: 90
